@@ -42,13 +42,7 @@ export function loadVaultItems(): SavedCodeItem[] {
     const raw = localStorage.getItem(VAULT_ITEMS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as SavedCodeItem[];
-    if (!Array.isArray(parsed)) return [];
-    const now = Date.now();
-    const active = parsed.filter((item) => !item.expiresAt || item.expiresAt > now);
-    if (active.length !== parsed.length) {
-      localStorage.setItem(VAULT_ITEMS_KEY, JSON.stringify(active));
-    }
-    return active;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }

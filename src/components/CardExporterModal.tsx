@@ -15,7 +15,7 @@ interface CardExporterModalProps {
 
 const TEMPLATES: { id: CardTemplateId; label: string; swatch: string }[] = [
   { id: 'fintech-blue', label: 'Fintech Xanh Dương', swatch: 'from-[#1E3A8A] to-[#2563EB]' },
-  { id: 'obsidian-gold', label: 'Obsidian Vàng Gold', swatch: 'from-[#0B1120] to-[#1E293B]' },
+  { id: 'obsidian-gold', label: 'Obsidian Vàng Gold', swatch: 'from-[#0B1120] to-[#243046]' },
   { id: 'minimal-white', label: 'Tối giản Trắng', swatch: 'from-white to-slate-100' },
 ];
 
@@ -73,17 +73,17 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B1120]/60 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#1E293B] border border-[#334155] p-5 ">
+      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#243046] border border-[#384866] p-5 ">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#26344E] text-[#93C5FD]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#182030] text-[#93C5FD]">
               <CreditCard className="w-4 h-4 duotone-icon" />
             </span>
             <div>
               <h3 className="text-sm font-bold text-white">
                 Xuất Thẻ QR Đẹp (1080×1350)
               </h3>
-              <p className="text-[11px] text-[#CBD5E1]">
+              <p className="text-[11px] text-[#E2E8F0]">
                 Tối ưu chia sẻ Zalo, Facebook & in ấn
               </p>
             </div>
@@ -91,7 +91,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#26344E]"
+            className="p-1.5 rounded-xl text-[#E2E8F0] hover:bg-[#182030]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -100,7 +100,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
         <div className="space-y-3.5">
           {/* Template Selector */}
           <div>
-            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+            <label className="block text-xs font-semibold text-[#E2E8F0] mb-1.5">
               Chọn mẫu thẻ
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -111,8 +111,8 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
                   onClick={() => setTemplate(t.id)}
                   className={`rounded-xl border p-2 text-center transition-all ${
                     template === t.id
-                      ? 'border-[#2563EB] ring-2 ring-[#3B82F6]/30 bg-[#26344E]/50'
-                      : 'border-[#334155]'
+                      ? 'border-[#2563EB] ring-2 ring-[#3B82F6]/30 bg-[#182030]/50'
+                      : 'border-[#384866]'
                   }`}
                 >
                   <div
@@ -129,7 +129,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
           {/* Title & Subtitle */}
           <div className="grid grid-cols-1 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
+              <label className="block text-xs font-semibold text-[#E2E8F0] mb-1">
                 Tiêu đề lớn (Tên ngân hàng / Shop)
               </label>
               <input
@@ -141,7 +141,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
+              <label className="block text-xs font-semibold text-[#E2E8F0] mb-1">
                 Phụ đề (Số tài khoản / Wi-Fi / Mô tả)
               </label>
               <input
@@ -155,7 +155,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
           </div>
 
           {/* Live Card Preview */}
-          <div className="rounded-2xl border border-[#334155] bg-[#26344E] p-3 flex items-center justify-center min-h-[260px]">
+          <div className="rounded-2xl border border-[#384866] bg-[#182030] p-3 flex items-center justify-center min-h-[260px]">
             {rendering || !cardPng ? (
               <div className="h-60 w-48 animate-pulse rounded-xl bg-slate-200" />
             ) : (
@@ -194,7 +194,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
               );
               onToast(msg);
             }}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-xs font-semibold text-white"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#384866] bg-[#182030] py-2.5 text-xs font-semibold text-white"
           >
             <Share2 className="w-4 h-4 text-[#2563EB]" />
             Chia sẻ Thẻ

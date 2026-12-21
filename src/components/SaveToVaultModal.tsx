@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react';
-import { Clock, Folder, Pin, X } from 'lucide-react';
-import type { RetentionDuration, VaultFolder } from '../types';
+import { Folder, Pin, X } from 'lucide-react';
+import type { VaultFolder } from '../types';
 
 interface SaveToVaultModalProps {
   open: boolean;
@@ -12,7 +12,6 @@ interface SaveToVaultModalProps {
     title: string;
     folderId: string;
     pinned: boolean;
-    retention: RetentionDuration;
     expiryDate?: string;
   }) => void;
 }
@@ -28,7 +27,6 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
   const [title, setTitle] = useState(defaultTitle);
   const [folderId, setFolderId] = useState(defaultFolderId || folders[0]?.id || 'folder-links');
   const [pinned, setPinned] = useState(false);
-  const [retention, setRetention] = useState<RetentionDuration>('forever');
   const [expiryDate, setExpiryDate] = useState('');
 
   React.useEffect(() => {
@@ -36,7 +34,6 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
       setTitle(defaultTitle);
       setFolderId(defaultFolderId || folders[0]?.id || 'folder-links');
       setPinned(false);
-      setRetention('forever');
       setExpiryDate('');
     }
   }, [open, defaultTitle, defaultFolderId, folders]);
@@ -45,7 +42,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B1120]/60 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-[#1E293B] border border-[#334155] p-5 ">
+      <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-[#243046] border border-[#384866] p-5 ">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-white">
             Lưu vào Thư mục cá nhân
@@ -53,7 +50,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#26344E]"
+            className="p-1.5 rounded-xl text-[#E2E8F0] hover:bg-[#182030]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -61,7 +58,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+            <label className="block text-xs font-semibold text-[#E2E8F0] mb-1.5">
               Tên gợi nhớ
             </label>
             <input
@@ -74,7 +71,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+            <label className="block text-xs font-semibold text-[#E2E8F0] mb-1.5">
               Chọn thư mục
             </label>
             <div className="grid grid-cols-1 gap-2 max-h-40 overflow-y-auto">
@@ -86,7 +83,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
                   className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all ${
                     folderId === f.id
                       ? 'border-[#2563EB] bg-[#2563EB] text-white font-semibold '
-                      : 'border-[#334155] bg-[#26344E] text-white hover:border-[#3B82F6]'
+                      : 'border-[#384866] bg-[#182030] text-white hover:border-[#3B82F6]'
                   }`}
                 >
                   <Folder
@@ -101,37 +98,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
           </div>
 
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-[#CBD5E1] mb-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
-              Thời hạn lưu trữ
-            </label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {(
-                [
-                  { id: 'forever', label: 'Vĩnh viễn' },
-                  { id: '24h', label: '24 giờ' },
-                  { id: '7d', label: '7 ngày' },
-                  { id: '30d', label: '30 ngày' },
-                ] as { id: RetentionDuration; label: string }[]
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setRetention(opt.id)}
-                  className={`rounded-xl border py-1.5 text-[11px] font-semibold transition-all ${
-                    retention === opt.id
-                      ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                      : 'border-[#334155] bg-[#26344E] text-[#CBD5E1]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
+            <label className="block text-xs font-semibold text-[#E2E8F0] mb-1">
               Ngày hết hạn / Hạn bảo hành (tùy chọn)
             </label>
             <input
@@ -160,7 +127,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-sm font-semibold text-[#CBD5E1] hover:bg-[#26344E]"
+            className="flex-1 rounded-xl border border-[#384866] bg-[#182030] py-2.5 text-sm font-semibold text-[#E2E8F0] hover:bg-[#182030]"
           >
             Hủy
           </button>
@@ -171,7 +138,6 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
                 title: title.trim() || defaultTitle || 'Mã QR đã lưu',
                 folderId,
                 pinned,
-                retention,
                 expiryDate: expiryDate || undefined,
               })
             }

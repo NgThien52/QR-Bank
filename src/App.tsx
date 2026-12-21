@@ -28,7 +28,6 @@ import {
   saveQuickCopyItems,
   saveVaultItems,
 } from './utils/storage';
-import { computeExpiresAt } from './utils/security';
 import { getInitialSharePayload, subscribeSharePayload } from './utils/native';
 import { extractQRCoreFromDataUrl } from './utils/qrExtractor';
 import { parseScannedContent } from './utils/parser';
@@ -211,15 +210,17 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen fintech-canvas text-[#F8FAFC] flex flex-col">
-      {/* Streamlined Balanced Slate Midnight Header */}
-      <header className="sticky top-0 z-30 border-b border-[#334155] bg-[#1E293B]/95 backdrop-blur-md safe-top">
+      {/* Streamlined Slate Header */}
+      <header className="sticky top-0 z-30 border-b border-[#384866] bg-[#243046]/95 backdrop-blur-md safe-top">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
-            <img
-              src="./logo.png"
-              alt="QR Bank"
-              className="h-9 w-9 rounded-xl object-cover"
-            />
+            <div className="h-9 w-9 overflow-hidden rounded-xl shrink-0">
+              <img
+                src="./logo.png"
+                alt="QR Bank"
+                className="w-full h-full object-cover scale-110"
+              />
+            </div>
             <h1 className="text-base font-bold tracking-tight text-[#F8FAFC]">
               QR Bank
             </h1>
@@ -243,7 +244,7 @@ export const App: React.FC = () => {
             className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
               privacyMode
                 ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                : 'border-[#3E5275] bg-[#26344E] text-[#F1F5F9] hover:border-[#3B82F6]'
+                : 'border-[#425475] bg-[#182030] text-[#F8FAFC] hover:border-[#3B82F6]'
             }`}
           >
             {privacyMode ? (
@@ -428,9 +429,9 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Balanced Slate Midnight 5-Tab Bottom Navigation */}
+      {/* Slate 5-Tab Bottom Navigation */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-3 safe-bottom pointer-events-none">
-        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#334155] bg-[#1E293B] p-1.5">
+        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#384866] bg-[#243046] p-1.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -442,7 +443,7 @@ export const App: React.FC = () => {
                 className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-colors duration-150 ${
                   active
                     ? 'text-white'
-                    : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#26344E]'
+                    : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#182030]'
                 }`}
               >
                 <div
@@ -472,7 +473,7 @@ export const App: React.FC = () => {
         defaultTitle={vaultDraft?.title || ''}
         defaultFolderId={suggestFolderForCategory(vaultDraft?.category)}
         onClose={() => setVaultDraft(null)}
-        onConfirm={({ title, folderId, pinned, retention, expiryDate }) => {
+        onConfirm={({ title, folderId, pinned, expiryDate }) => {
           if (!vaultDraft) return;
           const saved: SavedCodeItem = {
             ...vaultDraft,
@@ -480,7 +481,6 @@ export const App: React.FC = () => {
             title,
             folderId,
             pinned,
-            expiresAt: computeExpiresAt(retention),
             expiryDate,
             useCount: 0,
             createdAt: Date.now(),
@@ -500,7 +500,7 @@ export const App: React.FC = () => {
 
       {/* Balanced Toast */}
       {toastMsg && (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#3B82F6] bg-[#1E293B] px-4 py-2 text-xs font-medium text-[#F8FAFC]">
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#3B82F6] bg-[#243046] px-4 py-2 text-xs font-medium text-[#F8FAFC]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0" />
           <span>{toastMsg}</span>
         </div>

@@ -97,7 +97,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
   const [sourceImgUrl, setSourceImgUrl] = useState<string>('');
   const [sourceImgObj, setSourceImgObj] = useState<HTMLImageElement | null>(null);
   const [cropBox, setCropBox] = useState<CropBox>({ x: 0.15, y: 0.15, size: 0.7 });
-  const [quietZonePct, setQuietZonePct] = useState<number>(10);
+  const [quietZonePct, setQuietZonePct] = useState<number>(7);
   const [autoDetected, setAutoDetected] = useState<boolean>(false);
   const [showManualAdjust, setShowManualAdjust] = useState<boolean>(false);
   const [extracting, setExtracting] = useState<boolean>(false);
@@ -447,14 +447,14 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
       <div id="qrmaster-file-reader-hidden" className="hidden" />
 
       {/* Sub-mode Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#334155] bg-[#1E293B] p-1.5">
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#384866] bg-[#243046] p-1.5">
         <button
           type="button"
           onClick={() => setSubMode('scan')}
           className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-all ${
             subMode === 'scan'
               ? 'bg-[#2563EB] text-white '
-              : 'text-[#CBD5E1] hover:text-white hover:bg-[#26344E]'
+              : 'text-[#E2E8F0] hover:text-white hover:bg-[#182030]'
           }`}
         >
           <ScanLine className="w-4 h-4 duotone-icon" />
@@ -469,7 +469,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
           className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-all ${
             subMode === 'crop'
               ? 'bg-[#2563EB] text-white '
-              : 'text-[#CBD5E1] hover:text-white hover:bg-[#26344E]'
+              : 'text-[#E2E8F0] hover:text-white hover:bg-[#182030]'
           }`}
         >
           <Crop className="w-4 h-4 duotone-icon" />
@@ -482,10 +482,10 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
         <div className="space-y-4">
           <div className="fintech-card p-4 sm:p-5 space-y-3.5">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#26344E] text-[#93C5FD]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#182030] text-[#93C5FD]">
                 <ScanLine className="w-5 h-5 duotone-icon" />
               </span>
-              <p className="text-xs leading-relaxed text-[#CBD5E1]">
+              <p className="text-xs leading-relaxed text-[#E2E8F0]">
                 Hỗ trợ quét QR Code (VietQR, Wi-Fi, vCard, URL...) và Mã vạch 1D (EAN-13, Code-128, UPC) qua Camera hoặc ảnh có sẵn.
               </p>
             </div>
@@ -499,7 +499,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 <button
                   type="button"
                   onClick={stopWebScanner}
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-xs font-semibold text-white"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#384866] bg-[#182030] py-2.5 text-xs font-semibold text-white"
                 >
                   <Square className="w-3.5 h-3.5 duotone-icon" />
                   Dừng Camera
@@ -527,7 +527,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
               <button
                 type="button"
                 onClick={() => scanImageInputRef.current?.click()}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#334155] bg-[#26344E] py-3 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors"
+                className="flex items-center justify-center gap-2 rounded-xl border border-[#384866] bg-[#182030] py-3 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors"
               >
                 <ImageIcon className="w-4 h-4 text-[#2563EB] duotone-icon" />
                 Quét từ ảnh máy
@@ -568,7 +568,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 {multiScanResults.map((item) => (
                   <label
                     key={item.id}
-                    className="flex items-center gap-3 rounded-xl border border-[#334155] bg-[#26344E] p-2.5 cursor-pointer"
+                    className="flex items-center gap-3 rounded-xl border border-[#384866] bg-[#182030] p-2.5 cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -585,13 +585,13 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                     <img
                       src={item.croppedCorePng}
                       alt={item.parsed.label}
-                      className="w-12 h-12 rounded-lg bg-[#26344E] p-0.5 border border-[#334155] shrink-0 object-contain"
+                      className="w-12 h-12 rounded-lg bg-[#182030] p-0.5 border border-[#384866] shrink-0 object-contain"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-white truncate">
                         {item.parsed.label}: {item.parsed.summary}
                       </p>
-                      <p className="text-[11px] text-[#CBD5E1] truncate">
+                      <p className="text-[11px] text-[#E2E8F0] truncate">
                         {item.raw}
                       </p>
                     </div>
@@ -618,14 +618,14 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                     );
                     setMultiScanResults([]);
                   }}
-                  className="flex-1 rounded-xl border border-[#3E5275] bg-[#26344E] py-2 text-xs font-semibold text-[#93C5FD] disabled:opacity-40"
+                  className="flex-1 rounded-xl border border-[#425475] bg-[#182030] py-2 text-xs font-semibold text-[#93C5FD] disabled:opacity-40"
                 >
                   Lưu mục đã chọn ({multiScanResults.filter((x) => x.selected).length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setMultiScanResults([])}
-                  className="rounded-xl border border-[#334155] px-4 py-2 text-xs font-semibold text-[#CBD5E1]"
+                  className="rounded-xl border border-[#384866] px-4 py-2 text-xs font-semibold text-[#E2E8F0]"
                 >
                   Đóng
                 </button>
@@ -636,7 +636,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
           {scanResult && (
             <div className="fintech-card p-4 sm:p-5 space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#3E5275] bg-[#26344E] px-2.5 py-1 text-xs font-semibold text-[#93C5FD]">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#425475] bg-[#182030] px-2.5 py-1 text-xs font-semibold text-[#93C5FD]">
                   <CheckCircle2 className="w-3.5 h-3.5 duotone-icon" />
                   {scanResult.label}
                 </span>
@@ -645,10 +645,10 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#334155] bg-[#26344E] p-3.5 space-y-2">
+              <div className="rounded-xl border border-[#384866] bg-[#182030] p-3.5 space-y-2">
                 {Object.entries(scanResult.fields).map(([k, v]) => (
                   <div key={k} className="text-xs">
-                    <span className="font-semibold text-[#CBD5E1]">{k}: </span>
+                    <span className="font-semibold text-[#E2E8F0]">{k}: </span>
                     <span className="text-white break-all">{v}</span>
                   </div>
                 ))}
@@ -659,7 +659,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 const emv = parseVietQRPayload(scanResult.raw);
                 if (!emv) return null;
                 return (
-                  <div className="rounded-xl border border-[#3E5275] bg-[#26344E] p-3.5 space-y-2">
+                  <div className="rounded-xl border border-[#425475] bg-[#182030] p-3.5 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#93C5FD]">
                         Chi tiết cấu trúc EMVCo
@@ -678,26 +678,26 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                     </div>
                     <div className="grid grid-cols-2 gap-1.5 text-[11px]">
                       <div>
-                        <span className="text-[#CBD5E1]">Ngân hàng: </span>
+                        <span className="text-[#E2E8F0]">Ngân hàng: </span>
                         <strong className="text-white">{emv.bankName}</strong>
                       </div>
                       <div>
-                        <span className="text-[#CBD5E1]">Mã BIN: </span>
+                        <span className="text-[#E2E8F0]">Mã BIN: </span>
                         <strong className="text-white">{emv.bankBin}</strong>
                       </div>
                       <div>
-                        <span className="text-[#CBD5E1]">STK: </span>
+                        <span className="text-[#E2E8F0]">STK: </span>
                         <strong className="text-white">{emv.accountNumber}</strong>
                       </div>
                       <div>
-                        <span className="text-[#CBD5E1]">Số tiền: </span>
+                        <span className="text-[#E2E8F0]">Số tiền: </span>
                         <strong className="text-white">
                           {emv.amount ? `${Number(emv.amount).toLocaleString('vi-VN')} đ` : 'Không cố định'}
                         </strong>
                       </div>
                       {emv.description && (
                         <div className="col-span-2">
-                          <span className="text-[#CBD5E1]">Nội dung: </span>
+                          <span className="text-[#E2E8F0]">Nội dung: </span>
                           <strong className="text-white">{emv.description}</strong>
                         </div>
                       )}
@@ -713,7 +713,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   <div
                     className={`rounded-xl border p-3 space-y-1.5 ${
                       report.level === 'safe'
-                        ? 'border-[#3E5275] bg-[#26344E]'
+                        ? 'border-[#425475] bg-[#182030]'
                         : 'border-amber-300 bg-amber-50'
                     }`}
                   >
@@ -847,7 +847,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                     await copyToClipboard(scanResult.raw);
                     onToast('Đã sao chép dữ liệu gốc');
                   }}
-                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
+                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 rounded-xl border border-[#384866] bg-[#182030] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
                 >
                   <Copy className="w-3.5 h-3.5 text-[#2563EB] duotone-icon" />
                   Sao chép
@@ -888,7 +888,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 <h3 className="text-sm font-bold text-white">
                   Auto QR Core Extractor (Nắn thẳng & Cắt lõi tự động)
                 </h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-[#CBD5E1]">
+                <p className="mt-0.5 text-xs leading-relaxed text-[#E2E8F0]">
                   Tự động bắt 4 góc ma trận, nắn thẳng ảnh nghiêng bằng biến đổi phối cảnh và xuất ngay 2 phiên bản: Lõi cắt trực tiếp (10% Quiet Zone) + Lõi tái tạo siêu nét 1024px.
                 </p>
               </div>
@@ -922,8 +922,8 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   onClick={() => setShowManualAdjust((v) => !v)}
                   className={`flex items-center gap-1.5 rounded-xl border px-3 py-3 text-xs font-semibold transition-colors ${
                     showManualAdjust
-                      ? 'border-[#2563EB] bg-[#26344E] text-[#93C5FD]'
-                      : 'border-[#334155] bg-[#26344E] text-[#CBD5E1]'
+                      ? 'border-[#2563EB] bg-[#182030] text-[#93C5FD]'
+                      : 'border-[#384866] bg-[#182030] text-[#E2E8F0]'
                   }`}
                 >
                   <SlidersHorizontal className="w-4 h-4" />
@@ -943,7 +943,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                     autoDetected
-                      ? 'bg-[#26344E] text-[#93C5FD] border border-[#3E5275]'
+                      ? 'bg-[#182030] text-[#93C5FD] border border-[#425475]'
                       : 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30'
                   }`}
                 >
@@ -956,7 +956,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 onPointerMove={onPointerMove}
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
-                className="relative mx-auto w-full max-w-[340px] select-none touch-none overflow-hidden rounded-xl border border-[#334155] bg-[#26344E]"
+                className="relative mx-auto w-full max-w-[340px] select-none touch-none overflow-hidden rounded-xl border border-[#384866] bg-[#182030]"
               >
                 <img
                   src={sourceImgUrl}
@@ -981,7 +981,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
               </div>
 
               <div className="space-y-2.5 pt-1">
-                <div className="flex items-center justify-between text-[11px] font-medium text-[#CBD5E1]">
+                <div className="flex items-center justify-between text-[11px] font-medium text-[#E2E8F0]">
                   <span>Kích thước khung cắt</span>
                   <span className="font-semibold text-[#93C5FD]">
                     {Math.round(cropBox.size * 100)}%
@@ -998,7 +998,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   className="w-full accent-[#2563EB]"
                 />
 
-                <div className="flex items-center justify-between text-[11px] font-medium text-[#CBD5E1]">
+                <div className="flex items-center justify-between text-[11px] font-medium text-[#E2E8F0]">
                   <span>Vùng trắng an toàn (Quiet Zone)</span>
                   <span className="font-semibold text-[#93C5FD]">
                     {quietZonePct}%
@@ -1024,7 +1024,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   2 Phiên bản Lõi QR
                 </span>
                 {decodedCoreText && (
-                  <span className="rounded-full bg-[#26344E] border border-[#3E5275] px-2.5 py-0.5 text-[11px] font-semibold text-[#93C5FD]">
+                  <span className="rounded-full bg-[#182030] border border-[#425475] px-2.5 py-0.5 text-[11px] font-semibold text-[#93C5FD]">
                     ✓ Đã giải mã & nắn thẳng
                   </span>
                 )}
@@ -1032,15 +1032,15 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* 1. Cropped & Deskewed Core */}
-                <div className="rounded-2xl border border-[#334155] bg-[#26344E] p-3.5 flex flex-col items-center">
-                  <span className="text-[11px] font-semibold text-[#CBD5E1] mb-2">
+                <div className="rounded-2xl border border-[#384866] bg-[#182030] p-3.5 flex flex-col items-center">
+                  <span className="text-[11px] font-semibold text-[#E2E8F0] mb-2">
                     1. Lõi cắt trực tiếp (Quiet Zone 10%)
                   </span>
                   {croppedPng && (
                     <img
                       src={croppedPng}
                       alt="Cropped Core"
-                      className="w-44 h-44 object-contain rounded-xl bg-[#26344E] border border-[#334155] "
+                      className="w-44 h-44 object-contain rounded-xl bg-[#182030] border border-[#384866] "
                     />
                   )}
                   <div className="mt-3 flex w-full gap-2">
@@ -1054,7 +1054,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                         );
                         onToast(res.message);
                       }}
-                      className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#334155] bg-[#26344E] py-2 text-xs font-semibold text-white hover:border-[#3B82F6]"
+                      className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#384866] bg-[#182030] py-2 text-xs font-semibold text-white hover:border-[#3B82F6]"
                     >
                       <Download className="w-3.5 h-3.5 text-[#2563EB]" />
                       Lưu PNG
@@ -1070,7 +1070,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                         );
                         onToast(msg);
                       }}
-                      className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#334155] bg-[#26344E] py-2 text-xs font-semibold text-white hover:border-[#3B82F6]"
+                      className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#384866] bg-[#182030] py-2 text-xs font-semibold text-white hover:border-[#3B82F6]"
                     >
                       <Share2 className="w-3.5 h-3.5 text-[#93C5FD]" />
                       Chia sẻ
@@ -1079,20 +1079,20 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 </div>
 
                 {/* 2. Vector Re-rendered Core */}
-                <div className="rounded-2xl border border-[#334155] bg-[#26344E] p-3.5 flex flex-col items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[#CBD5E1] mb-2">
+                <div className="rounded-2xl border border-[#384866] bg-[#182030] p-3.5 flex flex-col items-center justify-between">
+                  <span className="text-[11px] font-semibold text-[#E2E8F0] mb-2">
                     2. Lõi tái tạo siêu nét (1024px)
                   </span>
                   {rerenderedPng ? (
                     <img
                       src={rerenderedPng}
                       alt="Vector Re-rendered QR"
-                      className="w-44 h-44 object-contain rounded-xl bg-[#26344E] border border-[#334155] "
+                      className="w-44 h-44 object-contain rounded-xl bg-[#182030] border border-[#384866] "
                     />
                   ) : (
-                    <div className="w-44 h-44 rounded-xl border border-dashed border-[#334155] bg-[#151F32] flex flex-col items-center justify-center p-3 text-center">
+                    <div className="w-44 h-44 rounded-xl border border-dashed border-[#384866] bg-[#182030] flex flex-col items-center justify-center p-3 text-center">
                       <Sparkles className="w-6 h-6 text-[#D97706] mb-1.5 duotone-icon" />
-                      <span className="text-[11px] text-[#CBD5E1]">
+                      <span className="text-[11px] text-[#E2E8F0]">
                         Chưa giải mã được dữ liệu để tái tạo Vector
                       </span>
                     </div>
@@ -1109,7 +1109,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                           );
                           onToast(res.message);
                         }}
-                        className="flex items-center justify-center gap-1 rounded-lg border border-[#334155] bg-[#26344E] py-2 text-[11px] font-semibold text-white"
+                        className="flex items-center justify-center gap-1 rounded-lg border border-[#384866] bg-[#182030] py-2 text-[11px] font-semibold text-white"
                       >
                         <Download className="w-3 h-3 text-[#2563EB]" />
                         PNG
@@ -1124,7 +1124,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                           );
                           onToast(res.message);
                         }}
-                        className="flex items-center justify-center gap-1 rounded-lg border border-[#334155] bg-[#26344E] py-2 text-[11px] font-semibold text-white"
+                        className="flex items-center justify-center gap-1 rounded-lg border border-[#384866] bg-[#182030] py-2 text-[11px] font-semibold text-white"
                       >
                         <FileCode2 className="w-3 h-3 text-[#2563EB]" />
                         SVG

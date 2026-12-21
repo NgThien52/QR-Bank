@@ -7,30 +7,32 @@
   body,
   #root {
     height: 100%;
-    background-color: #141c2b;
+    background-color: #1b2436;
     color: #f8fafc;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
-.fintech-canvas {
-  background-color: #141c2b;
-}
+@layer components {
+  .fintech-canvas {
+    background-color: #1b2436;
+  }
 
-.fintech-card {
-  @apply rounded-2xl border border-[#334155] bg-[#1E293B];
-}
+  .fintech-card {
+    @apply rounded-2xl border border-[#384866] bg-[#243046];
+  }
 
-.fintech-input {
-  @apply w-full rounded-xl border border-[#3B4D6B] bg-[#151F32] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] transition-colors duration-150 focus:border-[#3B82F6] focus:outline-none;
-}
+  .fintech-input {
+    @apply w-full rounded-xl border border-[#425475] bg-[#182030] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] transition-colors duration-150 focus:border-[#3B82F6] focus:outline-none;
+  }
 
-.fintech-btn-primary {
-  @apply bg-[#2563EB] text-white transition-colors duration-150 hover:bg-[#1D4ED8] active:scale-[0.99] disabled:opacity-45;
-}
+  .fintech-btn-primary {
+    @apply bg-[#2563EB] text-white transition-colors duration-150 hover:bg-[#1D4ED8] active:scale-[0.99] disabled:opacity-45;
+  }
 
-.fintech-btn-secondary {
-  @apply rounded-xl border border-[#3E5275] bg-[#26344E] text-[#F1F5F9] transition-colors duration-150 hover:border-[#3B82F6] disabled:opacity-45;
+  .fintech-btn-secondary {
+    @apply rounded-xl border border-[#425475] bg-[#182030] text-[#F8FAFC] transition-colors duration-150 hover:border-[#3B82F6] disabled:opacity-45;
+  }
 }
 
 .duotone-icon {

@@ -5,8 +5,8 @@
   "start_url": "/QR-Bank/",
   "scope": "/QR-Bank/",
   "display": "standalone",
-  "background_color": "#141C2B",
-  "theme_color": "#141C2B",
+  "background_color": "#1B2436",
+  "theme_color": "#1B2436",
   "icons": [
     {
       "src": "./logo.png",

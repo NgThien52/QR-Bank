@@ -2,17 +2,15 @@
 import {
   CheckCircle2,
   ClipboardPaste,
-  Clock,
   Folder,
   ImagePlus,
   Pin,
   Type,
   X,
 } from 'lucide-react';
-import type { RetentionDuration, SavedCodeItem, VaultFolder } from '../types';
+import type { SavedCodeItem, VaultFolder } from '../types';
 import { extractQRCoreFromDataUrl, fileToDataUrl } from '../utils/qrExtractor';
 import { parseScannedContent } from '../utils/parser';
-import { computeExpiresAt } from '../utils/security';
 
 export interface ImportedVaultDraft {
   title: string;
@@ -22,7 +20,6 @@ export interface ImportedVaultDraft {
   category: SavedCodeItem['category'];
   folderId: string;
   pinned: boolean;
-  expiresAt?: number;
   croppedPreviewUrl?: string;
   source: 'created' | 'scanned' | 'cropped';
 }
@@ -68,7 +65,6 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
   const [textTitle, setTextTitle] = useState('');
   const [textFolderId, setTextFolderId] = useState(folders[0]?.id || 'folder-links');
   const [pinned, setPinned] = useState(false);
-  const [retention, setRetention] = useState<RetentionDuration>('forever');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -78,7 +74,6 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
       setRawText('');
       setTextTitle('');
       setPinned(false);
-      setRetention('forever');
     }
   }, [open]);
 
@@ -159,7 +154,6 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
   };
 
   const handleSave = () => {
-    const expiresAt = computeExpiresAt(retention);
     if (mode === 'image') {
       if (pendingList.length === 0) return;
       onSaveItems(
@@ -171,7 +165,6 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           category: item.category,
           folderId: item.folderId,
           pinned,
-          expiresAt,
           croppedPreviewUrl: item.previewPng,
           source: 'cropped',
         }))
@@ -190,7 +183,6 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           category: parsed.category,
           folderId: textFolderId,
           pinned,
-          expiresAt,
           source: 'created',
         },
       ]);
@@ -200,7 +192,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B1120]/60 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#1E293B] border border-[#334155] p-5 ">
+      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#243046] border border-[#384866] p-5 ">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-white">
             Thêm mã QR có sẵn vào Thư mục
@@ -208,21 +200,21 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#26344E]"
+            className="p-1.5 rounded-xl text-[#E2E8F0] hover:bg-[#182030]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Mode Switch */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#334155] bg-[#26344E] p-1 mb-4">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#384866] bg-[#182030] p-1 mb-4">
           <button
             type="button"
             onClick={() => setMode('image')}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
               mode === 'image'
                 ? 'bg-[#2563EB] text-white '
-                : 'text-[#CBD5E1]'
+                : 'text-[#E2E8F0]'
             }`}
           >
             <ImagePlus className="w-3.5 h-3.5" />
@@ -234,7 +226,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
               mode === 'text'
                 ? 'bg-[#2563EB] text-white '
-                : 'text-[#CBD5E1]'
+                : 'text-[#E2E8F0]'
             }`}
           >
             <Type className="w-3.5 h-3.5" />
@@ -256,7 +248,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
               type="button"
               disabled={processing}
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-blue-300 bg-[#26344E] py-5 text-center hover:bg-[#26344E] transition-colors"
+              className="w-full flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-blue-300 bg-[#182030] py-5 text-center hover:bg-[#182030] transition-colors"
             >
               <ImagePlus className="w-6 h-6 text-[#2563EB] duotone-icon" />
               <span className="text-xs font-bold text-[#93C5FD]">
@@ -264,7 +256,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                   ? 'Đang tự động cắt lõi & giải mã...'
                   : 'Chọn 1 hoặc nhiều ảnh QR (hoặc bấm Ctrl+V để dán ảnh)'}
               </span>
-              <span className="text-[11px] text-[#CBD5E1]">
+              <span className="text-[11px] text-[#E2E8F0]">
                 Hỗ trợ ảnh QR VietQR, MoMo, Zalo, Shopee — tự động cắt bỏ viền thừa
               </span>
             </button>
@@ -274,12 +266,12 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                 {pendingList.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-[#334155] bg-[#26344E] p-3 flex gap-3 items-start"
+                    className="rounded-xl border border-[#384866] bg-[#182030] p-3 flex gap-3 items-start"
                   >
                     <img
                       src={item.previewPng}
                       alt={item.title}
-                      className="w-16 h-16 rounded-lg bg-white p-1 border border-[#334155] shrink-0 object-contain"
+                      className="w-16 h-16 rounded-lg bg-white p-1 border border-[#384866] shrink-0 object-contain"
                     />
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex items-center gap-1.5">
@@ -326,7 +318,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           <div className="space-y-3">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-[#CBD5E1]">
+                <label className="text-xs font-semibold text-[#E2E8F0]">
                   Nội dung / Chuỗi QR *
                 </label>
                 <button
@@ -339,7 +331,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                       onToast('Không đọc được Clipboard');
                     }
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#26344E] px-2 py-1 text-[11px] font-semibold text-[#93C5FD]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#384866] bg-[#182030] px-2 py-1 text-[11px] font-semibold text-[#93C5FD]"
                 >
                   <ClipboardPaste className="w-3 h-3" />
                   Dán nhanh
@@ -379,38 +371,8 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           </div>
         )}
 
-        {/* Retention & Pin options */}
-        <div className="mt-4 space-y-2.5 border-t border-[#334155] pt-3.5">
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-[#CBD5E1] mb-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
-              Thời hạn lưu trữ
-            </label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {(
-                [
-                  { id: 'forever', label: 'Vĩnh viễn' },
-                  { id: '24h', label: '24 giờ' },
-                  { id: '7d', label: '7 ngày' },
-                  { id: '30d', label: '30 ngày' },
-                ] as { id: RetentionDuration; label: string }[]
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setRetention(opt.id)}
-                  className={`rounded-xl border py-1.5 text-[11px] font-semibold transition-all ${
-                    retention === opt.id
-                      ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                      : 'border-[#334155] bg-[#26344E] text-[#CBD5E1]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
+        {/* Pin option */}
+        <div className="mt-4 space-y-2.5 border-t border-[#384866] pt-3.5">
           <label className="flex items-center justify-between rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-3.5 py-2 cursor-pointer">
             <span className="flex items-center gap-2 text-xs font-semibold text-white">
               <Pin className="w-3.5 h-3.5 text-[#D97706]" />
@@ -429,7 +391,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-sm font-semibold text-[#CBD5E1]"
+            className="flex-1 rounded-xl border border-[#384866] bg-[#182030] py-2.5 text-sm font-semibold text-[#E2E8F0]"
           >
             Hủy
           </button>
