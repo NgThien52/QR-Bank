@@ -807,7 +807,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               <button
                 type="button"
                 onClick={() => handlePasteTo(setUrlText)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#475A80] bg-[#222C40] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#475A80] bg-[#222C40] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
               >
                 <ClipboardPaste className="w-3 h-3" />
                 Dán nhanh
@@ -826,14 +826,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'vietqr' && (
           <div className="space-y-3.5">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <label className="text-xs font-semibold text-[#F1F5F9] whitespace-nowrap truncate">
-                  Ngân hàng thụ hưởng
-                </label>
-                <span className="whitespace-nowrap shrink-0 rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
-                  EMVCo
-                </span>
-              </div>
+              <label className="block text-xs font-semibold text-[#F1F5F9] mb-1.5">
+                Ngân hàng thụ hưởng
+              </label>
               <input
                 type="text"
                 value={bankSearch}
@@ -864,7 +859,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   onClick={() =>
                     handlePasteTo(setAccountNumber, (v) => v.replace(/\s+/g, ''))
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#475A80] bg-[#222C40] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
+                  className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#475A80] bg-[#222C40] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
                 >
                   <ClipboardPaste className="w-3 h-3" />
                   Dán STK
@@ -961,7 +956,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   <button
                     type="button"
                     onClick={() => handlePasteTo(setWifiPass)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#475A80] bg-[#222C40] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
+                    className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#475A80] bg-[#222C40] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
                   >
                     <ClipboardPaste className="w-3 h-3" />
                     Dán MK
@@ -1221,7 +1216,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePasteTo(setSocialHandle)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#475A80] bg-[#222C40] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
+                  className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#475A80] bg-[#222C40] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
                 >
                   <ClipboardPaste className="w-3 h-3" />
                   Dán nhanh
@@ -1366,7 +1361,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               <button
                 type="button"
                 onClick={() => handlePasteTo(setBatchRaw)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#475A80] bg-[#222C40] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#475A80] bg-[#222C40] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
               >
                 <ClipboardPaste className="w-3 h-3" />
                 Dán danh sách
@@ -1405,7 +1400,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               <button
                 type="button"
                 onClick={() => handlePasteTo(setPhoneNum)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#475A80] bg-[#222C40] px-2 py-1 text-[11px] font-semibold text-[#93C5FD]"
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#475A80] bg-[#222C40] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD]"
               >
                 <ClipboardPaste className="w-3 h-3" />
                 Dán SĐT
