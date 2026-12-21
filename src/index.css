@@ -7,49 +7,30 @@
   body,
   #root {
     height: 100%;
-    background-color: #f4f6f9;
-    color: #0f172a;
+    background-color: #090e17;
+    color: #ffffff;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  html.dark,
-  html.dark body,
-  html.dark #root {
-    background-color: #0b1120;
-    color: #f8fafc;
   }
 }
 
 .fintech-canvas {
-  background-color: #f4f6f9;
-  background-image:
-    radial-gradient(ellipse 80% 320px at 50% -40px, rgba(37, 99, 235, 0.11), transparent 70%),
-    radial-gradient(ellipse 55% 240px at 85% 0px, rgba(245, 158, 11, 0.08), transparent 65%),
-    radial-gradient(#cbd5e1 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
-  background-attachment: fixed;
-}
-
-.dark .fintech-canvas {
-  background-color: #0b1120;
-  background-image:
-    radial-gradient(ellipse 80% 320px at 50% -40px, rgba(37, 99, 235, 0.2), transparent 70%),
-    radial-gradient(ellipse 55% 240px at 85% 0px, rgba(245, 158, 11, 0.1), transparent 65%),
-    radial-gradient(#1e293b 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
-  background-attachment: fixed;
+  background-color: #090e17;
 }
 
 .fintech-card {
-  @apply rounded-2xl border border-[#E2E8F0] bg-white shadow-card dark:border-slate-700/80 dark:bg-[#1E293B];
+  @apply rounded-2xl border border-[#263248] bg-[#131B2E];
 }
 
 .fintech-input {
-  @apply w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-all duration-150 focus:border-[#3B82F6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#3B82F6]/15 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#0F172A];
+  @apply w-full rounded-xl border border-[#334155] bg-[#0B111E] px-3.5 py-2.5 text-sm text-white placeholder:text-[#94A3B8] transition-colors duration-150 focus:border-[#3B82F6] focus:outline-none;
 }
 
 .fintech-btn-primary {
-  @apply bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-blue-glow transition-all duration-150 hover:brightness-110 active:scale-[0.99] disabled:opacity-45 disabled:shadow-none;
+  @apply bg-[#2563EB] text-white transition-colors duration-150 hover:bg-[#1D4ED8] active:scale-[0.99] disabled:opacity-45;
+}
+
+.fintech-btn-secondary {
+  @apply rounded-xl border border-[#3B4D6B] bg-[#1E293B] text-[#F8FAFC] transition-colors duration-150 hover:border-[#3B82F6] disabled:opacity-45;
 }
 
 .duotone-icon {

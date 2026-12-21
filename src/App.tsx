@@ -4,11 +4,9 @@ import {
   Eye,
   EyeOff,
   FolderLock,
-  Moon,
   QrCode,
   ScanLine,
   Sparkles,
-  Sun,
   Wallet,
 } from 'lucide-react';
 import type {
@@ -31,7 +29,7 @@ import {
   saveQuickCopyItems,
   saveVaultItems,
 } from './utils/storage';
-import { computeExpiresAt, loadDarkMode, saveDarkMode } from './utils/security';
+import { computeExpiresAt } from './utils/security';
 import { getInitialSharePayload, subscribeSharePayload } from './utils/native';
 import { extractQRCoreFromDataUrl } from './utils/qrExtractor';
 import { parseScannedContent } from './utils/parser';
@@ -57,11 +55,6 @@ const TABS: {
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabId>('create');
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    const initial = loadDarkMode();
-    saveDarkMode(initial);
-    return initial;
-  });
 
   const [folders, setFolders] = useState<VaultFolder[]>(() => loadFolders());
   const [vaultItems, setVaultItems] = useState<SavedCodeItem[]>(() => loadVaultItems());
@@ -97,10 +90,6 @@ export const App: React.FC = () => {
     const t = setTimeout(() => setToastMsg(''), 2800);
     return () => clearTimeout(t);
   }, [toastMsg]);
-
-  useEffect(() => {
-    saveDarkMode(darkMode);
-  }, [darkMode]);
 
   useEffect(() => {
     saveFolders(folders);
@@ -222,12 +211,12 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen fintech-canvas text-[#0F172A] dark:text-slate-100 flex flex-col">
-      {/* Top Neo-Fintech Frosted Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0]/80 dark:border-slate-800 bg-white/85 dark:bg-[#0B1120]/85 backdrop-blur-xl safe-top">
+    <div className="min-h-screen fintech-canvas text-white flex flex-col">
+      {/* Top High-Contrast Obsidian Header */}
+      <header className="sticky top-0 z-30 border-b border-[#263248] bg-[#131B2E]/95 backdrop-blur-md safe-top">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="relative rounded-xl p-0.5 bg-gradient-to-br from-[#F59E0B]/50 via-[#BFDBFE] to-[#2563EB]/40 shadow-sm">
+            <div className="rounded-xl border border-[#2A3852] bg-[#0B111E] p-0.5">
               <img
                 src="./logo.png"
                 alt="QR Bank"
@@ -236,32 +225,20 @@ export const App: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-bold leading-tight tracking-tight text-[#0F172A] dark:text-white">
+                <h1 className="text-base font-bold leading-tight tracking-tight text-white">
                   QR Bank
                 </h1>
-                <span className="inline-flex items-center gap-0.5 rounded-md border border-[#F59E0B]/30 bg-[#FEF3C7]/80 dark:bg-amber-950/50 px-1.5 py-0.5 text-[10px] font-semibold text-[#B45309] dark:text-amber-300">
+                <span className="inline-flex items-center gap-0.5 rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
                   <Sparkles className="w-2.5 h-2.5 duotone-icon" />
                   PRO
                 </span>
               </div>
-              <p className="text-[11px] leading-none text-[#475569] dark:text-slate-400 mt-0.5">
-                Neo-Fintech QR Studio
+              <p className="text-[11px] leading-none text-[#CBD5E1] mt-0.5">
+                Obsidian Fintech Studio
               </p>
             </div>
 
-            {/* Dark / Light Mode & Privacy Blur Quick Toggles */}
-            <button
-              type="button"
-              onClick={() => setDarkMode((d) => !d)}
-              title={darkMode ? 'Chuyển sang Chế độ Sáng' : 'Chuyển sang Chế độ Tối Obsidian'}
-              className="ml-1 flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-[#1E3A8A] dark:text-amber-300 hover:border-[#3B82F6] transition-colors"
-            >
-              {darkMode ? (
-                <Sun className="w-4 h-4 duotone-icon" />
-              ) : (
-                <Moon className="w-4 h-4 duotone-icon" />
-              )}
-            </button>
+            {/* Privacy Blur Quick Toggle */}
             <button
               type="button"
               onClick={() => {
@@ -276,10 +253,10 @@ export const App: React.FC = () => {
                 });
               }}
               title="Chế độ chống nhìn trộm (Làm mờ thông tin nhạy cảm)"
-              className={`flex h-8 w-8 items-center justify-center rounded-xl border transition-colors ${
+              className={`ml-1 flex h-8 w-8 items-center justify-center rounded-xl border transition-colors ${
                 privacyMode
-                  ? 'border-[#2563EB] bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
-                  : 'border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#3B82F6]'
+                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                  : 'border-[#3B4D6B] bg-[#1E293B] text-[#F8FAFC] hover:border-[#3B82F6]'
               }`}
             >
               {privacyMode ? (
@@ -290,7 +267,7 @@ export const App: React.FC = () => {
             </button>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2A3852] bg-[#162035] px-3 py-1 text-[11px] font-semibold text-[#93C5FD]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
             {TABS.find((t) => t.id === activeTab)?.label}
           </span>
@@ -470,9 +447,9 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Floating Glassmorphic 5-Tab Bottom Navigation */}
+      {/* Flat High-Contrast 5-Tab Bottom Navigation */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-3 safe-bottom pointer-events-none">
-        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#E2E8F0]/90 dark:border-slate-700/90 bg-white/90 dark:bg-[#1E293B]/90 p-1.5 backdrop-blur-xl shadow-floating-nav">
+        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#263248] bg-[#131B2E] p-1.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -481,27 +458,25 @@ export const App: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-all duration-200 ${
+                className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-colors duration-150 ${
                   active
-                    ? 'text-[#1E3A8A] dark:text-blue-300'
-                    : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60'
+                    ? 'text-white'
+                    : 'text-[#94A3B8] hover:text-white hover:bg-[#162035]'
                 }`}
               >
                 <div
-                  className={`relative flex items-center justify-center rounded-xl px-3.5 py-1.5 transition-all duration-200 ${
-                    active
-                      ? 'bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] text-white shadow-blue-glow'
-                      : 'bg-transparent'
+                  className={`relative flex items-center justify-center rounded-xl px-3.5 py-1.5 transition-colors duration-150 ${
+                    active ? 'bg-[#2563EB] text-white' : 'bg-transparent'
                   }`}
                 >
                   <Icon className="w-4 h-4 duotone-icon" />
                   {active && (
-                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-[#F59E0B]" />
+                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#131B2E] bg-[#F59E0B]" />
                   )}
                 </div>
                 <span
                   className={`text-[11px] leading-none ${
-                    active ? 'font-bold text-[#1E3A8A] dark:text-blue-300' : 'font-medium'
+                    active ? 'font-bold text-white' : 'font-medium text-[#94A3B8]'
                   }`}
                 >
                   {tab.label}
@@ -545,9 +520,9 @@ export const App: React.FC = () => {
         onToast={showToast}
       />
 
-      {/* Neo-Fintech Toast */}
+      {/* High-Contrast Toast */}
       {toastMsg && (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#F59E0B]/40 bg-[#1E3A8A] px-4 py-2 text-xs font-medium text-white shadow-blue-glow">
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#3B82F6] bg-[#131B2E] px-4 py-2 text-xs font-medium text-white">
           <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0" />
           <span>{toastMsg}</span>
         </div>

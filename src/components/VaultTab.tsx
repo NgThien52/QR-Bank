@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+﻿import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   Briefcase,
@@ -274,7 +274,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
           <button
             type="button"
             onClick={() => setCreatingFolder((v) => !v)}
-            className="flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-3 py-2.5 text-xs font-semibold text-blue-700 dark:text-blue-300"
+            className="flex items-center gap-1.5 rounded-xl border border-[#2A3852] bg-[#162035] px-3 py-2.5 text-xs font-semibold text-[#93C5FD]"
           >
             <FolderPlus className="w-4 h-4 duotone-icon" />
             + Thư mục mới
@@ -292,16 +292,16 @@ export const VaultTab: React.FC<VaultTabProps> = ({
           <button
             type="button"
             onClick={handleExportJson}
-            className="flex items-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-[#1E293B] px-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:text-slate-100 shadow-sm hover:border-[#3B82F6]"
+            className="flex items-center gap-1 rounded-xl border border-[#263248] bg-[#1E293B] px-2.5 py-2 text-xs font-semibold text-white  hover:border-[#3B82F6]"
             title="Sao lưu JSON"
           >
-            <Download className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 duotone-icon" />
+            <Download className="w-3.5 h-3.5 text-[#2563EB] duotone-icon" />
             Sao lưu
           </button>
           <button
             type="button"
             onClick={() => importInputRef.current?.click()}
-            className="flex items-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-[#1E293B] px-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:text-slate-100 shadow-sm hover:border-[#3B82F6]"
+            className="flex items-center gap-1 rounded-xl border border-[#263248] bg-[#1E293B] px-2.5 py-2 text-xs font-semibold text-white  hover:border-[#3B82F6]"
             title="Khôi phục JSON"
           >
             <Upload className="w-3.5 h-3.5 text-[#D97706] duotone-icon" />
@@ -313,29 +313,29 @@ export const VaultTab: React.FC<VaultTabProps> = ({
       {/* Quick Search & Sort Bar */}
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#2563EB] dark:text-blue-400 duotone-icon absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#2563EB] duotone-icon absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm theo tên mã, nội dung, ngân hàng..."
-            className="fintech-input pl-10 bg-white dark:bg-[#1E293B] shadow-sm"
+            className="fintech-input pl-10 bg-[#0B111E] "
           />
         </div>
-        <div className="flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-[#1E293B] px-3 py-2 shadow-sm">
-          <ArrowUpDown className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0" />
+        <div className="flex items-center gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] px-3 py-2 ">
+          <ArrowUpDown className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'pinned' | 'newest' | 'most_used')}
-            className="bg-transparent text-xs font-semibold text-[#0F172A] dark:text-slate-100 focus:outline-none"
+            className="bg-transparent text-xs font-semibold text-white focus:outline-none"
           >
-            <option value="pinned" className="dark:bg-[#1E293B]">
+            <option value="pinned" className="bg-[#131B2E]">
               Ghim lên đầu
             </option>
-            <option value="newest" className="dark:bg-[#1E293B]">
+            <option value="newest" className="bg-[#131B2E]">
               Mới nhất
             </option>
-            <option value="most_used" className="dark:bg-[#1E293B]">
+            <option value="most_used" className="bg-[#131B2E]">
               Dùng nhiều nhất
             </option>
           </select>
@@ -377,8 +377,8 @@ export const VaultTab: React.FC<VaultTabProps> = ({
           }}
           className={`flex shrink-0 items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-semibold transition-all ${
             selectedFolderId === 'all'
-              ? 'border-[#1E3A8A] bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] text-white shadow-blue-glow'
-              : 'border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-[#1E293B] text-[#475569] dark:text-slate-300 shadow-sm'
+              ? 'border-[#2563EB] bg-[#2563EB] text-white '
+              : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1] '
           }`}
         >
           Tất cả ({items.filter((i) => !i.folderId || !lockedFolderSet.has(i.folderId)).length})
@@ -397,14 +397,14 @@ export const VaultTab: React.FC<VaultTabProps> = ({
               }}
               className={`flex shrink-0 items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-semibold transition-all ${
                 active
-                  ? 'border-[#1E3A8A] bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] text-white shadow-blue-glow'
-                  : 'border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-[#1E293B] text-[#475569] dark:text-slate-300 shadow-sm'
+                  ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                  : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1] '
               }`}
             >
               <FolderIcon
                 icon={folder.icon}
                 className={`w-3.5 h-3.5 duotone-icon ${
-                  active ? 'text-[#FDE68A]' : 'text-[#2563EB] dark:text-blue-400'
+                  active ? 'text-[#FDE68A]' : 'text-[#2563EB]'
                 }`}
               />
               <span>{folder.name}</span>
@@ -423,9 +423,9 @@ export const VaultTab: React.FC<VaultTabProps> = ({
 
       {/* Folder Security & Management Bar when a specific folder is selected */}
       {selectedFolder && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white/80 dark:bg-[#1E293B]/80 px-3 py-2">
-          <span className="text-xs font-semibold text-[#475569] dark:text-slate-300">
-            Thư mục: <strong className="text-[#0F172A] dark:text-white">{selectedFolder.name}</strong>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#263248] bg-[#131B2E] px-3 py-2">
+          <span className="text-xs font-semibold text-[#CBD5E1]">
+            Thư mục: <strong className="text-white">{selectedFolder.name}</strong>
           </span>
 
           <div className="flex items-center gap-2">
@@ -440,7 +440,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                         [selectedFolder.id]: false,
                       }))
                     }
-                    className="inline-flex items-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#2A3852] bg-[#162035] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD]"
                   >
                     <Lock className="w-3 h-3" />
                     Khóa lại
@@ -453,7 +453,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                       onSetFolderPin(selectedFolder.id, undefined);
                       onToast('Đã tắt khóa PIN thư mục');
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] dark:border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-[#475569] dark:text-slate-300 hover:text-red-600"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#263248] px-2.5 py-1 text-[11px] font-semibold text-[#CBD5E1] hover:text-red-600"
                   >
                     <LockOpen className="w-3 h-3" />
                     Gỡ PIN
@@ -467,7 +467,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                   setPinSetupFolderId(selectedFolder.id);
                   setNewPinValue('');
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#F59E0B]/40 bg-[#FFFBEB] dark:bg-amber-950/30 px-2.5 py-1 text-[11px] font-semibold text-[#B45309] dark:text-amber-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-2.5 py-1 text-[11px] font-semibold text-[#FBBF24]"
               >
                 <KeyRound className="w-3 h-3" />
                 Đặt mã PIN 4 số
@@ -497,14 +497,14 @@ export const VaultTab: React.FC<VaultTabProps> = ({
       {pinSetupFolderId && (
         <div className="fintech-card p-4 space-y-3 border-[#F59E0B]/40">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#0F172A] dark:text-white flex items-center gap-1.5">
+            <span className="text-xs font-bold text-white flex items-center gap-1.5">
               <KeyRound className="w-4 h-4 text-[#D97706]" />
               Cài đặt mã PIN 4 số (Mã hóa SHA-256)
             </span>
             <button
               type="button"
               onClick={() => setPinSetupFolderId(null)}
-              className="text-xs text-[#475569] dark:text-slate-400"
+              className="text-xs text-[#CBD5E1]"
             >
               Hủy
             </button>
@@ -533,14 +533,14 @@ export const VaultTab: React.FC<VaultTabProps> = ({
       {/* Locked Folder PIN Prompt OR Vault Items List */}
       {isSelectedFolderLocked ? (
         <div className="fintech-card p-7 text-center space-y-3.5">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#162035] text-[#93C5FD]">
             <Lock className="w-6 h-6 duotone-icon" />
           </span>
           <div>
-            <h4 className="text-sm font-bold text-[#0F172A] dark:text-white">
+            <h4 className="text-sm font-bold text-white">
               Thư mục &quot;{selectedFolder?.name}&quot; đang khóa
             </h4>
-            <p className="mt-1 text-xs text-[#475569] dark:text-slate-400">
+            <p className="mt-1 text-xs text-[#CBD5E1]">
               Nhập mã PIN 4 số để xem các mã QR bên trong
             </p>
           </div>
@@ -568,13 +568,13 @@ export const VaultTab: React.FC<VaultTabProps> = ({
         </div>
       ) : visibleItems.length === 0 ? (
         <div className="fintech-card p-8 text-center">
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#162035] text-[#93C5FD]">
             <Folder className="w-6 h-6 duotone-icon" />
           </span>
-          <p className="text-sm font-bold text-[#0F172A] dark:text-white">
+          <p className="text-sm font-bold text-white">
             Chưa có mã nào được lưu
           </p>
-          <p className="mt-1 text-xs text-[#475569] dark:text-slate-400">
+          <p className="mt-1 text-xs text-[#CBD5E1]">
             Bấm &quot;+ Thêm QR có sẵn&quot; để nhập nhanh ảnh QR từ máy hoặc tạo mã ở Tab Tạo mã.
           </p>
         </div>
@@ -604,30 +604,30 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                 >
                   <div className="flex items-center gap-1.5">
                     {item.pinned && (
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#FEF3C7] dark:bg-amber-950/50 text-[#D97706] shrink-0">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#F59E0B]/15 text-[#D97706] shrink-0">
                         <Pin className="w-3 h-3 duotone-icon" />
                       </span>
                     )}
-                    <h4 className="text-sm font-bold text-[#0F172A] dark:text-white truncate">
+                    <h4 className="text-sm font-bold text-white truncate">
                       {item.title}
                     </h4>
                   </div>
                   <p
-                    className={`mt-0.5 text-xs text-[#475569] dark:text-slate-400 truncate ${
+                    className={`mt-0.5 text-xs text-[#CBD5E1] truncate ${
                       isBlurred ? 'blur-sm select-none' : ''
                     }`}
                   >
                     {item.subtitle || item.content}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 font-medium text-blue-700 dark:text-blue-300">
+                    <span className="rounded-md border border-[#2A3852] bg-[#162035] px-2 py-0.5 font-medium text-[#93C5FD]">
                       {folder?.name || 'Thư mục'}
                     </span>
-                    <span className="rounded-md bg-[#F8FAFC] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 px-2 py-0.5 uppercase font-medium text-[#475569] dark:text-slate-300">
+                    <span className="rounded-md bg-[#1E293B] border border-[#263248] px-2 py-0.5 uppercase font-medium text-[#CBD5E1]">
                       {item.kind === 'barcode' ? item.barcodeFormat : item.category}
                     </span>
                     {remaining && (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[#F59E0B]/30 bg-[#FFFBEB] dark:bg-amber-950/40 px-2 py-0.5 font-semibold text-[#B45309] dark:text-amber-300">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-2 py-0.5 font-semibold text-[#FBBF24]">
                         <Clock className="w-3 h-3" />
                         {remaining}
                       </span>
@@ -639,7 +639,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                             ? 'bg-red-100 text-red-700 border-red-200'
                             : expiryInfo.status === 'expiring'
                             ? 'bg-amber-100 text-amber-800 border-amber-300'
-                            : 'bg-blue-50 text-blue-700 border-blue-200'
+                            : 'bg-[#162035] text-[#93C5FD] border-[#2A3852]'
                         }`}
                       >
                         <Calendar className="w-3 h-3" />
@@ -657,7 +657,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                         setRevealedIds((p) => ({ ...p, [item.id]: !p[item.id] }))
                       }
                       title="Hiện/Ẩn nội dung"
-                      className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 p-2 text-[#475569] dark:text-slate-300"
+                      className="rounded-xl border border-[#263248] bg-[#1E293B] p-2 text-[#CBD5E1]"
                     >
                       <Eye className="w-4 h-4" />
                     </button>
@@ -674,7 +674,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                     type="button"
                     onClick={() => openCardExporterFor(item)}
                     title="Xuất dạng Thẻ (Card)"
-                    className="rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] dark:bg-amber-950/30 p-2 text-[#B45309] dark:text-amber-300"
+                    className="rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 p-2 text-[#FBBF24]"
                   >
                     <CreditCard className="w-4 h-4 duotone-icon" />
                   </button>
@@ -684,8 +684,8 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                     title={item.pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}
                     className={`rounded-xl border p-2 transition-colors ${
                       item.pinned
-                        ? 'border-[#F59E0B]/40 bg-[#FFFBEB] dark:bg-amber-950/30 text-[#D97706]'
-                        : 'border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-[#475569] dark:text-slate-300'
+                        ? 'border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#D97706]'
+                        : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1]'
                     }`}
                   >
                     {item.pinned ? (
@@ -698,7 +698,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                     type="button"
                     onClick={() => onDeleteItem(item.id)}
                     title="Xóa mã"
-                    className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-[#475569] dark:text-slate-400 hover:text-red-600 hover:border-red-200"
+                    className="rounded-xl border border-[#263248] bg-[#1E293B] p-2 text-[#CBD5E1] hover:text-red-600 hover:border-red-200"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

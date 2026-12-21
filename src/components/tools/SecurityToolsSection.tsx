@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { Download, Eraser, PenTool, ShieldCheck, Upload } from 'lucide-react';
 import { loadImageElement, fileToDataUrl } from '../../utils/qrExtractor';
 import { saveDataUrlAsFile } from '../../utils/native';
@@ -138,14 +138,14 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
       {/* 1. ANTI-SCAM WATERMARK */}
       <div className="fintech-card p-4 sm:p-5 space-y-3.5">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#162035] text-[#93C5FD]">
             <ShieldCheck className="w-5 h-5 duotone-icon" />
           </span>
           <div>
-            <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
+            <h3 className="text-sm font-bold text-white">
               Đóng dấu chống lừa đảo (Anti-Scam Watermark)
             </h3>
-            <p className="text-xs text-[#475569] dark:text-slate-400">
+            <p className="text-xs text-[#CBD5E1]">
               Xử lý 100% offline trên thiết bị — bảo vệ ảnh CCCD, hộ chiếu, hợp đồng trước khi gửi qua mạng.
             </p>
           </div>
@@ -175,7 +175,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
           className="fintech-input"
         />
 
-        <div className="grid grid-cols-3 gap-2.5 text-[11px] font-medium text-[#475569] dark:text-slate-400">
+        <div className="grid grid-cols-3 gap-2.5 text-[11px] font-medium text-[#CBD5E1]">
           <div>
             <span>Mật độ ({density})</span>
             <input
@@ -216,7 +216,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
             <img
               src={watermarkedPng}
               alt="Watermarked Document"
-              className="w-full max-h-80 object-contain rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC]"
+              className="w-full max-h-80 object-contain rounded-xl border border-[#263248] bg-[#1E293B]"
             />
             <button
               type="button"
@@ -240,14 +240,14 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
       <div className="fintech-card p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF3C7] dark:bg-amber-950/50 text-[#B45309] dark:text-amber-300">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#FBBF24]">
               <PenTool className="w-4 h-4 duotone-icon" />
             </span>
             <div>
-              <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
+              <h3 className="text-sm font-bold text-white">
                 Bảng Ký Tên Điện Tử
               </h3>
-              <p className="text-[11px] text-[#475569] dark:text-slate-400">
+              <p className="text-[11px] text-[#CBD5E1]">
                 Xuất file PNG nền trong suốt để chèn vào PDF/Word
               </p>
             </div>
@@ -260,7 +260,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
                 type="button"
                 onClick={() => setInkColor(c)}
                 className={`h-6 w-6 rounded-full border-2 ${
-                  inkColor === c ? 'border-[#F59E0B] scale-110' : 'border-white shadow'
+                  inkColor === c ? 'border-[#F59E0B] scale-110' : 'border-white '
                 }`}
                 style={{ backgroundColor: c }}
               />
@@ -268,7 +268,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[#475569] dark:text-slate-400">
+        <div className="flex items-center justify-between text-[11px] text-[#CBD5E1]">
           <span>Độ dày nét ký</span>
           <input
             type="range"
@@ -281,7 +281,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
           />
         </div>
 
-        <div className="relative rounded-2xl border-2 border-dashed border-[#CBD5E1] dark:border-slate-600 bg-white overflow-hidden">
+        <div className="relative rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-white overflow-hidden">
           <canvas
             ref={sigCanvasRef}
             width={900}
@@ -303,7 +303,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
           <button
             type="button"
             onClick={clearSignature}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 py-2.5 text-xs font-semibold text-[#475569] dark:text-slate-300"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] py-2.5 text-xs font-semibold text-[#CBD5E1]"
           >
             <Eraser className="w-4 h-4" />
             Xóa chữ ký

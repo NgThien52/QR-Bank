@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { CreditCard, Download, Share2, X } from 'lucide-react';
 import { renderSmartQRCard, type CardTemplateId } from '../utils/cardRenderer';
 import { saveDataUrlAsFile, shareImageDataUrl } from '../utils/native';
@@ -73,17 +73,17 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B1120]/60 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-slate-700 p-5 shadow-2xl">
+      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#131B2E] border border-[#263248] p-5 ">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#162035] text-[#93C5FD]">
               <CreditCard className="w-4 h-4 duotone-icon" />
             </span>
             <div>
-              <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
+              <h3 className="text-sm font-bold text-white">
                 Xuất Thẻ QR Đẹp (1080×1350)
               </h3>
-              <p className="text-[11px] text-[#475569] dark:text-slate-400">
+              <p className="text-[11px] text-[#CBD5E1]">
                 Tối ưu chia sẻ Zalo, Facebook & in ấn
               </p>
             </div>
@@ -91,7 +91,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#475569] dark:text-slate-400 hover:bg-[#F8FAFC] dark:hover:bg-slate-800"
+            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#1E293B]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -100,7 +100,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
         <div className="space-y-3.5">
           {/* Template Selector */}
           <div>
-            <label className="block text-xs font-semibold text-[#475569] dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
               Chọn mẫu thẻ
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -111,14 +111,14 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
                   onClick={() => setTemplate(t.id)}
                   className={`rounded-xl border p-2 text-center transition-all ${
                     template === t.id
-                      ? 'border-[#2563EB] ring-2 ring-[#3B82F6]/30 bg-blue-50/50 dark:bg-blue-900/20'
-                      : 'border-[#E2E8F0] dark:border-slate-700'
+                      ? 'border-[#2563EB] ring-2 ring-[#3B82F6]/30 bg-[#162035]/50'
+                      : 'border-[#263248]'
                   }`}
                 >
                   <div
                     className={`h-6 w-full rounded-lg bg-gradient-to-r ${t.swatch} border border-slate-200/50 mb-1.5`}
                   />
-                  <span className="block text-[11px] font-semibold text-[#0F172A] dark:text-slate-200 leading-tight">
+                  <span className="block text-[11px] font-semibold text-white leading-tight">
                     {t.label}
                   </span>
                 </button>
@@ -129,7 +129,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
           {/* Title & Subtitle */}
           <div className="grid grid-cols-1 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                 Tiêu đề lớn (Tên ngân hàng / Shop)
               </label>
               <input
@@ -141,7 +141,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                 Phụ đề (Số tài khoản / Wi-Fi / Mô tả)
               </label>
               <input
@@ -155,14 +155,14 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
           </div>
 
           {/* Live Card Preview */}
-          <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0B1120] p-3 flex items-center justify-center min-h-[260px]">
+          <div className="rounded-2xl border border-[#263248] bg-[#1E293B] p-3 flex items-center justify-center min-h-[260px]">
             {rendering || !cardPng ? (
-              <div className="h-60 w-48 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+              <div className="h-60 w-48 animate-pulse rounded-xl bg-slate-200" />
             ) : (
               <img
                 src={cardPng}
                 alt="Smart QR Card"
-                className="max-h-72 w-auto rounded-xl shadow-lg"
+                className="max-h-72 w-auto rounded-xl "
               />
             )}
           </div>
@@ -194,9 +194,9 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
               );
               onToast(msg);
             }}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-slate-100"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] py-2.5 text-xs font-semibold text-white"
           >
-            <Share2 className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
+            <Share2 className="w-4 h-4 text-[#2563EB]" />
             Chia sẻ Thẻ
           </button>
         </div>

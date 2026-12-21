@@ -1,28 +1,5 @@
 import type { RetentionDuration } from '../types';
 
-const THEME_KEY = 'qrbank_theme_v1';
-
-export function loadDarkMode(): boolean {
-  try {
-    return localStorage.getItem(THEME_KEY) === 'dark';
-  } catch {
-    return false;
-  }
-}
-
-export function saveDarkMode(isDark: boolean): void {
-  try {
-    localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-  } catch {
-    // Ignore storage errors
-  }
-  if (isDark) {
-    document.documentElement.classList.add('dark');
-  } else {
-    document.documentElement.classList.remove('dark');
-  }
-}
-
 /**
  * Hashes a 4-digit PIN using SHA-256 via Web Crypto API.
  */

@@ -92,8 +92,8 @@ const CATEGORIES: {
     id: 'vietqr',
     label: 'VietQR',
     icon: Landmark,
-    hoverTint: 'hover:border-blue-300 hover:bg-blue-50/70',
-    iconTint: 'bg-blue-500/15 text-[#1E3A8A]',
+    hoverTint: 'hover:border-blue-300 hover:bg-[#162035]',
+    iconTint: 'bg-[#162035]0/15 text-[#93C5FD]',
   },
   {
     id: 'wifi',
@@ -127,8 +127,8 @@ const CATEGORIES: {
     id: 'social',
     label: 'Mạng XH',
     icon: Share,
-    hoverTint: 'hover:border-blue-300 hover:bg-blue-50/70',
-    iconTint: 'bg-blue-500/15 text-blue-700',
+    hoverTint: 'hover:border-blue-300 hover:bg-[#162035]',
+    iconTint: 'bg-[#162035]0/15 text-[#93C5FD]',
   },
   {
     id: 'product',
@@ -758,8 +758,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               onClick={() => setCategory(cat.id)}
               className={`group flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-semibold transition-all duration-200 ${
                 active
-                  ? 'border-[#1E3A8A] bg-gradient-to-br from-[#1E3A8A] to-[#1D4ED8] text-white shadow-blue-glow'
-                  : `border-[#E2E8F0] bg-white text-[#0F172A] shadow-sm ${cat.hoverTint}`
+                  ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                  : `border-[#263248] bg-[#162035] text-white  ${cat.hoverTint}`
               }`}
             >
               <span
@@ -780,13 +780,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'url' && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-[#475569]">
+              <label className="text-xs font-semibold text-[#CBD5E1]">
                 Đường dẫn (URL) hoặc Văn bản tự do
               </label>
               <button
                 type="button"
                 onClick={() => handlePasteTo(setUrlText)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A] hover:border-[#3B82F6]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#263248] bg-[#1E293B] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
               >
                 <ClipboardPaste className="w-3 h-3" />
                 Dán nhanh
@@ -806,10 +806,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <div className="space-y-3.5">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-[#475569]">
+                <label className="text-xs font-semibold text-[#CBD5E1]">
                   Ngân hàng thụ hưởng (Napas VietQR)
                 </label>
-                <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
+                <span className="rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
                   EMVCo Standard
                 </span>
               </div>
@@ -835,7 +835,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-[#475569]">
+                <label className="text-xs font-semibold text-[#CBD5E1]">
                   Số tài khoản *
                 </label>
                 <button
@@ -843,7 +843,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   onClick={() =>
                     handlePasteTo(setAccountNumber, (v) => v.replace(/\s+/g, ''))
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A] hover:border-[#3B82F6]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#263248] bg-[#1E293B] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
                 >
                   <ClipboardPaste className="w-3 h-3" />
                   Dán STK
@@ -861,7 +861,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1.5">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
                   Số tiền (VNĐ — tùy chọn)
                 </label>
                 <input
@@ -874,7 +874,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1.5">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
                   Nội dung chuyển khoản
                 </label>
                 <input
@@ -892,7 +892,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'wifi' && (
           <div className="space-y-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
                 Tên mạng Wi-Fi (SSID) *
               </label>
               <input
@@ -904,7 +904,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
                 Chuẩn bảo mật
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -921,8 +921,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     onClick={() => setWifiSec(opt.id)}
                     className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
                       wifiSec === opt.id
-                        ? 'border-[#1E3A8A] bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-sm'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#3B82F6]/50'
+                        ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                        : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1] hover:border-[#3B82F6]/50'
                     }`}
                   >
                     {opt.label}
@@ -933,13 +933,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             {wifiSec !== 'nopass' && (
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-[#475569]">
+                  <label className="text-xs font-semibold text-[#CBD5E1]">
                     Mật khẩu Wi-Fi
                   </label>
                   <button
                     type="button"
                     onClick={() => handlePasteTo(setWifiPass)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A] hover:border-[#3B82F6]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#263248] bg-[#1E293B] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
                   >
                     <ClipboardPaste className="w-3 h-3" />
                     Dán MK
@@ -1001,15 +1001,15 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'event' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#475569]">
+              <span className="text-xs font-semibold text-[#CBD5E1]">
                 Sự kiện Lịch (Chuẩn iCalendar VEVENT)
               </span>
-              <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
+              <span className="rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
                 Lưu thẳng vào Lịch
               </span>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                 Tên sự kiện *
               </label>
               <input
@@ -1022,7 +1022,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                   Thời gian bắt đầu *
                 </label>
                 <input
@@ -1033,7 +1033,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                   Thời gian kết thúc *
                 </label>
                 <input
@@ -1087,7 +1087,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     }
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#1E3A8A] hover:border-[#3B82F6]"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#263248] bg-[#1E293B] px-3 py-2 text-xs font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
               >
                 <ClipboardPaste className="w-3.5 h-3.5" />
                 Dán tọa độ / Maps
@@ -1095,7 +1095,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                 Dán nhanh tọa độ hoặc link Google Maps
               </label>
               <input
@@ -1118,7 +1118,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                   Vĩ độ (Latitude)
                 </label>
                 <input
@@ -1130,7 +1130,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                   Kinh độ (Longitude)
                 </label>
                 <input
@@ -1144,7 +1144,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                 Tên nhãn địa điểm (tùy chọn)
               </label>
               <input
@@ -1162,7 +1162,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'social' && (
           <div className="space-y-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-2">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-2">
                 Chọn nền tảng Mạng xã hội / Nhắn tin
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -1175,8 +1175,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                       onClick={() => setSocialPlatform(p.id)}
                       className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
                         active
-                          ? 'border-[#1E3A8A] bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-sm'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#3B82F6]'
+                          ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                          : 'border-[#263248] bg-[#1E293B] text-white hover:border-[#3B82F6]'
                       }`}
                     >
                       <span
@@ -1192,13 +1192,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-[#475569]">
+                <label className="text-xs font-semibold text-[#CBD5E1]">
                   {selectedSocialMeta.name} ID / Số điện thoại *
                 </label>
                 <button
                   type="button"
                   onClick={() => handlePasteTo(setSocialHandle)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A] hover:border-[#3B82F6]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#263248] bg-[#1E293B] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
                 >
                   <ClipboardPaste className="w-3 h-3" />
                   Dán nhanh
@@ -1215,7 +1215,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
             {selectedSocialMeta.supportsMessage && (
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                   Nội dung tin nhắn soạn sẵn (tùy chọn)
                 </label>
                 <input
@@ -1229,7 +1229,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             )}
 
             <label className="flex items-center justify-between rounded-xl border border-[#2563EB]/25 bg-[#EFF6FF]/60 px-3.5 py-2.5 cursor-pointer">
-              <span className="text-xs font-semibold text-[#1E3A8A]">
+              <span className="text-xs font-semibold text-[#93C5FD]">
                 Tự động gắn icon vector {selectedSocialMeta.name} vào giữa mã QR
               </span>
               <input
@@ -1251,8 +1251,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 onClick={() => setProdAsBarcode(false)}
                 className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
                   !prodAsBarcode
-                    ? 'border-[#1E3A8A] bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-sm'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                    ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                    : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1]'
                 }`}
               >
                 Mã QR 2D (Đầy đủ thông tin)
@@ -1262,8 +1262,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 onClick={() => setProdAsBarcode(true)}
                 className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
                   prodAsBarcode
-                    ? 'border-[#1E3A8A] bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-sm'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                    ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                    : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1]'
                 }`}
               >
                 Barcode 1D Code 128 (SKU)
@@ -1289,7 +1289,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePasteTo(setProdSku)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg border border-[#E2E8F0] bg-white px-2 py-1 text-[10px] font-semibold text-[#1E3A8A]"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg border border-[#263248] bg-[#1E293B] px-2 py-1 text-[10px] font-semibold text-[#93C5FD]"
                 >
                   Dán
                 </button>
@@ -1299,7 +1299,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             {!prodAsBarcode && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-[#475569] mb-1">
+                  <label className="block text-xs font-semibold text-[#CBD5E1] mb-1">
                     Ngày kích hoạt / Hạn bảo hành
                   </label>
                   <input
@@ -1319,8 +1319,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </>
             )}
 
-            <label className="flex items-center justify-between rounded-xl border border-[#F59E0B]/30 bg-[#FFFBEB]/60 px-3.5 py-2.5 cursor-pointer">
-              <span className="text-xs font-semibold text-[#B45309]">
+            <label className="flex items-center justify-between rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-3.5 py-2.5 cursor-pointer">
+              <span className="text-xs font-semibold text-[#FBBF24]">
                 Hiển thị dòng chữ chú thích (caption) dưới mã để in tem
               </span>
               <input
@@ -1337,13 +1337,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'batch' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#475569]">
+              <label className="text-xs font-semibold text-[#CBD5E1]">
                 Danh sách mã (mỗi dòng 1 mã hoặc &quot;Tên nhãn | Nội dung&quot;)
               </label>
               <button
                 type="button"
                 onClick={() => handlePasteTo(setBatchRaw)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A] hover:border-[#3B82F6]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#263248] bg-[#1E293B] px-2 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
               >
                 <ClipboardPaste className="w-3 h-3" />
                 Dán danh sách
@@ -1356,9 +1356,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               placeholder={`Bàn 01 | https://qrbank.vn/menu/1\nBàn 02 | https://qrbank.vn/menu/2\nhttps://example.com`}
               className="fintech-input font-mono text-xs"
             />
-            <div className="flex items-center justify-between text-xs text-[#475569]">
+            <div className="flex items-center justify-between text-xs text-[#CBD5E1]">
               <span>
-                Đã nhận diện: <strong className="text-[#1E3A8A]">{batchEntries.length}</strong> mã
+                Đã nhận diện: <strong className="text-[#93C5FD]">{batchEntries.length}</strong> mã
               </span>
               <button
                 type="button"
@@ -1376,13 +1376,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'phone' && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-[#475569]">
+              <label className="text-xs font-semibold text-[#CBD5E1]">
                 Số điện thoại gọi nhanh (tel:)
               </label>
               <button
                 type="button"
                 onClick={() => handlePasteTo(setPhoneNum)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#263248] bg-[#1E293B] px-2 py-1 text-[11px] font-semibold text-[#93C5FD]"
               >
                 <ClipboardPaste className="w-3 h-3" />
                 Dán SĐT
@@ -1454,18 +1454,18 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#2563EB]/50 bg-[#EFF6FF]/60 py-3 text-sm font-semibold text-[#1E3A8A] hover:bg-[#EFF6FF] transition-colors"
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#2563EB]/50 bg-[#EFF6FF]/60 py-3 text-sm font-semibold text-[#93C5FD] hover:bg-[#EFF6FF] transition-colors"
             >
               <CloudUpload className="w-4 h-4 duotone-icon" />
               Chọn tệp từ thiết bị (≤ 2 KB nhúng Offline)
             </button>
             {fileModeInfo && (
-              <p className="rounded-xl border border-[#F59E0B]/30 bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]">
+              <p className="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-3 py-2 text-xs text-[#FDE68A]">
                 {fileModeInfo}
               </p>
             )}
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
                 Hoặc dán liên kết Đám mây (Google Drive / Firebase Storage)
               </label>
               <input
@@ -1485,7 +1485,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'barcode' && (
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
                 Chuẩn mã vạch 1D
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -1503,8 +1503,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     }}
                     className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
                       barcodeFormat === fmt
-                        ? 'border-[#1E3A8A] bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-sm'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                        ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                        : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1]'
                     }`}
                   >
                     {fmt === 'EAN13' ? 'EAN-13' : fmt === 'UPC' ? 'UPC-A' : 'CODE128'}
@@ -1513,7 +1513,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
                 Giá trị mã vạch
               </label>
               <input
@@ -1540,23 +1540,23 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <button
             type="button"
             onClick={() => setShowStyle((v) => !v)}
-            className="w-full flex items-center justify-between px-4 py-3.5 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]/60 transition-colors"
+            className="w-full flex items-center justify-between px-4 py-3.5 text-sm font-semibold text-white hover:bg-[#1E293B]/60 transition-colors"
           >
             <span className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563EB]/15 text-[#1E3A8A]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563EB]/15 text-[#93C5FD]">
                 <SlidersHorizontal className="w-4 h-4 duotone-icon" />
               </span>
               Tùy biến màu sắc & Logo giữa mã
             </span>
-            <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-medium text-[#475569]">
+            <span className="rounded-full border border-[#263248] bg-[#1E293B] px-2.5 py-0.5 text-[11px] font-medium text-[#CBD5E1]">
               {showStyle ? 'Thu gọn' : 'Mở rộng'}
             </span>
           </button>
 
           {showStyle && (
-            <div className="border-t border-[#E2E8F0] bg-[#F8FAFC]/70 p-4 space-y-4">
+            <div className="border-t border-[#263248] bg-[#0B111E] p-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-2">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-2">
                   Màu điểm ảnh
                 </label>
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -1568,7 +1568,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                       className={`h-7 w-7 rounded-full border-2 transition-transform ${
                         style.fgColor === hex
                           ? 'border-[#F59E0B] ring-2 ring-[#F59E0B]/30 scale-110'
-                          : 'border-white shadow-sm'
+                          : 'border-white '
                       }`}
                       style={{ backgroundColor: hex }}
                     />
@@ -1577,13 +1577,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     type="color"
                     value={style.fgColor}
                     onChange={(e) => setStyle((s) => ({ ...s, fgColor: e.target.value }))}
-                    className="h-7 w-9 cursor-pointer rounded-lg border border-[#E2E8F0] bg-white p-0.5"
+                    className="h-7 w-9 cursor-pointer rounded-lg border border-[#263248] bg-[#1E293B] p-0.5"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-2">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-2">
                   Kiểu điểm ảnh
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -1600,8 +1600,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                       onClick={() => setStyle((s) => ({ ...s, dotStyle: opt.id }))}
                       className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
                         style.dotStyle === opt.id
-                          ? 'border-[#1E3A8A] bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-sm'
-                          : 'border-[#E2E8F0] bg-white text-[#475569]'
+                          ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                          : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1]'
                       }`}
                     >
                       {opt.label}
@@ -1612,11 +1612,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-semibold text-[#475569]">
+                  <label className="text-xs font-semibold text-[#CBD5E1]">
                     Mức sửa lỗi (Error Correction)
                   </label>
                   {effectiveStyle.logoDataUrl && (
-                    <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
+                    <span className="rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
                       Tự động H (có logo)
                     </span>
                   )}
@@ -1634,8 +1634,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                         onClick={() => setStyle((s) => ({ ...s, errorCorrection: lvl }))}
                         className={`rounded-xl border py-1.5 text-xs font-bold transition-all ${
                           effective === lvl
-                            ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
-                            : 'border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-50'
+                            ? 'border-[#2563EB] bg-[#1E3A8A] text-white'
+                            : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1] disabled:opacity-50'
                         }`}
                       >
                         {lvl}
@@ -1646,7 +1646,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-2">
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-2">
                   Logo ở giữa mã QR
                 </label>
                 <input
@@ -1660,7 +1660,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   <button
                     type="button"
                     onClick={() => logoInputRef.current?.click()}
-                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-2 text-xs font-semibold text-[#0F172A] hover:border-[#3B82F6]"
+                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] py-2 text-xs font-semibold text-white hover:border-[#3B82F6]"
                   >
                     <ImagePlus className="w-4 h-4 text-[#2563EB] duotone-icon" />
                     Chọn ảnh logo
@@ -1675,7 +1675,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                       }));
                       onToast('Đã gắn logo QR Bank (Mức sửa lỗi H)');
                     }}
-                    className="rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] px-3 py-2 text-xs font-semibold text-[#B45309] hover:bg-[#FEF3C7]"
+                    className="rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-2 text-xs font-semibold text-[#FBBF24] hover:bg-[#F59E0B]/15"
                   >
                     Logo app
                   </button>
@@ -1683,7 +1683,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     <button
                       type="button"
                       onClick={() => setStyle((s) => ({ ...s, logoDataUrl: undefined }))}
-                      className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-2 text-[#475569] hover:text-red-600"
+                      className="rounded-xl border border-[#263248] bg-[#1E293B] px-2.5 py-2 text-[#CBD5E1] hover:text-red-600"
                       title="Xóa logo"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -1700,21 +1700,21 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       {category === 'batch' ? (
         <div className="fintech-card p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
               <Layers className="w-4 h-4 text-[#2563EB] duotone-icon" />
               Xem trước hàng loạt ({batchPreviews.length})
             </span>
             {batchEntries.length > 100 && (
-              <span className="text-[11px] text-[#B45309]">
+              <span className="text-[11px] text-[#FBBF24]">
                 Hiển thị 100 mã đầu (ZIP tải đủ {batchEntries.length} mã)
               </span>
             )}
           </div>
 
           {batchPreviews.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-8 text-center">
+            <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#1E293B] p-8 text-center">
               <Layers className="w-8 h-8 mx-auto text-[#94A3B8] mb-2 duotone-icon" />
-              <p className="text-xs text-[#475569]">
+              <p className="text-xs text-[#CBD5E1]">
                 Nhập hoặc dán danh sách nhiều dòng ở trên để tạo đồng loạt mã QR.
               </p>
             </div>
@@ -1723,17 +1723,17 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               {batchPreviews.map((item) => (
                 <div
                   key={`${item.index}_${item.label}`}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 flex flex-col items-center text-center"
+                  className="rounded-xl border border-[#263248] bg-[#1E293B] p-2.5 flex flex-col items-center text-center"
                 >
                   <img
                     src={item.png}
                     alt={item.label}
-                    className="w-28 h-28 object-contain rounded-lg bg-white p-1 border border-[#E2E8F0]"
+                    className="w-28 h-28 object-contain rounded-lg bg-white p-1 border border-[#263248]"
                   />
-                  <span className="mt-1.5 text-xs font-bold text-[#0F172A] truncate w-full">
+                  <span className="mt-1.5 text-xs font-bold text-white truncate w-full">
                     {item.label}
                   </span>
-                  <span className="text-[10px] text-[#475569] truncate w-full">
+                  <span className="text-[10px] text-[#CBD5E1] truncate w-full">
                     {item.content}
                   </span>
                 </div>
@@ -1745,12 +1745,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         /* Single Live Preview & Export Card with Stylized Viewfinder Corners */
         <div className="fintech-card p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
               <QrCode className="w-4 h-4 text-[#2563EB] duotone-icon" />
               Xem trước trực tiếp
             </span>
             {previewPng && (
-              <span className="rounded-full border border-[#F59E0B]/30 bg-[#FEF3C7]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309]">
+              <span className="rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#FBBF24]">
                 {isBarcodeOutput
                   ? category === 'product'
                     ? 'CODE128'
@@ -1760,12 +1760,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             )}
           </div>
 
-          <div className="relative flex flex-col items-center justify-center rounded-2xl border border-[#E2E8F0] bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9]/70 p-6 min-h-[260px]">
+          <div className="relative flex flex-col items-center justify-center rounded-2xl border border-[#263248] bg-[#0B111E] p-6 min-h-[260px]">
             <div className="relative p-3.5">
-              <span className="pointer-events-none absolute top-0 left-0 h-6 w-6 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#1E3A8A]" />
+              <span className="pointer-events-none absolute top-0 left-0 h-6 w-6 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#2563EB]" />
               <span className="pointer-events-none absolute top-0 right-0 h-6 w-6 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#D97706]" />
               <span className="pointer-events-none absolute bottom-0 left-0 h-6 w-6 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#D97706]" />
-              <span className="pointer-events-none absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-[3px] border-r-[3px] border-[#1E3A8A]" />
+              <span className="pointer-events-none absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-[3px] border-r-[3px] border-[#2563EB]" />
 
               {renderError ? (
                 <p className="w-52 py-12 text-xs font-medium text-red-600 text-center">
@@ -1775,12 +1775,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 <img
                   src={previewPng}
                   alt="QR Preview"
-                  className="w-52 max-w-full h-auto rounded-xl bg-white p-2.5 shadow-card border border-[#E2E8F0]"
+                  className="w-52 max-w-full h-auto rounded-xl bg-white p-2.5  border border-[#263248]"
                 />
               ) : (
-                <div className="w-52 h-52 rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 flex flex-col items-center justify-center p-4 text-center">
+                <div className="w-52 h-52 rounded-xl border border-dashed border-[#CBD5E1] bg-[#0B111E] flex flex-col items-center justify-center p-4 text-center">
                   <QrCode className="w-8 h-8 text-[#94A3B8] mb-2 duotone-icon" />
-                  <p className="text-xs text-[#475569]">
+                  <p className="text-xs text-[#CBD5E1]">
                     Nhập thông tin ở trên để sinh mã tự động
                   </p>
                 </div>
@@ -1793,8 +1793,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             <div
               className={`mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
                 scannability.status === 'good'
-                  ? 'border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
-                  : 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+                  ? 'border-[#2A3852] bg-[#162035] text-[#93C5FD]'
+                  : 'border-amber-300 bg-amber-50 text-amber-800'
               }`}
             >
               {scannability.status === 'good' ? (
@@ -1820,16 +1820,16 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               type="button"
               disabled={!previewSvg}
               onClick={handleExportSvg}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-[#3B82F6] transition-colors disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors disabled:opacity-40"
             >
-              <FileCode2 className="w-4 h-4 text-[#2563EB] dark:text-blue-400 duotone-icon" />
+              <FileCode2 className="w-4 h-4 text-[#2563EB] duotone-icon" />
               Xuất Vector SVG
             </button>
             <button
               type="button"
               disabled={!previewPng}
               onClick={() => setCardExporterOpen(true)}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 py-2.5 text-xs font-semibold text-blue-700 dark:text-blue-300 transition-colors disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#2A3852] bg-[#162035] py-2.5 text-xs font-semibold text-[#93C5FD] transition-colors disabled:opacity-40"
             >
               <CreditCard className="w-4 h-4 duotone-icon" />
               Xuất dạng Thẻ (Card)
@@ -1838,9 +1838,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               type="button"
               disabled={!previewPng}
               onClick={handleShare}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-[#3B82F6] transition-colors disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors disabled:opacity-40"
             >
-              <Share2 className="w-4 h-4 text-[#1E3A8A] dark:text-blue-400 duotone-icon" />
+              <Share2 className="w-4 h-4 text-[#93C5FD] duotone-icon" />
               Chia sẻ / Lưu máy
             </button>
             <button
@@ -1863,7 +1863,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   source: 'created',
                 });
               }}
-              className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] dark:bg-amber-950/30 py-2.5 text-xs font-semibold text-[#B45309] dark:text-amber-300 hover:bg-[#FEF3C7] transition-colors disabled:opacity-40"
+              className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-2.5 text-xs font-semibold text-[#FBBF24] hover:bg-[#F59E0B]/15 transition-colors disabled:opacity-40"
             >
               <BookmarkPlus className="w-4 h-4 duotone-icon" />
               Lưu vào Thư mục cá nhân
