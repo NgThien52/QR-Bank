@@ -13,6 +13,7 @@ interface SaveToVaultModalProps {
     folderId: string;
     pinned: boolean;
     retention: RetentionDuration;
+    expiryDate?: string;
   }) => void;
 }
 
@@ -28,6 +29,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
   const [folderId, setFolderId] = useState(defaultFolderId || folders[0]?.id || 'folder-links');
   const [pinned, setPinned] = useState(false);
   const [retention, setRetention] = useState<RetentionDuration>('forever');
+  const [expiryDate, setExpiryDate] = useState('');
 
   React.useEffect(() => {
     if (open) {
@@ -35,6 +37,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
       setFolderId(defaultFolderId || folders[0]?.id || 'folder-links');
       setPinned(false);
       setRetention('forever');
+      setExpiryDate('');
     }
   }, [open, defaultTitle, defaultFolderId, folders]);
 
@@ -127,6 +130,18 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
             </div>
           </div>
 
+          <div>
+            <label className="block text-xs font-semibold text-[#475569] dark:text-slate-300 mb-1">
+              Ngày hết hạn / Hạn bảo hành (tùy chọn)
+            </label>
+            <input
+              type="date"
+              value={expiryDate}
+              onChange={(e) => setExpiryDate(e.target.value)}
+              className="fintech-input"
+            />
+          </div>
+
           <label className="flex items-center justify-between rounded-xl border border-[#F59E0B]/30 bg-[#FFFBEB]/60 dark:bg-amber-950/20 px-3.5 py-2.5 cursor-pointer">
             <span className="flex items-center gap-2 text-sm font-medium text-[#0F172A] dark:text-slate-200">
               <Pin className="w-4 h-4 text-[#D97706] duotone-icon" />
@@ -157,6 +172,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
                 folderId,
                 pinned,
                 retention,
+                expiryDate: expiryDate || undefined,
               })
             }
             className="fintech-btn-primary flex-1 rounded-xl py-2.5 text-sm font-semibold"

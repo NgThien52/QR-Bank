@@ -1,4 +1,4 @@
-export type TabId = 'create' | 'scan' | 'vault' | 'history';
+export type TabId = 'create' | 'scan' | 'vault' | 'history' | 'tools';
 
 export type CodeKind = 'qr' | 'barcode';
 
@@ -28,7 +28,33 @@ export type SocialPlatform =
   | 'whatsapp'
   | 'shopee';
 
-export type BarcodeFormat = 'CODE128' | 'EAN13' | 'UPC';
+export type BarcodeFormat = 'CODE128' | 'EAN13' | 'UPC' | 'CODE39';
+
+export type LoyaltyCardColor = 'sapphire' | 'obsidian' | 'gold' | 'ruby' | 'indigo';
+
+export interface LoyaltyCardItem {
+  id: string;
+  name: string;
+  cardNumber: string;
+  format: 'CODE128' | 'EAN13' | 'CODE39';
+  color: LoyaltyCardColor;
+  expiryDate?: string;
+  useCount?: number;
+  createdAt: number;
+}
+
+export type QuickCopyCategory = 'bank' | 'identity' | 'address' | 'wifi';
+
+export interface QuickCopyItem {
+  id: string;
+  title: string;
+  value: string;
+  note?: string;
+  category: QuickCopyCategory;
+  expiryDate?: string;
+  useCount: number;
+  createdAt: number;
+}
 
 export type ErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
 
@@ -66,6 +92,7 @@ export interface SavedCodeItem {
   source: 'created' | 'scanned' | 'cropped';
   createdAt: number;
   expiresAt?: number;
+  expiryDate?: string;
   useCount?: number;
   croppedPreviewUrl?: string;
 }
@@ -91,4 +118,6 @@ export interface VaultBackupData {
   folders: VaultFolder[];
   vaultItems: SavedCodeItem[];
   historyItems?: SavedCodeItem[];
+  loyaltyCards?: LoyaltyCardItem[];
+  quickCopyItems?: QuickCopyItem[];
 }

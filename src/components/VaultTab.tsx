@@ -2,9 +2,11 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   Briefcase,
+  Calendar,
   Clock,
   CreditCard,
   Download,
+  Eye,
   Folder,
   FolderPlus,
   ImagePlus,
@@ -21,10 +23,15 @@ import {
   Upload,
   Wifi,
 } from 'lucide-react';
-import type { SavedCodeItem, VaultFolder } from '../types';
+import type {
+  LoyaltyCardItem,
+  QuickCopyItem,
+  SavedCodeItem,
+  VaultFolder,
+} from '../types';
 import { createBackupJson, parseBackupJson } from '../utils/storage';
 import { saveTextAsFile } from '../utils/native';
-import { formatRemainingTime, hashPin } from '../utils/security';
+import { formatRemainingTime, getExpiryStatus, hashPin } from '../utils/security';
 import { DEFAULT_QR_STYLE, renderBarcodeOutputs, renderQRToPngDataUrl } from '../utils/qrRenderer';
 import { ImportQRModal, type ImportedVaultDraft } from './ImportQRModal';
 import { CardExporterModal } from './CardExporterModal';
@@ -33,6 +40,9 @@ interface VaultTabProps {
   folders: VaultFolder[];
   items: SavedCodeItem[];
   historyItems: SavedCodeItem[];
+  loyaltyCards: LoyaltyCardItem[];
+  quickCopyItems: QuickCopyItem[];
+  privacyMode: boolean;
   onCreateFolder: (name: string) => void;
   onDeleteFolder: (folderId: string) => void;
   onSetFolderPin: (folderId: string, pinHash: string | undefined) => void;
@@ -43,6 +53,8 @@ interface VaultTabProps {
     folders: VaultFolder[];
     vaultItems: SavedCodeItem[];
     historyItems?: SavedCodeItem[];
+    loyaltyCards?: LoyaltyCardItem[];
+    quickCopyItems?: QuickCopyItem[];
   }) => void;
   onOpenFullscreen: (item: SavedCodeItem) => void;
   onToast: (msg: string) => void;
@@ -70,6 +82,9 @@ export const VaultTab: React.FC<VaultTabProps> = ({
   folders,
   items,
   historyItems,
+  loyaltyCards,
+  quickCopyItems,
+  privacyMode,
   onCreateFolder,
   onDeleteFolder,
   onSetFolderPin,
@@ -81,6 +96,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
   onToast,
 }) => {
   const [selectedFolderId, setSelectedFolderId] = useState<string>('all');
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [importOpen, setImportOpen] = useState(false);
@@ -178,7 +194,13 @@ export const VaultTab: React.FC<VaultTabProps> = ({
   };
 
   const handleExportJson = async () => {
-    const json = createBackupJson(folders, items, historyItems);
+    const json = createBackupJson(
+      folders,
+      items,
+      historyItems,
+      loyaltyCards,
+      quickCopyItems
+    );
     const dateTag = new Date().toISOString().slice(0, 10);
     const res = await saveTextAsFile(
       json,
@@ -200,6 +222,8 @@ export const VaultTab: React.FC<VaultTabProps> = ({
           folders: parsed.folders,
           vaultItems: parsed.vaultItems,
           historyItems: parsed.historyItems,
+          loyaltyCards: parsed.loyaltyCards,
+          quickCopyItems: parsed.quickCopyItems,
         });
         onToast(`Đã khôi phục ${parsed.vaultItems.length} mã từ bản sao lưu!`);
       } catch (err) {
@@ -559,6 +583,8 @@ export const VaultTab: React.FC<VaultTabProps> = ({
           {visibleItems.map((item) => {
             const folder = folders.find((f) => f.id === item.folderId);
             const remaining = formatRemainingTime(item.expiresAt);
+            const expiryInfo = getExpiryStatus(item.expiryDate);
+            const isBlurred = privacyMode && !revealedIds[item.id];
             return (
               <div
                 key={item.id}
@@ -567,7 +593,13 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                 }`}
               >
                 <div
-                  onClick={() => onOpenFullscreen(item)}
+                  onClick={() => {
+                    if (isBlurred) {
+                      setRevealedIds((p) => ({ ...p, [item.id]: true }));
+                      return;
+                    }
+                    onOpenFullscreen(item);
+                  }}
                   className="flex-1 min-w-0 cursor-pointer"
                 >
                   <div className="flex items-center gap-1.5">
@@ -580,7 +612,11 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                       {item.title}
                     </h4>
                   </div>
-                  <p className="mt-0.5 text-xs text-[#475569] dark:text-slate-400 truncate">
+                  <p
+                    className={`mt-0.5 text-xs text-[#475569] dark:text-slate-400 truncate ${
+                      isBlurred ? 'blur-sm select-none' : ''
+                    }`}
+                  >
                     {item.subtitle || item.content}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -596,10 +632,36 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                         {remaining}
                       </span>
                     )}
+                    {expiryInfo && (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold ${
+                          expiryInfo.status === 'expired'
+                            ? 'bg-red-100 text-red-700 border-red-200'
+                            : expiryInfo.status === 'expiring'
+                            ? 'bg-amber-100 text-amber-800 border-amber-300'
+                            : 'bg-blue-50 text-blue-700 border-blue-200'
+                        }`}
+                      >
+                        <Calendar className="w-3 h-3" />
+                        {expiryInfo.label}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
+                  {privacyMode && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedIds((p) => ({ ...p, [item.id]: !p[item.id] }))
+                      }
+                      title="Hiện/Ẩn nội dung"
+                      className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 p-2 text-[#475569] dark:text-slate-300"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onOpenFullscreen(item)}

@@ -1,12 +1,34 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Clock, FolderLock, Moon, QrCode, ScanLine, Sparkles, Sun } from 'lucide-react';
-import type { SavedCodeItem, SharedIntentPayload, TabId, VaultFolder } from './types';
+import {
+  Clock,
+  Eye,
+  EyeOff,
+  FolderLock,
+  Moon,
+  QrCode,
+  ScanLine,
+  Sparkles,
+  Sun,
+  Wallet,
+} from 'lucide-react';
+import type {
+  LoyaltyCardItem,
+  QuickCopyItem,
+  SavedCodeItem,
+  SharedIntentPayload,
+  TabId,
+  VaultFolder,
+} from './types';
 import {
   loadFolders,
   loadHistoryItems,
+  loadLoyaltyCards,
+  loadQuickCopyItems,
   loadVaultItems,
   saveFolders,
   saveHistoryItems,
+  saveLoyaltyCards,
+  saveQuickCopyItems,
   saveVaultItems,
 } from './utils/storage';
 import { computeExpiresAt, loadDarkMode, saveDarkMode } from './utils/security';
@@ -17,6 +39,7 @@ import { CreateTab } from './components/CreateTab';
 import { ScanCropTab } from './components/ScanCropTab';
 import { VaultTab } from './components/VaultTab';
 import { HistoryTab } from './components/HistoryTab';
+import { ToolsTab } from './components/ToolsTab';
 import { SaveToVaultModal } from './components/SaveToVaultModal';
 import { FullscreenPreviewModal } from './components/FullscreenPreviewModal';
 
@@ -29,6 +52,7 @@ const TABS: {
   { id: 'scan', label: 'Quét & Cắt', icon: ScanLine },
   { id: 'vault', label: 'Thư mục', icon: FolderLock },
   { id: 'history', label: 'Lịch sử', icon: Clock },
+  { id: 'tools', label: 'Tiện ích', icon: Wallet },
 ];
 
 export const App: React.FC = () => {
@@ -44,6 +68,13 @@ export const App: React.FC = () => {
   const [historyItems, setHistoryItems] = useState<SavedCodeItem[]>(() =>
     loadHistoryItems()
   );
+  const [loyaltyCards, setLoyaltyCards] = useState<LoyaltyCardItem[]>(() =>
+    loadLoyaltyCards()
+  );
+  const [quickCopyItems, setQuickCopyItems] = useState<QuickCopyItem[]>(() =>
+    loadQuickCopyItems()
+  );
+  const [privacyMode, setPrivacyMode] = useState(false);
 
   // Share Target incoming state
   const [sharedText, setSharedText] = useState<string | null>(null);
@@ -82,6 +113,14 @@ export const App: React.FC = () => {
   useEffect(() => {
     saveHistoryItems(historyItems);
   }, [historyItems]);
+
+  useEffect(() => {
+    saveLoyaltyCards(loyaltyCards);
+  }, [loyaltyCards]);
+
+  useEffect(() => {
+    saveQuickCopyItems(quickCopyItems);
+  }, [quickCopyItems]);
 
   // Android & Web PWA Share Target integration (cold-start + warm-start)
   const handleSharePayload = useCallback(
@@ -210,7 +249,7 @@ export const App: React.FC = () => {
               </p>
             </div>
 
-            {/* Dark / Light Mode Quick Toggle */}
+            {/* Dark / Light Mode & Privacy Blur Quick Toggles */}
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
@@ -221,6 +260,32 @@ export const App: React.FC = () => {
                 <Sun className="w-4 h-4 duotone-icon" />
               ) : (
                 <Moon className="w-4 h-4 duotone-icon" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPrivacyMode((p) => {
+                  const next = !p;
+                  showToast(
+                    next
+                      ? 'Đã bật Chế độ chống nhìn trộm'
+                      : 'Đã tắt Chế độ chống nhìn trộm'
+                  );
+                  return next;
+                });
+              }}
+              title="Chế độ chống nhìn trộm (Làm mờ thông tin nhạy cảm)"
+              className={`flex h-8 w-8 items-center justify-center rounded-xl border transition-colors ${
+                privacyMode
+                  ? 'border-[#2563EB] bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
+                  : 'border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#3B82F6]'
+              }`}
+            >
+              {privacyMode ? (
+                <EyeOff className="w-4 h-4 duotone-icon" />
+              ) : (
+                <Eye className="w-4 h-4 duotone-icon" />
               )}
             </button>
           </div>
@@ -271,6 +336,9 @@ export const App: React.FC = () => {
             folders={folders}
             items={vaultItems}
             historyItems={historyItems}
+            loyaltyCards={loyaltyCards}
+            quickCopyItems={quickCopyItems}
+            privacyMode={privacyMode}
             onCreateFolder={(name) => {
               const created: VaultFolder = {
                 id: `folder_${Date.now()}`,
@@ -320,6 +388,12 @@ export const App: React.FC = () => {
               if (data.historyItems && data.historyItems.length > 0) {
                 setHistoryItems(data.historyItems);
               }
+              if (data.loyaltyCards) {
+                setLoyaltyCards(data.loyaltyCards);
+              }
+              if (data.quickCopyItems) {
+                setQuickCopyItems(data.quickCopyItems);
+              }
             }}
             onOpenFullscreen={handleOpenFullscreen}
             onToast={showToast}
@@ -341,11 +415,64 @@ export const App: React.FC = () => {
             onToast={showToast}
           />
         )}
+
+        {activeTab === 'tools' && (
+          <ToolsTab
+            loyaltyCards={loyaltyCards}
+            quickCopyItems={quickCopyItems}
+            vaultItems={vaultItems}
+            privacyMode={privacyMode}
+            onAddLoyaltyCard={(card) => {
+              setLoyaltyCards((prev) => [
+                {
+                  ...card,
+                  id: `card_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                  useCount: 0,
+                  createdAt: Date.now(),
+                },
+                ...prev,
+              ]);
+            }}
+            onDeleteLoyaltyCard={(id) => {
+              setLoyaltyCards((prev) => prev.filter((c) => c.id !== id));
+              showToast('Đã xóa thẻ thành viên');
+            }}
+            onUseLoyaltyCard={(id) => {
+              setLoyaltyCards((prev) =>
+                prev.map((c) =>
+                  c.id === id ? { ...c, useCount: (c.useCount || 0) + 1 } : c
+                )
+              );
+            }}
+            onAddQuickCopy={(item) => {
+              setQuickCopyItems((prev) => [
+                {
+                  ...item,
+                  id: `qc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                  useCount: 0,
+                  createdAt: Date.now(),
+                },
+                ...prev,
+              ]);
+            }}
+            onDeleteQuickCopy={(id) => {
+              setQuickCopyItems((prev) => prev.filter((q) => q.id !== id));
+              showToast('Đã xóa Thẻ Copy');
+            }}
+            onUseQuickCopy={(id) => {
+              setQuickCopyItems((prev) =>
+                prev.map((q) => (q.id === id ? { ...q, useCount: q.useCount + 1 } : q))
+              );
+            }}
+            onSaveToVault={(draft) => setVaultDraft(draft)}
+            onToast={showToast}
+          />
+        )}
       </main>
 
-      {/* Floating Glassmorphic 4-Tab Bottom Navigation */}
-      <nav className="fixed bottom-3 inset-x-0 z-30 px-4 safe-bottom pointer-events-none">
-        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-4 gap-1 rounded-2xl border border-[#E2E8F0]/90 dark:border-slate-700/90 bg-white/90 dark:bg-[#1E293B]/90 p-1.5 backdrop-blur-xl shadow-floating-nav">
+      {/* Floating Glassmorphic 5-Tab Bottom Navigation */}
+      <nav className="fixed bottom-3 inset-x-0 z-30 px-3 safe-bottom pointer-events-none">
+        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#E2E8F0]/90 dark:border-slate-700/90 bg-white/90 dark:bg-[#1E293B]/90 p-1.5 backdrop-blur-xl shadow-floating-nav">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -392,7 +519,7 @@ export const App: React.FC = () => {
         defaultTitle={vaultDraft?.title || ''}
         defaultFolderId={suggestFolderForCategory(vaultDraft?.category)}
         onClose={() => setVaultDraft(null)}
-        onConfirm={({ title, folderId, pinned, retention }) => {
+        onConfirm={({ title, folderId, pinned, retention, expiryDate }) => {
           if (!vaultDraft) return;
           const saved: SavedCodeItem = {
             ...vaultDraft,
@@ -401,6 +528,7 @@ export const App: React.FC = () => {
             folderId,
             pinned,
             expiresAt: computeExpiresAt(retention),
+            expiryDate,
             useCount: 0,
             createdAt: Date.now(),
           };

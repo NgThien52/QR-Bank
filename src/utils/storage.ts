@@ -1,8 +1,16 @@
-import type { SavedCodeItem, VaultBackupData, VaultFolder } from '../types';
+import type {
+  LoyaltyCardItem,
+  QuickCopyItem,
+  SavedCodeItem,
+  VaultBackupData,
+  VaultFolder,
+} from '../types';
 
 const FOLDERS_KEY = 'qrmaster_vault_folders_v1';
 const VAULT_ITEMS_KEY = 'qrmaster_vault_items_v1';
 const HISTORY_ITEMS_KEY = 'qrmaster_history_items_v1';
+const LOYALTY_CARDS_KEY = 'qrbank_loyalty_cards_v1';
+const QUICK_COPY_KEY = 'qrbank_quick_copy_v1';
 
 export const DEFAULT_FOLDERS: VaultFolder[] = [
   { id: 'folder-bank', name: 'Tài khoản ngân hàng', icon: 'bank', createdAt: 1 },
@@ -65,17 +73,51 @@ export function saveHistoryItems(items: SavedCodeItem[]): void {
   localStorage.setItem(HISTORY_ITEMS_KEY, JSON.stringify(items.slice(0, 200)));
 }
 
+export function loadLoyaltyCards(): LoyaltyCardItem[] {
+  try {
+    const raw = localStorage.getItem(LOYALTY_CARDS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as LoyaltyCardItem[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLoyaltyCards(cards: LoyaltyCardItem[]): void {
+  localStorage.setItem(LOYALTY_CARDS_KEY, JSON.stringify(cards));
+}
+
+export function loadQuickCopyItems(): QuickCopyItem[] {
+  try {
+    const raw = localStorage.getItem(QUICK_COPY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as QuickCopyItem[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveQuickCopyItems(items: QuickCopyItem[]): void {
+  localStorage.setItem(QUICK_COPY_KEY, JSON.stringify(items));
+}
+
 export function createBackupJson(
   folders: VaultFolder[],
   vaultItems: SavedCodeItem[],
-  historyItems: SavedCodeItem[]
+  historyItems: SavedCodeItem[],
+  loyaltyCards: LoyaltyCardItem[] = [],
+  quickCopyItems: QuickCopyItem[] = []
 ): string {
   const payload: VaultBackupData = {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     folders,
     vaultItems,
     historyItems,
+    loyaltyCards,
+    quickCopyItems,
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -91,5 +133,7 @@ export function parseBackupJson(jsonText: string): VaultBackupData {
     folders: parsed.folders,
     vaultItems: parsed.vaultItems,
     historyItems: Array.isArray(parsed.historyItems) ? parsed.historyItems : [],
+    loyaltyCards: Array.isArray(parsed.loyaltyCards) ? parsed.loyaltyCards : [],
+    quickCopyItems: Array.isArray(parsed.quickCopyItems) ? parsed.quickCopyItems : [],
   };
 }

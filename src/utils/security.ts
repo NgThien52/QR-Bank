@@ -68,3 +68,31 @@ export function formatRemainingTime(expiresAt?: number): string | null {
   const days = Math.ceil(diff / (24 * 60 * 60 * 1000));
   return `Còn ${days} ngày`;
 }
+
+export interface ExpiryStatusInfo {
+  status: 'valid' | 'expiring' | 'expired';
+  daysLeft: number;
+  label: string;
+}
+
+export function getExpiryStatus(expiryDate?: string): ExpiryStatusInfo | null {
+  if (!expiryDate || !expiryDate.trim()) return null;
+  const target = new Date(`${expiryDate.trim()}T23:59:59`).getTime();
+  if (isNaN(target)) return null;
+  const diffDays = Math.ceil((target - Date.now()) / (24 * 60 * 60 * 1000));
+  if (diffDays < 0) {
+    return { status: 'expired', daysLeft: diffDays, label: 'Đã hết hạn' };
+  }
+  if (diffDays <= 30) {
+    return {
+      status: 'expiring',
+      daysLeft: diffDays,
+      label: diffDays === 0 ? 'Hết hạn hôm nay' : `Sắp hết hạn (${diffDays} ngày)`,
+    };
+  }
+  return {
+    status: 'valid',
+    daysLeft: diffDays,
+    label: `Còn ${diffDays} ngày`,
+  };
+}
