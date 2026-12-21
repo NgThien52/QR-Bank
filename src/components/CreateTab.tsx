@@ -1,20 +1,28 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import JSZip from 'jszip';
 import {
+  Archive,
   Barcode,
   BookmarkPlus,
+  CalendarDays,
+  ClipboardPaste,
   CloudUpload,
   Contact,
   Download,
   FileCode2,
   ImagePlus,
   Landmark,
+  Layers,
   Link2,
+  LocateFixed,
   Mail,
   MapPin,
   MessageSquare,
+  PackageCheck,
   Phone,
   QrCode,
   Share2,
+  Share,
   SlidersHorizontal,
   Trash2,
   Wifi,
@@ -26,9 +34,20 @@ import type {
   QRCategory,
   QRStyleOptions,
   SavedCodeItem,
+  SocialPlatform,
 } from '../types';
 import { VIETNAM_BANKS, generateVietQRPayload } from '../utils/vietqr';
 import { buildVCardPayload, buildWifiPayload } from '../utils/parser';
+import {
+  SOCIAL_PLATFORMS,
+  buildEventPayload,
+  buildGeoPayload,
+  buildProductPayload,
+  buildSocialPayload,
+  getSocialLogoDataUrl,
+  parseBatchLines,
+  parseGoogleMapsCoords,
+} from '../utils/qrGenerators';
 import {
   DEFAULT_QR_STYLE,
   renderBarcodeOutputs,
@@ -36,6 +55,7 @@ import {
   renderQRToSvgString,
 } from '../utils/qrRenderer';
 import {
+  pasteFromClipboard,
   saveDataUrlAsFile,
   saveTextAsFile,
   shareImageDataUrl,
@@ -85,6 +105,41 @@ const CATEGORIES: {
     iconTint: 'bg-amber-500/15 text-amber-700',
   },
   {
+    id: 'event',
+    label: 'Sự kiện',
+    icon: CalendarDays,
+    hoverTint: 'hover:border-fuchsia-300 hover:bg-fuchsia-50/70',
+    iconTint: 'bg-fuchsia-500/15 text-fuchsia-700',
+  },
+  {
+    id: 'geo',
+    label: 'Vị trí',
+    icon: MapPin,
+    hoverTint: 'hover:border-orange-300 hover:bg-orange-50/70',
+    iconTint: 'bg-orange-500/15 text-orange-700',
+  },
+  {
+    id: 'social',
+    label: 'Mạng XH',
+    icon: Share,
+    hoverTint: 'hover:border-blue-300 hover:bg-blue-50/70',
+    iconTint: 'bg-blue-500/15 text-blue-700',
+  },
+  {
+    id: 'product',
+    label: 'Tem SP & BH',
+    icon: PackageCheck,
+    hoverTint: 'hover:border-lime-300 hover:bg-lime-50/70',
+    iconTint: 'bg-lime-600/15 text-lime-800',
+  },
+  {
+    id: 'batch',
+    label: 'Hàng loạt',
+    icon: Layers,
+    hoverTint: 'hover:border-purple-300 hover:bg-purple-50/70',
+    iconTint: 'bg-purple-500/15 text-purple-700',
+  },
+  {
     id: 'phone',
     label: 'Gọi điện',
     icon: Phone,
@@ -104,13 +159,6 @@ const CATEGORIES: {
     icon: Mail,
     hoverTint: 'hover:border-rose-300 hover:bg-rose-50/70',
     iconTint: 'bg-rose-500/15 text-rose-700',
-  },
-  {
-    id: 'geo',
-    label: 'GPS',
-    icon: MapPin,
-    hoverTint: 'hover:border-orange-300 hover:bg-orange-50/70',
-    iconTint: 'bg-orange-500/15 text-orange-700',
   },
   {
     id: 'file',
@@ -139,7 +187,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 }) => {
   const [category, setCategory] = useState<QRCategory>('vietqr');
 
-  // Form states
+  // Existing form states
   const [urlText, setUrlText] = useState('');
   const [bankBin, setBankBin] = useState(VIETNAM_BANKS[0].bin);
   const [bankSearch, setBankSearch] = useState('');
@@ -163,8 +211,41 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const [emailTo, setEmailTo] = useState('');
   const [emailSubj, setEmailSubj] = useState('');
   const [emailBody, setEmailBody] = useState('');
+
+  // Upgraded Geo state
   const [geoLat, setGeoLat] = useState('10.7769');
   const [geoLng, setGeoLng] = useState('106.7009');
+  const [geoLabel, setGeoLabel] = useState('');
+  const [geoQuickPaste, setGeoQuickPaste] = useState('');
+  const [locatingGps, setLocatingGps] = useState(false);
+
+  // Event (iCalendar VEVENT) state
+  const [evTitle, setEvTitle] = useState('');
+  const [evStart, setEvStart] = useState('2026-12-22T09:00');
+  const [evEnd, setEvEnd] = useState('2026-12-22T11:00');
+  const [evLocation, setEvLocation] = useState('');
+  const [evNotes, setEvNotes] = useState('');
+
+  // Social & Chat Deep Links state
+  const [socialPlatform, setSocialPlatform] = useState<SocialPlatform>('zalo');
+  const [socialHandle, setSocialHandle] = useState('');
+  const [socialMsg, setSocialMsg] = useState('');
+  const [socialAutoLogo, setSocialAutoLogo] = useState(true);
+
+  // Product & Warranty Sticker state
+  const [prodName, setProdName] = useState('');
+  const [prodSku, setProdSku] = useState('');
+  const [prodWarrantyDate, setProdWarrantyDate] = useState('');
+  const [prodNotes, setProdNotes] = useState('');
+  const [prodAsBarcode, setProdAsBarcode] = useState(false);
+  const [prodShowCaption, setProdShowCaption] = useState(true);
+
+  // Batch QR state
+  const [batchRaw, setBatchRaw] = useState('');
+  const [batchPreviews, setBatchPreviews] = useState<
+    { index: number; label: string; content: string; png: string }[]
+  >([]);
+  const [batchZipping, setBatchZipping] = useState(false);
 
   // File / Cloud state
   const [fileModeInfo, setFileModeInfo] = useState<string>('');
@@ -208,6 +289,60 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     );
   }, [bankSearch]);
 
+  const handlePasteTo = async (setter: (val: string) => void, transform?: (v: string) => string) => {
+    const text = await pasteFromClipboard();
+    if (!text) {
+      onToast('Clipboard trống hoặc trình duyệt chưa cấp quyền dán');
+      return;
+    }
+    setter(transform ? transform(text) : text);
+    onToast('Đã dán từ Clipboard');
+  };
+
+  const handleGetCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      onToast('Thiết bị không hỗ trợ định vị GPS');
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGeoLat(pos.coords.latitude.toFixed(6));
+        setGeoLng(pos.coords.longitude.toFixed(6));
+        setLocatingGps(false);
+        onToast('Đã lấy tọa độ GPS hiện tại!');
+      },
+      () => {
+        setLocatingGps(false);
+        onToast('Không thể lấy vị trí. Vui lòng cấp quyền vị trí.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  // Effective QR style (injects social platform vector logo if enabled)
+  const effectiveStyle = useMemo<QRStyleOptions>(() => {
+    if (category === 'social' && socialAutoLogo) {
+      return {
+        ...style,
+        logoDataUrl: getSocialLogoDataUrl(socialPlatform),
+        errorCorrection: 'H',
+      };
+    }
+    return style;
+  }, [category, socialAutoLogo, socialPlatform, style]);
+
+  // Is current mode rendering a 1D barcode?
+  const isBarcodeOutput =
+    category === 'barcode' || (category === 'product' && prodAsBarcode);
+
+  // Caption for product sticker
+  const activeCaption = useMemo(() => {
+    if (category !== 'product' || !prodShowCaption) return undefined;
+    const parts = [prodName.trim(), prodSku.trim()].filter(Boolean);
+    return parts.join(' • ') || undefined;
+  }, [category, prodShowCaption, prodName, prodSku]);
+
   // Compute payload string
   const payload = useMemo(() => {
     switch (category) {
@@ -233,6 +368,28 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               address: vcAddr,
             })
           : '';
+      case 'event':
+        return buildEventPayload({
+          title: evTitle,
+          start: evStart,
+          end: evEnd,
+          location: evLocation,
+          description: evNotes,
+        });
+      case 'geo':
+        return buildGeoPayload(geoLat, geoLng, geoLabel);
+      case 'social':
+        return buildSocialPayload(socialPlatform, socialHandle, socialMsg);
+      case 'product':
+        if (prodAsBarcode) {
+          return prodSku.trim();
+        }
+        return buildProductPayload({
+          productName: prodName,
+          sku: prodSku,
+          warrantyDate: prodWarrantyDate,
+          notes: prodNotes,
+        });
       case 'phone':
         return phoneNum.trim() ? `tel:${phoneNum.trim()}` : '';
       case 'sms':
@@ -245,8 +402,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         const qs = q.toString();
         return `mailto:${emailTo.trim()}${qs ? `?${qs}` : ''}`;
       }
-      case 'geo':
-        return geoLat.trim() && geoLng.trim() ? `geo:${geoLat.trim()},${geoLng.trim()}` : '';
       case 'file':
         return fileDataUri || cloudUrl.trim();
       case 'barcode':
@@ -269,14 +424,28 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     vcEmail,
     vcWeb,
     vcAddr,
+    evTitle,
+    evStart,
+    evEnd,
+    evLocation,
+    evNotes,
+    geoLat,
+    geoLng,
+    geoLabel,
+    socialPlatform,
+    socialHandle,
+    socialMsg,
+    prodName,
+    prodSku,
+    prodWarrantyDate,
+    prodNotes,
+    prodAsBarcode,
     phoneNum,
     smsPhone,
     smsBody,
     emailTo,
     emailSubj,
     emailBody,
-    geoLat,
-    geoLng,
     fileDataUri,
     cloudUrl,
     barcodeValue,
@@ -292,14 +461,22 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         return `Wi-Fi: ${wifiSsid || 'Không tên'}`;
       case 'vcard':
         return vcName || vcPhone || 'Danh bạ mới';
+      case 'event':
+        return evTitle || 'Sự kiện lịch';
+      case 'geo':
+        return geoLabel || `GPS ${geoLat}, ${geoLng}`;
+      case 'social': {
+        const meta = SOCIAL_PLATFORMS.find((p) => p.id === socialPlatform);
+        return `${meta?.name || 'MXH'}: ${socialHandle || 'Link'}`;
+      }
+      case 'product':
+        return prodName || prodSku || 'Tem sản phẩm';
       case 'phone':
         return `Gọi ${phoneNum}`;
       case 'sms':
         return `SMS ${smsPhone}`;
       case 'email':
         return `Email ${emailTo}`;
-      case 'geo':
-        return `GPS ${geoLat}, ${geoLng}`;
       case 'file':
         return fileDataUri ? 'Tệp Offline (Data URI)' : 'Liên kết tệp đám mây';
       case 'barcode':
@@ -314,19 +491,26 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     wifiSsid,
     vcName,
     vcPhone,
+    evTitle,
+    geoLabel,
+    geoLat,
+    geoLng,
+    socialPlatform,
+    socialHandle,
+    prodName,
+    prodSku,
     phoneNum,
     smsPhone,
     emailTo,
-    geoLat,
-    geoLng,
     fileDataUri,
     barcodeFormat,
     barcodeValue,
     urlText,
   ]);
 
-  // Live render QR or Barcode
+  // Live render single QR or Barcode
   useEffect(() => {
+    if (category === 'batch') return;
     let cancelled = false;
     if (!payload) {
       setPreviewPng('');
@@ -338,20 +522,32 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     const timer = setTimeout(async () => {
       try {
         setRenderError('');
-        if (category === 'barcode') {
+        if (isBarcodeOutput) {
+          const fmt = category === 'product' ? 'CODE128' : barcodeFormat;
           const out = renderBarcodeOutputs(
             payload,
-            barcodeFormat,
-            style.fgColor,
-            style.bgColor
+            fmt,
+            effectiveStyle.fgColor,
+            effectiveStyle.bgColor,
+            activeCaption
           );
           if (!cancelled) {
             setPreviewPng(out.pngDataUrl);
             setPreviewSvg(out.svgString);
           }
         } else {
-          const png = await renderQRToPngDataUrl(payload, style, 1024);
-          const svg = renderQRToSvgString(payload, style, 1024);
+          const png = await renderQRToPngDataUrl(
+            payload,
+            effectiveStyle,
+            1024,
+            activeCaption
+          );
+          const svg = renderQRToSvgString(
+            payload,
+            effectiveStyle,
+            1024,
+            activeCaption
+          );
           if (!cancelled) {
             setPreviewPng(png);
             setPreviewSvg(svg);
@@ -374,7 +570,68 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [payload, category, barcodeFormat, style]);
+  }, [payload, category, isBarcodeOutput, barcodeFormat, effectiveStyle, activeCaption]);
+
+  // Live render Batch QR previews
+  const batchEntries = useMemo(() => parseBatchLines(batchRaw), [batchRaw]);
+
+  useEffect(() => {
+    if (category !== 'batch') return;
+    let cancelled = false;
+    if (batchEntries.length === 0) {
+      setBatchPreviews([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      const results: { index: number; label: string; content: string; png: string }[] = [];
+      for (const item of batchEntries.slice(0, 100)) {
+        try {
+          const png = await renderQRToPngDataUrl(item.content, style, 512);
+          if (cancelled) return;
+          results.push({ ...item, png });
+        } catch {
+          // Skip invalid lines
+        }
+      }
+      if (!cancelled) setBatchPreviews(results);
+    }, 180);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [category, batchEntries, style]);
+
+  const handleDownloadBatchZip = async () => {
+    if (batchEntries.length === 0) return;
+    setBatchZipping(true);
+    try {
+      const zip = new JSZip();
+      const usedNames = new Map<string, number>();
+
+      for (const entry of batchEntries) {
+        const png = await renderQRToPngDataUrl(entry.content, style, 1024);
+        const base64 = png.split(',')[1];
+        const safeBase =
+          entry.label.replace(/[^a-zA-Z0-9_\-\u00C0-\u1EF9]+/g, '_').slice(0, 40) ||
+          `QR_${entry.index}`;
+        const count = usedNames.get(safeBase) || 0;
+        usedNames.set(safeBase, count + 1);
+        const fileName = count === 0 ? `${safeBase}.png` : `${safeBase}_${count + 1}.png`;
+        zip.file(fileName, base64, { base64: true });
+      }
+
+      const zipBase64 = await zip.generateAsync({ type: 'base64' });
+      const dataUrl = `data:application/zip;base64,${zipBase64}`;
+      const res = await saveDataUrlAsFile(dataUrl, `QRBank_Batch_${Date.now()}.zip`);
+      onToast(res.message);
+    } catch {
+      onToast('Không thể tạo file ZIP hàng loạt.');
+    } finally {
+      setBatchZipping(false);
+    }
+  };
 
   const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -422,10 +679,14 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       title: suggestedTitle,
       subtitle: payload.slice(0, 60),
       content: payload,
-      kind: category === 'barcode' ? 'barcode' : 'qr',
+      kind: isBarcodeOutput ? 'barcode' : 'qr',
       category,
-      barcodeFormat: category === 'barcode' ? barcodeFormat : undefined,
-      style: category === 'barcode' ? undefined : style,
+      barcodeFormat: isBarcodeOutput
+        ? category === 'product'
+          ? 'CODE128'
+          : barcodeFormat
+        : undefined,
+      style: isBarcodeOutput ? undefined : effectiveStyle,
       source: 'created',
     });
   };
@@ -455,10 +716,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     onToast(msg);
   };
 
+  const selectedSocialMeta = SOCIAL_PLATFORMS.find((p) => p.id === socialPlatform)!;
+
   return (
     <div className="space-y-4 pb-4">
-      {/* Category Selector - Modern Duotone Rounded-2xl Cards */}
-      <div className="flex gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+      {/* Category Selector - Smooth Horizontal Scroll Duotone Cards */}
+      <div className="flex gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 scroll-smooth">
         {CATEGORIES.map((cat) => {
           const Icon = cat.icon;
           const active = category === cat.id;
@@ -490,9 +753,19 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       <div className="fintech-card p-4 sm:p-5 space-y-3.5">
         {category === 'url' && (
           <div>
-            <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-              Đường dẫn (URL) hoặc Văn bản tự do
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-semibold text-[#475569]">
+                Đường dẫn (URL) hoặc Văn bản tự do
+              </label>
+              <button
+                type="button"
+                onClick={() => handlePasteTo(setUrlText)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#064E3B] hover:border-[#10B981]"
+              >
+                <ClipboardPaste className="w-3 h-3" />
+                Dán nhanh
+              </button>
+            </div>
             <textarea
               rows={3}
               value={urlText}
@@ -535,9 +808,21 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Số tài khoản *
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-semibold text-[#475569]">
+                  Số tài khoản *
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handlePasteTo(setAccountNumber, (v) => v.replace(/\s+/g, ''))
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#064E3B] hover:border-[#10B981]"
+                >
+                  <ClipboardPaste className="w-3 h-3" />
+                  Dán STK
+                </button>
+              </div>
               <input
                 type="text"
                 inputMode="numeric"
@@ -621,9 +906,19 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             </div>
             {wifiSec !== 'nopass' && (
               <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                  Mật khẩu Wi-Fi
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-[#475569]">
+                    Mật khẩu Wi-Fi
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => handlePasteTo(setWifiPass)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#064E3B] hover:border-[#10B981]"
+                  >
+                    <ClipboardPaste className="w-3 h-3" />
+                    Dán MK
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={wifiPass}
@@ -676,11 +971,397 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           </div>
         )}
 
+        {/* 1. EVENT (iCalendar VEVENT) */}
+        {category === 'event' && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#475569]">
+                Sự kiện Lịch (Chuẩn iCalendar VEVENT)
+              </span>
+              <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
+                Lưu thẳng vào Lịch
+              </span>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#475569] mb-1">
+                Tên sự kiện *
+              </label>
+              <input
+                type="text"
+                value={evTitle}
+                onChange={(e) => setEvTitle(e.target.value)}
+                placeholder="VD: Họp ra mắt sản phẩm QR Bank"
+                className="fintech-input"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                  Thời gian bắt đầu *
+                </label>
+                <input
+                  type="datetime-local"
+                  value={evStart}
+                  onChange={(e) => setEvStart(e.target.value)}
+                  className="fintech-input"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                  Thời gian kết thúc *
+                </label>
+                <input
+                  type="datetime-local"
+                  value={evEnd}
+                  onChange={(e) => setEvEnd(e.target.value)}
+                  className="fintech-input"
+                />
+              </div>
+            </div>
+            <input
+              type="text"
+              value={evLocation}
+              onChange={(e) => setEvLocation(e.target.value)}
+              placeholder="Địa điểm (VD: Tòa nhà Bitexco, Q.1, TP.HCM)"
+              className="fintech-input"
+            />
+            <textarea
+              rows={2}
+              value={evNotes}
+              onChange={(e) => setEvNotes(e.target.value)}
+              placeholder="Ghi chú sự kiện..."
+              className="fintech-input"
+            />
+          </div>
+        )}
+
+        {/* 2. LOCATION & MAPS (Upgraded geo: URI) */}
+        {category === 'geo' && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                disabled={locatingGps}
+                onClick={handleGetCurrentLocation}
+                className="fintech-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+              >
+                <LocateFixed className="w-3.5 h-3.5" />
+                {locatingGps ? 'Đang định vị...' : 'Lấy vị trí hiện tại'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handlePasteTo((txt) => {
+                    setGeoQuickPaste(txt);
+                    const parsed = parseGoogleMapsCoords(txt);
+                    if (parsed) {
+                      setGeoLat(parsed.lat);
+                      setGeoLng(parsed.lng);
+                    }
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#064E3B] hover:border-[#10B981]"
+              >
+                <ClipboardPaste className="w-3.5 h-3.5" />
+                Dán tọa độ / Maps
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#475569] mb-1">
+                Dán nhanh tọa độ hoặc link Google Maps
+              </label>
+              <input
+                type="text"
+                value={geoQuickPaste}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setGeoQuickPaste(val);
+                  const parsed = parseGoogleMapsCoords(val);
+                  if (parsed) {
+                    setGeoLat(parsed.lat);
+                    setGeoLng(parsed.lng);
+                    onToast(`Đã tách tọa độ: ${parsed.lat}, ${parsed.lng}`);
+                  }
+                }}
+                placeholder="VD: 10.7769, 106.7009 hoặc link https://maps.google.com/..."
+                className="fintech-input"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                  Vĩ độ (Latitude)
+                </label>
+                <input
+                  type="text"
+                  value={geoLat}
+                  onChange={(e) => setGeoLat(e.target.value)}
+                  placeholder="10.7769"
+                  className="fintech-input"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                  Kinh độ (Longitude)
+                </label>
+                <input
+                  type="text"
+                  value={geoLng}
+                  onChange={(e) => setGeoLng(e.target.value)}
+                  placeholder="106.7009"
+                  className="fintech-input"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#475569] mb-1">
+                Tên nhãn địa điểm (tùy chọn)
+              </label>
+              <input
+                type="text"
+                value={geoLabel}
+                onChange={(e) => setGeoLabel(e.target.value)}
+                placeholder="VD: Cửa hàng QR Bank Quận 1"
+                className="fintech-input"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* 3. SOCIAL & CHAT DEEP LINKS */}
+        {category === 'social' && (
+          <div className="space-y-3.5">
+            <div>
+              <label className="block text-xs font-semibold text-[#475569] mb-2">
+                Chọn nền tảng Mạng xã hội / Nhắn tin
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {SOCIAL_PLATFORMS.map((p) => {
+                  const active = socialPlatform === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setSocialPlatform(p.id)}
+                      className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+                        active
+                          ? 'border-[#064E3B] bg-gradient-to-r from-[#064E3B] to-[#059669] text-white shadow-sm'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <span
+                        className="inline-block h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: p.color }}
+                      />
+                      {p.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[#475569]">
+                  {selectedSocialMeta.name} ID / Số điện thoại *
+                </label>
+                <button
+                  type="button"
+                  onClick={() => handlePasteTo(setSocialHandle)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#064E3B] hover:border-[#10B981]"
+                >
+                  <ClipboardPaste className="w-3 h-3" />
+                  Dán nhanh
+                </button>
+              </div>
+              <input
+                type="text"
+                value={socialHandle}
+                onChange={(e) => setSocialHandle(e.target.value)}
+                placeholder={selectedSocialMeta.placeholder}
+                className="fintech-input"
+              />
+            </div>
+
+            {selectedSocialMeta.supportsMessage && (
+              <div>
+                <label className="block text-xs font-semibold text-[#475569] mb-1">
+                  Nội dung tin nhắn soạn sẵn (tùy chọn)
+                </label>
+                <input
+                  type="text"
+                  value={socialMsg}
+                  onChange={(e) => setSocialMsg(e.target.value)}
+                  placeholder="VD: Xin chào, tôi muốn tư vấn sản phẩm..."
+                  className="fintech-input"
+                />
+              </div>
+            )}
+
+            <label className="flex items-center justify-between rounded-xl border border-[#059669]/25 bg-[#ECFDF5]/60 px-3.5 py-2.5 cursor-pointer">
+              <span className="text-xs font-semibold text-[#064E3B]">
+                Tự động gắn icon vector {selectedSocialMeta.name} vào giữa mã QR
+              </span>
+              <input
+                type="checkbox"
+                checked={socialAutoLogo}
+                onChange={(e) => setSocialAutoLogo(e.target.checked)}
+                className="h-4 w-4 accent-[#059669]"
+              />
+            </label>
+          </div>
+        )}
+
+        {/* 4. PRODUCT & WARRANTY STICKER */}
+        {category === 'product' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setProdAsBarcode(false)}
+                className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
+                  !prodAsBarcode
+                    ? 'border-[#064E3B] bg-gradient-to-r from-[#064E3B] to-[#059669] text-white shadow-sm'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                }`}
+              >
+                Mã QR 2D (Đầy đủ thông tin)
+              </button>
+              <button
+                type="button"
+                onClick={() => setProdAsBarcode(true)}
+                className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
+                  prodAsBarcode
+                    ? 'border-[#064E3B] bg-gradient-to-r from-[#064E3B] to-[#059669] text-white shadow-sm'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                }`}
+              >
+                Barcode 1D Code 128 (SKU)
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={prodName}
+                onChange={(e) => setProdName(e.target.value)}
+                placeholder="Tên sản phẩm *"
+                className="fintech-input"
+              />
+              <div className="relative">
+                <input
+                  type="text"
+                  value={prodSku}
+                  onChange={(e) => setProdSku(e.target.value)}
+                  placeholder="Mã SKU / Serial *"
+                  className="fintech-input pr-16"
+                />
+                <button
+                  type="button"
+                  onClick={() => handlePasteTo(setProdSku)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg border border-[#E2E8F0] bg-white px-2 py-1 text-[10px] font-semibold text-[#064E3B]"
+                >
+                  Dán
+                </button>
+              </div>
+            </div>
+
+            {!prodAsBarcode && (
+              <>
+                <div>
+                  <label className="block text-xs font-semibold text-[#475569] mb-1">
+                    Ngày kích hoạt / Hạn bảo hành
+                  </label>
+                  <input
+                    type="date"
+                    value={prodWarrantyDate}
+                    onChange={(e) => setProdWarrantyDate(e.target.value)}
+                    className="fintech-input"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  value={prodNotes}
+                  onChange={(e) => setProdNotes(e.target.value)}
+                  placeholder="Thông số kỹ thuật / Ghi chú bảo hành..."
+                  className="fintech-input"
+                />
+              </>
+            )}
+
+            <label className="flex items-center justify-between rounded-xl border border-[#F59E0B]/30 bg-[#FFFBEB]/60 px-3.5 py-2.5 cursor-pointer">
+              <span className="text-xs font-semibold text-[#B45309]">
+                Hiển thị dòng chữ chú thích (caption) dưới mã để in tem
+              </span>
+              <input
+                type="checkbox"
+                checked={prodShowCaption}
+                onChange={(e) => setProdShowCaption(e.target.checked)}
+                className="h-4 w-4 accent-[#059669]"
+              />
+            </label>
+          </div>
+        )}
+
+        {/* 5. BATCH QR */}
+        {category === 'batch' && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-[#475569]">
+                Danh sách mã (mỗi dòng 1 mã hoặc &quot;Tên nhãn | Nội dung&quot;)
+              </label>
+              <button
+                type="button"
+                onClick={() => handlePasteTo(setBatchRaw)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#064E3B] hover:border-[#10B981]"
+              >
+                <ClipboardPaste className="w-3 h-3" />
+                Dán danh sách
+              </button>
+            </div>
+            <textarea
+              rows={5}
+              value={batchRaw}
+              onChange={(e) => setBatchRaw(e.target.value)}
+              placeholder={`Bàn 01 | https://qrbank.vn/menu/1\nBàn 02 | https://qrbank.vn/menu/2\nhttps://example.com`}
+              className="fintech-input font-mono text-xs"
+            />
+            <div className="flex items-center justify-between text-xs text-[#475569]">
+              <span>
+                Đã nhận diện: <strong className="text-[#064E3B]">{batchEntries.length}</strong> mã
+              </span>
+              <button
+                type="button"
+                disabled={batchEntries.length === 0 || batchZipping}
+                onClick={handleDownloadBatchZip}
+                className="fintech-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+              >
+                <Archive className="w-3.5 h-3.5" />
+                {batchZipping ? 'Đang nén ZIP...' : 'Tải tất cả (.ZIP)'}
+              </button>
+            </div>
+          </div>
+        )}
+
         {category === 'phone' && (
           <div>
-            <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-              Số điện thoại gọi nhanh (tel:)
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-semibold text-[#475569]">
+                Số điện thoại gọi nhanh (tel:)
+              </label>
+              <button
+                type="button"
+                onClick={() => handlePasteTo(setPhoneNum)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#064E3B]"
+              >
+                <ClipboardPaste className="w-3 h-3" />
+                Dán SĐT
+              </button>
+            </div>
             <input
               type="tel"
               value={phoneNum}
@@ -733,35 +1414,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               placeholder="Nội dung Email..."
               className="fintech-input"
             />
-          </div>
-        )}
-
-        {category === 'geo' && (
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Vĩ độ (Latitude)
-              </label>
-              <input
-                type="text"
-                value={geoLat}
-                onChange={(e) => setGeoLat(e.target.value)}
-                placeholder="10.7769"
-                className="fintech-input"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Kinh độ (Longitude)
-              </label>
-              <input
-                type="text"
-                value={geoLng}
-                onChange={(e) => setGeoLng(e.target.value)}
-                placeholder="106.7009"
-                className="fintech-input"
-              />
-            </div>
           </div>
         )}
 
@@ -856,8 +1508,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         )}
       </div>
 
-      {/* Style Customization Accordion (QR only) */}
-      {category !== 'barcode' && (
+      {/* Style Customization Accordion (QR & Batch modes) */}
+      {!isBarcodeOutput && (
         <div className="fintech-card overflow-hidden">
           <button
             type="button"
@@ -877,7 +1529,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
           {showStyle && (
             <div className="border-t border-[#E2E8F0] bg-[#F8FAFC]/70 p-4 space-y-4">
-              {/* Colors */}
               <div>
                 <label className="block text-xs font-semibold text-[#475569] mb-2">
                   Màu điểm ảnh
@@ -905,7 +1556,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 </div>
               </div>
 
-              {/* Dot Style */}
               <div>
                 <label className="block text-xs font-semibold text-[#475569] mb-2">
                   Kiểu điểm ảnh
@@ -934,13 +1584,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 </div>
               </div>
 
-              {/* Error Correction */}
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold text-[#475569]">
                     Mức sửa lỗi (Error Correction)
                   </label>
-                  {style.logoDataUrl && (
+                  {effectiveStyle.logoDataUrl && (
                     <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
                       Tự động H (có logo)
                     </span>
@@ -948,12 +1597,14 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {(['L', 'M', 'Q', 'H'] as ErrorCorrectionLevel[]).map((lvl) => {
-                    const effective = style.logoDataUrl ? 'H' : style.errorCorrection;
+                    const effective = effectiveStyle.logoDataUrl
+                      ? 'H'
+                      : style.errorCorrection;
                     return (
                       <button
                         key={lvl}
                         type="button"
-                        disabled={Boolean(style.logoDataUrl)}
+                        disabled={Boolean(effectiveStyle.logoDataUrl)}
                         onClick={() => setStyle((s) => ({ ...s, errorCorrection: lvl }))}
                         className={`rounded-xl border py-1.5 text-xs font-bold transition-all ${
                           effective === lvl
@@ -968,7 +1619,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 </div>
               </div>
 
-              {/* Center Logo */}
               <div>
                 <label className="block text-xs font-semibold text-[#475569] mb-2">
                   Logo ở giữa mã QR
@@ -1020,101 +1670,154 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         </div>
       )}
 
-      {/* Live Preview & Export Card with Stylized Viewfinder Corners */}
-      <div className="fintech-card p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F172A]">
-            <QrCode className="w-4 h-4 text-[#059669] duotone-icon" />
-            Xem trước trực tiếp
-          </span>
-          {previewPng && (
-            <span className="rounded-full border border-[#F59E0B]/30 bg-[#FEF3C7]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309]">
-              {category === 'barcode' ? barcodeFormat : '1024 × 1024 px'}
+      {/* Batch QR Grid Preview */}
+      {category === 'batch' ? (
+        <div className="fintech-card p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+              <Layers className="w-4 h-4 text-[#059669] duotone-icon" />
+              Xem trước hàng loạt ({batchPreviews.length})
             </span>
-          )}
-        </div>
-
-        <div className="relative flex flex-col items-center justify-center rounded-2xl border border-[#E2E8F0] bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9]/70 p-6 min-h-[260px]">
-          {/* Stylized Viewfinder Corners (Emerald + Champagne Gold) */}
-          <div className="relative p-3.5">
-            <span className="pointer-events-none absolute top-0 left-0 h-6 w-6 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#064E3B]" />
-            <span className="pointer-events-none absolute top-0 right-0 h-6 w-6 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#D97706]" />
-            <span className="pointer-events-none absolute bottom-0 left-0 h-6 w-6 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#D97706]" />
-            <span className="pointer-events-none absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-[3px] border-r-[3px] border-[#064E3B]" />
-
-            {renderError ? (
-              <p className="w-52 py-12 text-xs font-medium text-red-600 text-center">
-                {renderError}
-              </p>
-            ) : previewPng ? (
-              <img
-                src={previewPng}
-                alt="QR Preview"
-                className="w-52 max-w-full h-auto rounded-xl bg-white p-2.5 shadow-card border border-[#E2E8F0]"
-              />
-            ) : (
-              <div className="w-52 h-52 rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 flex flex-col items-center justify-center p-4 text-center">
-                <QrCode className="w-8 h-8 text-[#94A3B8] mb-2 duotone-icon" />
-                <p className="text-xs text-[#475569]">
-                  Nhập thông tin ở trên để sinh mã tự động
-                </p>
-              </div>
+            {batchEntries.length > 100 && (
+              <span className="text-[11px] text-[#B45309]">
+                Hiển thị 100 mã đầu (ZIP tải đủ {batchEntries.length} mã)
+              </span>
             )}
           </div>
-        </div>
 
-        {/* Action Buttons */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            disabled={!previewPng}
-            onClick={handleExportPng}
-            className="fintech-btn-primary flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
-          >
-            <Download className="w-4 h-4 duotone-icon" />
-            Xuất PNG (1024px)
-          </button>
-          <button
-            type="button"
-            disabled={!previewSvg}
-            onClick={handleExportSvg}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-xs font-semibold text-[#0F172A] hover:border-[#10B981] hover:bg-white transition-colors disabled:opacity-40"
-          >
-            <FileCode2 className="w-4 h-4 text-[#059669] duotone-icon" />
-            Xuất Vector SVG
-          </button>
-          <button
-            type="button"
-            disabled={!previewPng}
-            onClick={handleShare}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-semibold text-[#0F172A] hover:border-[#10B981] transition-colors disabled:opacity-40"
-          >
-            <Share2 className="w-4 h-4 text-[#064E3B] duotone-icon" />
-            Chia sẻ / Lưu máy
-          </button>
-          <button
-            type="button"
-            disabled={!payload || Boolean(renderError)}
-            onClick={() => {
-              recordCreationHistory();
-              onSaveToVault({
-                title: suggestedTitle,
-                subtitle: payload.slice(0, 60),
-                content: payload,
-                kind: category === 'barcode' ? 'barcode' : 'qr',
-                category,
-                barcodeFormat: category === 'barcode' ? barcodeFormat : undefined,
-                style: category === 'barcode' ? undefined : style,
-                source: 'created',
-              });
-            }}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] py-2.5 text-xs font-semibold text-[#B45309] hover:bg-[#FEF3C7] transition-colors disabled:opacity-40"
-          >
-            <BookmarkPlus className="w-4 h-4 duotone-icon" />
-            Lưu vào Thư mục
-          </button>
+          {batchPreviews.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-8 text-center">
+              <Layers className="w-8 h-8 mx-auto text-[#94A3B8] mb-2 duotone-icon" />
+              <p className="text-xs text-[#475569]">
+                Nhập hoặc dán danh sách nhiều dòng ở trên để tạo đồng loạt mã QR.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1">
+              {batchPreviews.map((item) => (
+                <div
+                  key={`${item.index}_${item.label}`}
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 flex flex-col items-center text-center"
+                >
+                  <img
+                    src={item.png}
+                    alt={item.label}
+                    className="w-28 h-28 object-contain rounded-lg bg-white p-1 border border-[#E2E8F0]"
+                  />
+                  <span className="mt-1.5 text-xs font-bold text-[#0F172A] truncate w-full">
+                    {item.label}
+                  </span>
+                  <span className="text-[10px] text-[#475569] truncate w-full">
+                    {item.content}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
+      ) : (
+        /* Single Live Preview & Export Card with Stylized Viewfinder Corners */
+        <div className="fintech-card p-4 sm:p-5">
+          <div className="flex items-center justify-between mb-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+              <QrCode className="w-4 h-4 text-[#059669] duotone-icon" />
+              Xem trước trực tiếp
+            </span>
+            {previewPng && (
+              <span className="rounded-full border border-[#F59E0B]/30 bg-[#FEF3C7]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309]">
+                {isBarcodeOutput
+                  ? category === 'product'
+                    ? 'CODE128'
+                    : barcodeFormat
+                  : '1024 × 1024 px'}
+              </span>
+            )}
+          </div>
+
+          <div className="relative flex flex-col items-center justify-center rounded-2xl border border-[#E2E8F0] bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9]/70 p-6 min-h-[260px]">
+            <div className="relative p-3.5">
+              <span className="pointer-events-none absolute top-0 left-0 h-6 w-6 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#064E3B]" />
+              <span className="pointer-events-none absolute top-0 right-0 h-6 w-6 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#D97706]" />
+              <span className="pointer-events-none absolute bottom-0 left-0 h-6 w-6 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#D97706]" />
+              <span className="pointer-events-none absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-[3px] border-r-[3px] border-[#064E3B]" />
+
+              {renderError ? (
+                <p className="w-52 py-12 text-xs font-medium text-red-600 text-center">
+                  {renderError}
+                </p>
+              ) : previewPng ? (
+                <img
+                  src={previewPng}
+                  alt="QR Preview"
+                  className="w-52 max-w-full h-auto rounded-xl bg-white p-2.5 shadow-card border border-[#E2E8F0]"
+                />
+              ) : (
+                <div className="w-52 h-52 rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 flex flex-col items-center justify-center p-4 text-center">
+                  <QrCode className="w-8 h-8 text-[#94A3B8] mb-2 duotone-icon" />
+                  <p className="text-xs text-[#475569]">
+                    Nhập thông tin ở trên để sinh mã tự động
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={!previewPng}
+              onClick={handleExportPng}
+              className="fintech-btn-primary flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
+            >
+              <Download className="w-4 h-4 duotone-icon" />
+              Xuất PNG (1024px)
+            </button>
+            <button
+              type="button"
+              disabled={!previewSvg}
+              onClick={handleExportSvg}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-xs font-semibold text-[#0F172A] hover:border-[#10B981] hover:bg-white transition-colors disabled:opacity-40"
+            >
+              <FileCode2 className="w-4 h-4 text-[#059669] duotone-icon" />
+              Xuất Vector SVG
+            </button>
+            <button
+              type="button"
+              disabled={!previewPng}
+              onClick={handleShare}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-semibold text-[#0F172A] hover:border-[#10B981] transition-colors disabled:opacity-40"
+            >
+              <Share2 className="w-4 h-4 text-[#064E3B] duotone-icon" />
+              Chia sẻ / Lưu máy
+            </button>
+            <button
+              type="button"
+              disabled={!payload || Boolean(renderError)}
+              onClick={() => {
+                recordCreationHistory();
+                onSaveToVault({
+                  title: suggestedTitle,
+                  subtitle: payload.slice(0, 60),
+                  content: payload,
+                  kind: isBarcodeOutput ? 'barcode' : 'qr',
+                  category,
+                  barcodeFormat: isBarcodeOutput
+                    ? category === 'product'
+                      ? 'CODE128'
+                      : barcodeFormat
+                    : undefined,
+                  style: isBarcodeOutput ? undefined : effectiveStyle,
+                  source: 'created',
+                });
+              }}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] py-2.5 text-xs font-semibold text-[#B45309] hover:bg-[#FEF3C7] transition-colors disabled:opacity-40"
+            >
+              <BookmarkPlus className="w-4 h-4 duotone-icon" />
+              Lưu vào Thư mục
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

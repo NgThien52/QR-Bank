@@ -51,7 +51,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 export async function renderQRToPngDataUrl(
   text: string,
   style: QRStyleOptions = DEFAULT_QR_STYLE,
-  size = 1024
+  size = 1024,
+  caption?: string
 ): Promise<string> {
   if (!text) throw new Error('Nội dung mã QR đang trống.');
 
@@ -62,15 +63,18 @@ export async function renderQRToPngDataUrl(
   const totalModules = count + quietZone * 2;
   const moduleSize = size / totalModules;
 
+  const captionText = (caption || '').trim();
+  const captionHeight = captionText ? Math.round(size * 0.11) : 0;
+
   const canvas = document.createElement('canvas');
   canvas.width = size;
-  canvas.height = size;
+  canvas.height = size + captionHeight;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Không thể khởi tạo Canvas 2D.');
 
   // Background
   ctx.fillStyle = style.bgColor || '#FFFFFF';
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, size, size + captionHeight);
 
   // Modules
   ctx.fillStyle = style.fgColor || '#0A0A0D';
@@ -157,6 +161,15 @@ export async function renderQRToPngDataUrl(
     }
   }
 
+  // Optional bottom caption for product/warranty stickers
+  if (captionText && captionHeight > 0) {
+    ctx.fillStyle = style.fgColor || '#0F172A';
+    ctx.font = `700 ${Math.round(size * 0.04)}px Inter, -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(captionText.slice(0, 44), size / 2, size + captionHeight * 0.38, size * 0.9);
+  }
+
   return canvas.toDataURL('image/png');
 }
 
@@ -166,7 +179,8 @@ export async function renderQRToPngDataUrl(
 export function renderQRToSvgString(
   text: string,
   style: QRStyleOptions = DEFAULT_QR_STYLE,
-  size = 1024
+  size = 1024,
+  caption?: string
 ): string {
   if (!text) throw new Error('Nội dung mã QR đang trống.');
 
@@ -176,6 +190,9 @@ export function renderQRToSvgString(
   const quietZone = 4;
   const totalModules = count + quietZone * 2;
   const moduleSize = size / totalModules;
+
+  const captionText = (caption || '').trim();
+  const captionHeight = captionText ? Math.round(size * 0.11) : 0;
 
   const centerClearRadius = style.logoDataUrl ? Math.floor(count * 0.14) : 0;
   const centerIdx = count / 2;
@@ -224,13 +241,25 @@ export function renderQRToSvgString(
     `;
   }
 
+  const escXml = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const captionSvg =
+    captionText && captionHeight > 0
+      ? `<text x="${size / 2}" y="${(size + captionHeight * 0.42).toFixed(
+          1
+        )}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="${Math.round(
+          size * 0.04
+        )}" fill="${style.fgColor || '#0F172A'}">${escXml(captionText.slice(0, 44))}</text>`
+      : '';
+
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size + captionHeight}" width="${size}" height="${size + captionHeight}">
   <rect width="100%" height="100%" fill="${style.bgColor || '#FFFFFF'}" />
   <g fill="${style.fgColor || '#0A0A0D'}">
     ${shapes.join('\n    ')}
   </g>
   ${logoSvg}
+  ${captionSvg}
 </svg>`;
 }
 
@@ -241,7 +270,8 @@ export function renderBarcodeOutputs(
   value: string,
   format: BarcodeFormat,
   fgColor = '#0A0A0D',
-  bgColor = '#FFFFFF'
+  bgColor = '#FFFFFF',
+  caption?: string
 ): { pngDataUrl: string; svgString: string } {
   const clean = value.trim();
   if (!clean) throw new Error('Vui lòng nhập giá trị mã vạch.');
@@ -259,7 +289,27 @@ export function renderBarcodeOutputs(
     margin: 28,
     fontOptions: 'bold',
   });
-  const pngDataUrl = canvas.toDataURL('image/png');
+
+  let pngDataUrl = canvas.toDataURL('image/png');
+  const captionText = (caption || '').trim();
+  if (captionText) {
+    const out = document.createElement('canvas');
+    const extraH = 54;
+    out.width = canvas.width;
+    out.height = canvas.height + extraH;
+    const octx = out.getContext('2d');
+    if (octx) {
+      octx.fillStyle = bgColor;
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(canvas, 0, 0);
+      octx.fillStyle = fgColor;
+      octx.font = '700 28px Inter, -apple-system, sans-serif';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText(captionText.slice(0, 48), out.width / 2, canvas.height + extraH * 0.35, out.width * 0.92);
+      pngDataUrl = out.toDataURL('image/png');
+    }
+  }
 
   // Vector SVG
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

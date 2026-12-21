@@ -167,3 +167,11 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     return ok;
   }
 }
+
+export async function pasteFromClipboard(): Promise<string> {
+  try {
+    return await navigator.clipboard.readText();
+  } catch {
+    return '';
+  }
+}

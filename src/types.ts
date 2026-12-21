@@ -11,9 +11,22 @@ export type QRCategory =
   | 'sms'
   | 'email'
   | 'geo'
+  | 'event'
+  | 'social'
+  | 'product'
+  | 'batch'
   | 'file'
   | 'barcode'
   | 'text';
+
+export type SocialPlatform =
+  | 'zalo'
+  | 'facebook'
+  | 'tiktok'
+  | 'youtube'
+  | 'telegram'
+  | 'whatsapp'
+  | 'shopee';
 
 export type BarcodeFormat = 'CODE128' | 'EAN13' | 'UPC';
 
