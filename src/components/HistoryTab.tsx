@@ -1,17 +1,20 @@
-﻿import React, { useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookmarkPlus,
   Clock,
   Copy,
+  Eye,
   Maximize2,
   Search,
   Trash2,
 } from 'lucide-react';
 import type { SavedCodeItem } from '../types';
 import { copyToClipboard } from '../utils/native';
+import { maskSensitiveText } from '../utils/security';
 
 interface HistoryTabProps {
   items: SavedCodeItem[];
+  privacyMode?: boolean;
   onDeleteItem: (id: string) => void;
   onClearAll: () => void;
   onSaveToVault: (draft: Omit<SavedCodeItem, 'id' | 'createdAt' | 'folderId' | 'pinned'>) => void;
@@ -21,6 +24,7 @@ interface HistoryTabProps {
 
 export const HistoryTab: React.FC<HistoryTabProps> = ({
   items,
+  privacyMode = false,
   onDeleteItem,
   onClearAll,
   onSaveToVault,
@@ -29,6 +33,29 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
 }) => {
   const [filter, setFilter] = useState<'all' | 'scanned' | 'created'>('all');
   const [query, setQuery] = useState('');
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  const revealTemporary = (id: string) => {
+    setRevealedIds((prev) => ({ ...prev, [id]: true }));
+    if (timersRef.current[id]) clearTimeout(timersRef.current[id]);
+    timersRef.current[id] = setTimeout(() => {
+      setRevealedIds((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }, 10000);
+  };
+
+  useEffect(() => {
+    setRevealedIds({});
+    Object.values(timersRef.current).forEach(clearTimeout);
+    timersRef.current = {};
+    return () => {
+      Object.values(timersRef.current).forEach(clearTimeout);
+    };
+  }, [privacyMode]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -60,7 +87,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {(
               [
                 { id: 'all', label: 'Tất cả' },
@@ -74,7 +101,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                 onClick={() => setFilter(opt.id)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
                   filter === opt.id
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white '
+                    ? 'border-[#2563EB] bg-[#2563EB] text-white'
                     : 'border-[#475A80] bg-[#222C40] text-[#F1F5F9] hover:text-white'
                 }`}
               >
@@ -87,7 +114,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
             <button
               type="button"
               onClick={onClearAll}
-              className="text-xs font-semibold text-[#F1F5F9] hover:text-red-600"
+              className="text-xs font-semibold text-[#F1F5F9] hover:text-red-400 whitespace-nowrap"
             >
               Xóa tất cả
             </button>
@@ -108,88 +135,102 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
         </div>
       ) : (
         <div className="space-y-2.5">
-          {filtered.map((item) => (
-            <div key={item.id} className="fintech-card p-3.5 space-y-2.5">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                        item.source === 'created'
-                          ? 'bg-[#222C40] text-[#93C5FD] border border-[#4F648E]'
+          {filtered.map((item) => {
+            const isHidden = privacyMode && !revealedIds[item.id];
+            return (
+              <div key={item.id} className="fintech-card p-3.5 space-y-2.5">
+                <div
+                  onClick={() => isHidden && revealTemporary(item.id)}
+                  className={`flex items-start justify-between gap-2 ${
+                    isHidden ? 'cursor-pointer' : ''
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          item.source === 'created'
+                            ? 'bg-[#222C40] text-[#93C5FD] border border-[#4F648E]'
+                            : item.source === 'cropped'
+                            ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30'
+                            : 'bg-sky-400/20 text-sky-300 border border-sky-400/40'
+                        }`}
+                      >
+                        {item.source === 'created'
+                          ? 'Tạo'
                           : item.source === 'cropped'
-                          ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30'
-                          : 'bg-sky-400/20 text-sky-300 border border-sky-400/40'
-                      }`}
-                    >
-                      {item.source === 'created'
-                        ? 'Tạo'
-                        : item.source === 'cropped'
-                        ? 'Cắt lõi'
-                        : 'Quét'}
+                          ? 'Cắt lõi'
+                          : 'Quét'}
+                      </span>
+                      <h4 className="text-sm font-bold text-white truncate">
+                        {item.title}
+                      </h4>
+                    </div>
+                    <p className="mt-1 text-xs text-[#F1F5F9] break-all line-clamp-2">
+                      {isHidden ? maskSensitiveText(item.content) : item.content}
+                    </p>
+                    <span className="mt-1 block text-[11px] text-[#CBD5E1]">
+                      {new Date(item.createdAt).toLocaleString('vi-VN')}
                     </span>
-                    <h4 className="text-sm font-bold text-white truncate">
-                      {item.title}
-                    </h4>
                   </div>
-                  <p className="mt-1 text-xs text-[#F1F5F9] break-all line-clamp-2">
-                    {item.content}
-                  </p>
-                  <span className="mt-1 block text-[11px] text-[#CBD5E1]">
-                    {new Date(item.createdAt).toLocaleString('vi-VN')}
-                  </span>
+
+                  {isHidden && (
+                    <span className="rounded-lg border border-[#4F648E] bg-[#222C40] p-1.5 text-slate-300 shrink-0">
+                      <Eye className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 pt-2 border-t border-[#475A80]">
+                  <button
+                    type="button"
+                    onClick={() => onOpenFullscreen(item)}
+                    className="fintech-btn-primary flex-1 flex items-center justify-center gap-1 rounded-xl py-1.5 text-xs font-semibold"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    Hiển thị
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await copyToClipboard(item.content);
+                      onToast('Đã sao chép');
+                    }}
+                    className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#475A80] bg-[#222C40] py-1.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
+                  >
+                    <Copy className="w-3.5 h-3.5 text-[#60A5FA]" />
+                    Chép
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSaveToVault({
+                        title: item.title,
+                        subtitle: item.subtitle,
+                        content: item.content,
+                        kind: item.kind,
+                        category: item.category,
+                        barcodeFormat: item.barcodeFormat,
+                        style: item.style,
+                        source: item.source,
+                      })
+                    }
+                    className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-1.5 text-xs font-semibold text-[#FBBF24]"
+                  >
+                    <BookmarkPlus className="w-3.5 h-3.5" />
+                    Lưu
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteItem(item.id)}
+                    className="rounded-xl border border-[#475A80] bg-[#222C40] p-1.5 text-[#F1F5F9] hover:text-red-400"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
-
-              <div className="flex items-center gap-1.5 pt-2 border-t border-[#475A80]">
-                <button
-                  type="button"
-                  onClick={() => onOpenFullscreen(item)}
-                  className="fintech-btn-primary flex-1 flex items-center justify-center gap-1 rounded-xl py-1.5 text-xs font-semibold"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  Hiển thị
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await copyToClipboard(item.content);
-                    onToast('Đã sao chép');
-                  }}
-                  className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#475A80] bg-[#222C40] py-1.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
-                >
-                  <Copy className="w-3.5 h-3.5 text-[#60A5FA]" />
-                  Chép
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onSaveToVault({
-                      title: item.title,
-                      subtitle: item.subtitle,
-                      content: item.content,
-                      kind: item.kind,
-                      category: item.category,
-                      barcodeFormat: item.barcodeFormat,
-                      style: item.style,
-                      source: item.source,
-                    })
-                  }
-                  className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-1.5 text-xs font-semibold text-[#FBBF24]"
-                >
-                  <BookmarkPlus className="w-3.5 h-3.5" />
-                  Lưu
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDeleteItem(item.id)}
-                  className="rounded-xl border border-[#475A80] bg-[#222C40] p-1.5 text-[#F1F5F9] hover:text-red-600"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

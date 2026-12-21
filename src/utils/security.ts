@@ -73,3 +73,16 @@ export function getExpiryStatus(expiryDate?: string): ExpiryStatusInfo | null {
     label: `Còn ${diffDays} ngày`,
   };
 }
+
+/**
+ * Masks sensitive text (account numbers, passwords, card numbers, QR data)
+ * for Privacy Mode, keeping last 4 characters when length >= 6.
+ */
+export function maskSensitiveText(text?: string): string {
+  const clean = (text || '').trim();
+  if (!clean) return '••••••••';
+  if (clean.length >= 6) {
+    return `••••••${clean.slice(-4)}`;
+  }
+  return '••••••••';
+}

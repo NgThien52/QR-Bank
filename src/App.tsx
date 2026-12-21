@@ -260,6 +260,7 @@ export const App: React.FC = () => {
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-28">
         {activeTab === 'create' && (
           <CreateTab
+            privacyMode={privacyMode}
             incomingSharedText={sharedText}
             onClearIncomingSharedText={() => setSharedText(null)}
             onSaveToVault={(draft) => setVaultDraft(draft)}
@@ -362,6 +363,7 @@ export const App: React.FC = () => {
         {activeTab === 'history' && (
           <HistoryTab
             items={historyItems}
+            privacyMode={privacyMode}
             onDeleteItem={(id) => {
               setHistoryItems((prev) => prev.filter((i) => i.id !== id));
             }}

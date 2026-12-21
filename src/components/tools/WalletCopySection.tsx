@@ -5,6 +5,7 @@ import {
   Copy,
   CreditCard,
   Eye,
+  Lock,
   Maximize2,
   Plus,
   Sun,
@@ -19,7 +20,7 @@ import type {
 } from '../../types';
 import { renderBarcodeOutputs } from '../../utils/qrRenderer';
 import { copyToClipboard, setScreenBrightness } from '../../utils/native';
-import { getExpiryStatus } from '../../utils/security';
+import { getExpiryStatus, maskSensitiveText } from '../../utils/security';
 
 interface WalletCopySectionProps {
   loyaltyCards: LoyaltyCardItem[];
@@ -100,12 +101,35 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
   const [copyExpiry, setCopyExpiry] = useState('');
   const [activeGroupFilter, setActiveGroupFilter] = useState<'all' | QuickCopyCategory>('all');
 
-  // Privacy reveal per card
+  // Privacy reveal per card (auto-rehides after 10s)
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const revealTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const toggleReveal = (id: string) => {
-    setRevealedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    setRevealedIds((prev) => {
+      const nextVal = !prev[id];
+      if (revealTimersRef.current[id]) clearTimeout(revealTimersRef.current[id]);
+      if (nextVal) {
+        revealTimersRef.current[id] = setTimeout(() => {
+          setRevealedIds((p) => {
+            const copy = { ...p };
+            delete copy[id];
+            return copy;
+          });
+        }, 10000);
+      }
+      return { ...prev, [id]: nextVal };
+    });
   };
+
+  useEffect(() => {
+    setRevealedIds({});
+    Object.values(revealTimersRef.current).forEach(clearTimeout);
+    revealTimersRef.current = {};
+    return () => {
+      Object.values(revealTimersRef.current).forEach(clearTimeout);
+    };
+  }, [privacyMode]);
 
   useEffect(() => {
     if (!showcaseCard) return;
@@ -336,10 +360,10 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                       <p
                         onClick={() => privacyMode && toggleReveal(card.id)}
                         className={`text-xs opacity-90 font-mono truncate ${
-                          isBlurred ? 'blur-sm select-none cursor-pointer' : ''
+                          isBlurred ? 'cursor-pointer select-none' : ''
                         }`}
                       >
-                        {card.cardNumber}
+                        {isBlurred ? maskSensitiveText(card.cardNumber) : card.cardNumber}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
@@ -377,20 +401,34 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
 
                   <div
                     onClick={() => {
+                      if (isBlurred) {
+                        toggleReveal(card.id);
+                        return;
+                      }
                       onUseLoyaltyCard(card.id);
                       setShowcaseCard(card);
                     }}
-                    className="bg-white p-3 flex flex-col items-center cursor-pointer"
+                    className="relative bg-white p-3 flex flex-col items-center cursor-pointer overflow-hidden"
                   >
                     {previewPng && (
                       <img
                         src={previewPng}
                         alt={card.name}
-                        className={`h-20 w-auto object-contain ${isBlurred ? 'blur-sm' : ''}`}
+                        className={`h-20 w-auto object-contain transition-all ${
+                          isBlurred ? 'blur-md select-none' : ''
+                        }`}
                       />
                     )}
+                    {isBlurred && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#1B2436]/50">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#222C40]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
+                          <Lock className="w-3 h-3" />
+                          Chạm để xem
+                        </span>
+                      </div>
+                    )}
                     <div className="mt-2 flex w-full items-center justify-between">
-                      <span className="text-[10px] font-semibold uppercase text-[#F1F5F9]">
+                      <span className="text-[10px] font-semibold uppercase text-slate-600">
                         {card.format}
                       </span>
                       <ExpiryBadge expiryDate={card.expiryDate} />
@@ -554,10 +592,10 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                     </div>
                     <p
                       className={`mt-1.5 text-sm font-semibold text-[#93C5FD] break-all ${
-                        isBlurred ? 'blur-sm select-none' : ''
+                        isBlurred ? 'select-none' : ''
                       }`}
                     >
-                      {item.value}
+                      {isBlurred ? maskSensitiveText(item.value) : item.value}
                     </p>
                     {item.note && (
                       <p className="mt-0.5 text-[11px] text-[#F1F5F9] truncate">

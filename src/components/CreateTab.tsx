@@ -18,6 +18,7 @@ import {
   Layers,
   Link2,
   LocateFixed,
+  Lock,
   Mail,
   MapPin,
   MessageSquare,
@@ -67,6 +68,7 @@ import {
 } from '../utils/native';
 
 interface CreateTabProps {
+  privacyMode?: boolean;
   incomingSharedText?: string | null;
   onClearIncomingSharedText?: () => void;
   onSaveToVault: (draft: Omit<SavedCodeItem, 'id' | 'createdAt' | 'folderId' | 'pinned'>) => void;
@@ -184,6 +186,7 @@ const CATEGORIES: {
 const COLOR_PRESETS = ['#1E3A8A', '#0F172A', '#1E3A8A', '#B45309', '#991B1B', '#4C1D95'];
 
 export const CreateTab: React.FC<CreateTabProps> = ({
+  privacyMode = false,
   incomingSharedText,
   onClearIncomingSharedText,
   onSaveToVault,
@@ -191,6 +194,24 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   onToast,
 }) => {
   const [category, setCategory] = useState<QRCategory>('vietqr');
+  const [previewRevealed, setPreviewRevealed] = useState(false);
+  const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const revealPreviewTemporarily = () => {
+    setPreviewRevealed(true);
+    if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
+    previewTimerRef.current = setTimeout(() => {
+      setPreviewRevealed(false);
+    }, 10000);
+  };
+
+  useEffect(() => {
+    setPreviewRevealed(false);
+    if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
+    return () => {
+      if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
+    };
+  }, [privacyMode]);
 
   // Existing form states
   const [urlText, setUrlText] = useState('');
@@ -850,10 +871,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 </button>
               </div>
               <input
-                type="text"
+                type={privacyMode && !previewRevealed ? 'password' : 'text'}
                 inputMode="numeric"
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
+                onFocus={() => privacyMode && !previewRevealed && revealPreviewTemporarily()}
                 placeholder="VD: 0123456789"
                 className="fintech-input font-medium tracking-wide"
               />
@@ -946,9 +968,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   </button>
                 </div>
                 <input
-                  type="text"
+                  type={privacyMode && !previewRevealed ? 'password' : 'text'}
                   value={wifiPass}
                   onChange={(e) => setWifiPass(e.target.value)}
+                  onFocus={() => privacyMode && !previewRevealed && revealPreviewTemporarily()}
                   placeholder="Nhập mật khẩu mạng"
                   className="fintech-input"
                 />
@@ -1772,11 +1795,32 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   {renderError}
                 </p>
               ) : previewPng ? (
-                <img
-                  src={previewPng}
-                  alt="QR Preview"
-                  className="w-52 max-w-full h-auto rounded-xl bg-white p-2.5  border border-[#475A80]"
-                />
+                <div
+                  onClick={() => {
+                    if (privacyMode && !previewRevealed) revealPreviewTemporarily();
+                  }}
+                  className={`relative overflow-hidden rounded-xl bg-white p-2.5 border border-[#475A80] ${
+                    privacyMode && !previewRevealed ? 'cursor-pointer' : ''
+                  }`}
+                >
+                  <img
+                    src={previewPng}
+                    alt="QR Preview"
+                    className={`w-52 max-w-full h-auto transition-all duration-200 ${
+                      privacyMode && !previewRevealed ? 'blur-md scale-95 select-none' : ''
+                    }`}
+                  />
+                  {privacyMode && !previewRevealed && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#1B2436]/55 backdrop-blur-[2px]">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#222C40]/90 border border-[#4F648E] text-white">
+                        <Lock className="w-5 h-5" />
+                      </span>
+                      <span className="mt-2 rounded-full bg-[#222C40]/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200">
+                        Chạm để xem mã
+                      </span>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="w-52 h-52 rounded-xl border border-dashed border-[#F1F5F9] bg-[#222C40] flex flex-col items-center justify-center p-4 text-center">
                   <QrCode className="w-8 h-8 text-[#CBD5E1] mb-2 duotone-icon" />

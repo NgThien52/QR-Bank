@@ -1,11 +1,8 @@
-﻿import React, { useMemo, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   Briefcase,
-  Calendar,
-  CreditCard,
   Download,
-  Eye,
   Folder,
   FolderPlus,
   ImagePlus,
@@ -14,9 +11,6 @@ import {
   Link2,
   Lock,
   LockOpen,
-  Maximize2,
-  Pin,
-  PinOff,
   Search,
   Trash2,
   Upload,
@@ -30,9 +24,10 @@ import type {
 } from '../types';
 import { createBackupJson, parseBackupJson } from '../utils/storage';
 import { saveTextAsFile } from '../utils/native';
-import { getExpiryStatus, hashPin } from '../utils/security';
+import { hashPin } from '../utils/security';
 import { DEFAULT_QR_STYLE, renderBarcodeOutputs, renderQRToPngDataUrl } from '../utils/qrRenderer';
 import { ImportQRModal, type ImportedVaultDraft } from './ImportQRModal';
+import { VaultQRCard } from './VaultQRCard';
 import { CardExporterModal } from './CardExporterModal';
 
 interface VaultTabProps {
@@ -96,6 +91,28 @@ export const VaultTab: React.FC<VaultTabProps> = ({
 }) => {
   const [selectedFolderId, setSelectedFolderId] = useState<string>('all');
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const revealTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  const revealTemporary = (id: string) => {
+    setRevealedIds((prev) => ({ ...prev, [id]: true }));
+    if (revealTimersRef.current[id]) clearTimeout(revealTimersRef.current[id]);
+    revealTimersRef.current[id] = setTimeout(() => {
+      setRevealedIds((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }, 10000);
+  };
+
+  useEffect(() => {
+    setRevealedIds({});
+    Object.values(revealTimersRef.current).forEach(clearTimeout);
+    revealTimersRef.current = {};
+    return () => {
+      Object.values(revealTimersRef.current).forEach(clearTimeout);
+    };
+  }, [privacyMode]);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [importOpen, setImportOpen] = useState(false);
@@ -578,126 +595,21 @@ export const VaultTab: React.FC<VaultTabProps> = ({
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {visibleItems.map((item) => {
-            const folder = folders.find((f) => f.id === item.folderId);
-            const expiryInfo = getExpiryStatus(item.expiryDate);
-            const isBlurred = privacyMode && !revealedIds[item.id];
-            return (
-              <div
-                key={item.id}
-                className={`fintech-card p-3.5 flex items-center gap-3 transition-all ${
-                  item.pinned ? 'border-[#F59E0B]/50 ring-1 ring-[#F59E0B]/15' : ''
-                }`}
-              >
-                <div
-                  onClick={() => {
-                    if (isBlurred) {
-                      setRevealedIds((p) => ({ ...p, [item.id]: true }));
-                      return;
-                    }
-                    onOpenFullscreen(item);
-                  }}
-                  className="flex-1 min-w-0 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5">
-                    {item.pinned && (
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#F59E0B]/15 text-[#D97706] shrink-0">
-                        <Pin className="w-3 h-3 duotone-icon" />
-                      </span>
-                    )}
-                    <h4 className="text-sm font-bold text-white truncate">
-                      {item.title}
-                    </h4>
-                  </div>
-                  <p
-                    className={`mt-0.5 text-xs text-[#F1F5F9] truncate ${
-                      isBlurred ? 'blur-sm select-none' : ''
-                    }`}
-                  >
-                    {item.subtitle || item.content}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="rounded-md border border-[#4F648E] bg-[#222C40] px-2 py-0.5 font-medium text-[#93C5FD]">
-                      {folder?.name || 'Thư mục'}
-                    </span>
-                    <span className="rounded-md bg-[#222C40] border border-[#4F648E] px-2 py-0.5 uppercase font-medium text-[#F1F5F9]">
-                      {item.kind === 'barcode' ? item.barcodeFormat : item.category}
-                    </span>
-                    {expiryInfo && (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold ${
-                          expiryInfo.status === 'expired'
-                            ? 'bg-red-100 text-red-700 border-red-200'
-                            : expiryInfo.status === 'expiring'
-                            ? 'bg-amber-400/15 text-amber-200 border-amber-400/40'
-                            : 'bg-[#222C40] text-[#93C5FD] border-[#4F648E]'
-                        }`}
-                      >
-                        <Calendar className="w-3 h-3" />
-                        {expiryInfo.label}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1 shrink-0">
-                  {privacyMode && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRevealedIds((p) => ({ ...p, [item.id]: !p[item.id] }))
-                      }
-                      title="Hiện/Ẩn nội dung"
-                      className="rounded-xl border border-[#475A80] bg-[#222C40] p-2 text-[#F1F5F9]"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onOpenFullscreen(item)}
-                    title="Phóng to & tăng độ sáng để quét"
-                    className="fintech-btn-primary rounded-xl p-2"
-                  >
-                    <Maximize2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openCardExporterFor(item)}
-                    title="Xuất dạng Thẻ (Card)"
-                    className="rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 p-2 text-[#FBBF24]"
-                  >
-                    <CreditCard className="w-4 h-4 duotone-icon" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onTogglePin(item.id)}
-                    title={item.pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}
-                    className={`rounded-xl border p-2 transition-colors ${
-                      item.pinned
-                        ? 'border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#D97706]'
-                        : 'border-[#475A80] bg-[#222C40] text-[#F1F5F9]'
-                    }`}
-                  >
-                    {item.pinned ? (
-                      <PinOff className="w-4 h-4" />
-                    ) : (
-                      <Pin className="w-4 h-4 duotone-icon" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteItem(item.id)}
-                    title="Xóa mã"
-                    className="rounded-xl border border-[#475A80] bg-[#222C40] p-2 text-[#F1F5F9] hover:text-red-600 hover:border-red-200"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {visibleItems.map((item) => (
+            <VaultQRCard
+              key={item.id}
+              item={item}
+              folder={folders.find((f) => f.id === item.folderId)}
+              privacyMode={privacyMode}
+              isRevealed={Boolean(revealedIds[item.id])}
+              onRevealTemporary={revealTemporary}
+              onOpenFullscreen={onOpenFullscreen}
+              onOpenCardExporter={openCardExporterFor}
+              onTogglePin={onTogglePin}
+              onDelete={onDeleteItem}
+            />
+          ))}
         </div>
       )}
 
