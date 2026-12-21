@@ -240,7 +240,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
       <div className="fintech-card p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#FBBF24]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-sky-300">
               <PenTool className="w-4 h-4 duotone-icon" />
             </span>
             <div>
@@ -260,7 +260,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
                 type="button"
                 onClick={() => setInkColor(c)}
                 className={`h-6 w-6 rounded-full border-2 ${
-                  inkColor === c ? 'border-[#F59E0B] scale-110' : 'border-white '
+                  inkColor === c ? 'border-[#3B82F6] scale-110' : 'border-white '
                 }`}
                 style={{ backgroundColor: c }}
               />

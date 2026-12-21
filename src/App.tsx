@@ -503,7 +503,7 @@ export const App: React.FC = () => {
       {/* Balanced Toast */}
       {toastMsg && (
         <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#3B82F6] bg-[#313F5B] px-4 py-2 text-xs font-medium text-[#FFFFFF]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA] shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}

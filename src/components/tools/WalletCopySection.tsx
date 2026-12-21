@@ -5,10 +5,9 @@ import {
   Copy,
   CreditCard,
   Eye,
-  Lock,
+  EyeOff,
   Maximize2,
   Plus,
-  Sun,
   Trash2,
   X,
 } from 'lucide-react';
@@ -57,7 +56,7 @@ const ExpiryBadge: React.FC<{ expiryDate?: string }> = ({ expiryDate }) => {
     info.status === 'expired'
       ? 'bg-red-100 text-red-700 border-red-200'
       : info.status === 'expiring'
-      ? 'bg-amber-400/15 text-amber-200 border-amber-400/40'
+      ? 'bg-orange-500/15 text-orange-200 border-orange-400/40'
       : 'bg-[#222C40] text-[#93C5FD] border-[#4F648E]';
   return (
     <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${cls}`}>
@@ -116,7 +115,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
             delete copy[id];
             return copy;
           });
-        }, 10000);
+        }, 3000);
       }
       return { ...prev, [id]: nextVal };
     });
@@ -292,8 +291,8 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                   key={c.id}
                   type="button"
                   onClick={() => setCardColor(c.id)}
-                  className={`rounded-xl bg-gradient-to-r ${c.bg} px-2.5 py-1.5 text-[11px] font-semibold text-white ${
-                    cardColor === c.id ? 'ring-2 ring-[#F59E0B] ring-offset-1' : 'opacity-75'
+                  className={`whitespace-nowrap shrink-0 rounded-xl bg-gradient-to-r ${c.bg} px-2.5 py-1.5 text-[11px] font-semibold text-white ${
+                    cardColor === c.id ? 'ring-2 ring-[#60A5FA] ring-offset-1 ring-offset-[#313F5B]' : 'opacity-75'
                   }`}
                 >
                   {c.label}
@@ -420,10 +419,9 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                       />
                     )}
                     {isBlurred && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#1B2436]/50">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#222C40]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
-                          <Lock className="w-3 h-3" />
-                          Chạm để xem
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#1B2436]/55 backdrop-blur-[2px]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#222C40]/90 border border-[#4F648E] text-white">
+                          <EyeOff className="w-4 h-4" />
                         </span>
                       </div>
                     )}
@@ -445,7 +443,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
       <div className="space-y-3 pt-2 border-t border-[#475A80]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F59E0B]/15 text-[#FBBF24]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-sky-300">
               <CreditCard className="w-4 h-4 duotone-icon" />
             </span>
             <h3 className="text-sm font-bold text-white truncate">
@@ -655,15 +653,14 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
       {/* Fullscreen Horizontal Barcode Showcase */}
       {showcaseCard && (
         <div className="fixed inset-0 z-50 flex flex-col bg-[#263147] safe-top safe-bottom">
-          <div className="flex items-center justify-between border-b border-[#475A80] px-4 py-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-              <Sun className="w-4 h-4" />
-              Giữ sáng tối đa để máy quét thu ngân đọc
+          <div className="flex items-center justify-between border-b border-[#475A80] bg-[#313F5B] px-4 py-3">
+            <span className="text-sm font-bold text-white truncate pr-2">
+              {showcaseCard.name}
             </span>
             <button
               type="button"
               onClick={() => setShowcaseCard(null)}
-              className="rounded-full border border-[#475A80] bg-[#222C40] p-2 text-white"
+              className="shrink-0 rounded-full border border-[#4F648E] bg-[#222C40] p-2 text-white"
             >
               <X className="w-5 h-5" />
             </button>

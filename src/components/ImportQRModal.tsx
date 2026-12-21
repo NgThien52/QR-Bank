@@ -373,9 +373,9 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
 
         {/* Pin option */}
         <div className="mt-4 space-y-2.5 border-t border-[#475A80] pt-3.5">
-          <label className="flex items-center justify-between rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-3.5 py-2 cursor-pointer">
+          <label className="flex items-center justify-between rounded-xl border border-[#4F648E] bg-[#222C40] px-3.5 py-2 cursor-pointer">
             <span className="flex items-center gap-2 text-xs font-semibold text-white">
-              <Pin className="w-3.5 h-3.5 text-[#D97706]" />
+              <Pin className="w-3.5 h-3.5 text-sky-300" />
               Ghim lên đầu thư mục
             </span>
             <input

@@ -88,7 +88,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
                 >
                   <Folder
                     className={`w-4 h-4 shrink-0 duotone-icon ${
-                      folderId === f.id ? 'text-[#FDE68A]' : 'text-[#60A5FA]'
+                      folderId === f.id ? 'text-white' : 'text-[#60A5FA]'
                     }`}
                   />
                   <span className="truncate">{f.name}</span>
@@ -109,9 +109,9 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
             />
           </div>
 
-          <label className="flex items-center justify-between rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-3.5 py-2.5 cursor-pointer">
+          <label className="flex items-center justify-between rounded-xl border border-[#4F648E] bg-[#222C40] px-3.5 py-2.5 cursor-pointer">
             <span className="flex items-center gap-2 text-sm font-medium text-white">
-              <Pin className="w-4 h-4 text-[#D97706] duotone-icon" />
+              <Pin className="w-4 h-4 text-sky-300 duotone-icon" />
               Ghim lên đầu thư mục
             </span>
             <input

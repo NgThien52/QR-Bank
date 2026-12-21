@@ -7,11 +7,13 @@ import {
   BookmarkPlus,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   ClipboardPaste,
   CloudUpload,
   Contact,
   CreditCard,
   Download,
+  EyeOff,
   FileCode2,
   ImagePlus,
   Landmark,
@@ -108,8 +110,8 @@ const CATEGORIES: {
     id: 'vcard',
     label: 'Danh bạ',
     icon: Contact,
-    hoverTint: 'hover:border-amber-400/70 hover:bg-[#2C3A56]',
-    iconTint: 'bg-amber-400/20 text-amber-300 opacity-100',
+    hoverTint: 'hover:border-cyan-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-cyan-400/20 text-cyan-300 opacity-100',
   },
   {
     id: 'event',
@@ -202,7 +204,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     previewTimerRef.current = setTimeout(() => {
       setPreviewRevealed(false);
-    }, 10000);
+    }, 3000);
   };
 
   useEffect(() => {
@@ -836,17 +838,20 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 placeholder="Tìm nhanh tên ngân hàng..."
                 className="fintech-input mb-2"
               />
-              <select
-                value={bankBin}
-                onChange={(e) => setBankBin(e.target.value)}
-                className="fintech-input"
-              >
-                {filteredBanks.map((bank) => (
-                  <option key={bank.bin} value={bank.bin}>
-                    {bank.shortName} ({bank.code})
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={bankBin}
+                  onChange={(e) => setBankBin(e.target.value)}
+                  className="fintech-input appearance-none pr-10"
+                >
+                  {filteredBanks.map((bank) => (
+                    <option key={bank.bin} value={bank.bin}>
+                      {bank.shortName} ({bank.code})
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
+              </div>
             </div>
 
             <div>
@@ -1332,9 +1337,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </>
             )}
 
-            <label className="flex items-center justify-between rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-3.5 py-2.5 cursor-pointer">
-              <span className="text-xs font-semibold text-[#FBBF24]">
-                Hiển thị dòng chữ chú thích (caption) dưới mã để in tem
+            <label className="flex items-center justify-between gap-2 rounded-xl border border-blue-400/40 bg-[#182030] px-3.5 py-2.5 cursor-pointer">
+              <span className="text-xs font-semibold text-sky-300">
+                Hiển thị dòng chữ chú thích dưới mã để in tem
               </span>
               <input
                 type="checkbox"
@@ -1473,7 +1478,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               <span>Chọn tệp từ thiết bị (≤ 2 KB nhúng Offline)</span>
             </button>
             {fileModeInfo && (
-              <p className="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-3 py-2 text-xs text-[#FDE68A]">
+              <p className="rounded-xl border border-[#4F648E] bg-[#222C40] px-3 py-2 text-xs text-sky-200">
                 {fileModeInfo}
               </p>
             )}
@@ -1580,7 +1585,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                       onClick={() => setStyle((s) => ({ ...s, fgColor: hex }))}
                       className={`h-7 w-7 rounded-full border-2 transition-transform ${
                         style.fgColor === hex
-                          ? 'border-[#F59E0B] ring-2 ring-[#F59E0B]/30 scale-110'
+                          ? 'border-[#3B82F6] ring-2 ring-[#3B82F6]/30 scale-110'
                           : 'border-white '
                       }`}
                       style={{ backgroundColor: hex }}
@@ -1629,7 +1634,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     Mức sửa lỗi (Error Correction)
                   </label>
                   {effectiveStyle.logoDataUrl && (
-                    <span className="rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
+                    <span className="whitespace-nowrap shrink-0 rounded-md border border-[#4F648E] bg-[#222C40] px-2 py-0.5 text-[10px] font-semibold text-sky-300">
                       Tự động H (có logo)
                     </span>
                   )}
@@ -1688,7 +1693,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                       }));
                       onToast('Đã gắn logo QR Bank (Mức sửa lỗi H)');
                     }}
-                    className="rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-2 text-xs font-semibold text-[#FBBF24] hover:bg-[#F59E0B]/15"
+                    className="whitespace-nowrap shrink-0 rounded-xl border border-[#4F648E] bg-[#222C40] px-3 py-2 text-xs font-semibold text-sky-300 hover:border-[#3B82F6]"
                   >
                     Logo app
                   </button>
@@ -1718,7 +1723,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               Xem trước hàng loạt ({batchPreviews.length})
             </span>
             {batchEntries.length > 100 && (
-              <span className="text-[11px] text-[#FBBF24]">
+              <span className="text-[11px] text-sky-300">
                 Hiển thị 100 mã đầu (ZIP tải đủ {batchEntries.length} mã)
               </span>
             )}
@@ -1763,7 +1768,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               Xem trước trực tiếp
             </span>
             {previewPng && (
-              <span className="rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#FBBF24]">
+              <span className="whitespace-nowrap shrink-0 rounded-full border border-[#4F648E] bg-[#222C40] px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
                 {isBarcodeOutput
                   ? category === 'product'
                     ? 'CODE128'
@@ -1775,10 +1780,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
           <div className="relative flex flex-col items-center justify-center rounded-2xl border border-[#475A80] bg-[#222C40] p-6 min-h-[260px]">
             <div className="relative p-3.5">
-              <span className="pointer-events-none absolute top-0 left-0 h-6 w-6 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#2563EB]" />
-              <span className="pointer-events-none absolute top-0 right-0 h-6 w-6 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#D97706]" />
-              <span className="pointer-events-none absolute bottom-0 left-0 h-6 w-6 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#D97706]" />
-              <span className="pointer-events-none absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-[3px] border-r-[3px] border-[#2563EB]" />
+              <span className="pointer-events-none absolute top-0 left-0 h-6 w-6 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#3B82F6]" />
+              <span className="pointer-events-none absolute top-0 right-0 h-6 w-6 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#60A5FA]" />
+              <span className="pointer-events-none absolute bottom-0 left-0 h-6 w-6 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#60A5FA]" />
+              <span className="pointer-events-none absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-[3px] border-r-[3px] border-[#3B82F6]" />
 
               {renderError ? (
                 <p className="w-52 py-12 text-xs font-medium text-red-600 text-center">
@@ -1787,10 +1792,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               ) : previewPng ? (
                 <div
                   onClick={() => {
-                    if (privacyMode && !previewRevealed) revealPreviewTemporarily();
+                    if (privacyMode) revealPreviewTemporarily();
                   }}
                   className={`relative overflow-hidden rounded-xl bg-white p-2.5 border border-[#475A80] ${
-                    privacyMode && !previewRevealed ? 'cursor-pointer' : ''
+                    privacyMode ? 'cursor-pointer' : ''
                   }`}
                 >
                   <img
@@ -1801,12 +1806,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     }`}
                   />
                   {privacyMode && !previewRevealed && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#1B2436]/55 backdrop-blur-[2px]">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#222C40]/90 border border-[#4F648E] text-white">
-                        <Lock className="w-5 h-5" />
-                      </span>
-                      <span className="mt-2 rounded-full bg-[#222C40]/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200">
-                        Chạm để xem mã
+                    <div className="absolute inset-0 flex items-center justify-center bg-[#1B2436]/55 backdrop-blur-[2px]">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#222C40]/90 border border-[#4F648E] text-white">
+                        <EyeOff className="w-5 h-5" />
                       </span>
                     </div>
                   )}
@@ -1828,7 +1830,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               className={`mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
                 scannability.status === 'good'
                   ? 'border-[#4F648E] bg-[#222C40] text-[#93C5FD]'
-                  : 'border-amber-400/40 bg-amber-400/15 text-amber-200'
+                  : 'border-rose-400/50 bg-rose-500/15 text-rose-200'
               }`}
             >
               {scannability.status === 'good' ? (
@@ -1897,9 +1899,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   source: 'created',
                 });
               }}
-              className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-2.5 text-xs font-semibold text-[#FBBF24] hover:bg-[#F59E0B]/15 transition-colors disabled:opacity-40"
+              className="col-span-2 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#4F648E] bg-[#222C40] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors disabled:opacity-40"
             >
-              <BookmarkPlus className="w-4 h-4 duotone-icon" />
+              <BookmarkPlus className="w-4 h-4 shrink-0 text-sky-300 duotone-icon" />
               Lưu vào Thư mục cá nhân
             </button>
           </div>

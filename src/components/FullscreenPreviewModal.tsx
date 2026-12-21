@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { Copy, CreditCard, Download, Share2, Sun, X } from 'lucide-react';
+import { Copy, CreditCard, Download, Share2, X } from 'lucide-react';
 import type { SavedCodeItem } from '../types';
 import {
   DEFAULT_QR_STYLE,
@@ -109,14 +109,11 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#263147] safe-top safe-bottom">
       <div className="flex items-center justify-between border-b border-[#475A80] bg-[#313F5B] px-4 py-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-          <Sun className="w-4 h-4 duotone-icon" />
-          <span>Giữ sáng màn hình &amp; Độ sáng tối đa</span>
-        </div>
+        <span className="text-sm font-bold text-white truncate pr-2">{item.title}</span>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full border border-[#4F648E] bg-[#222C40] p-2 text-white hover:border-[#3B82F6]"
+          className="shrink-0 rounded-full border border-[#4F648E] bg-[#222C40] p-2 text-white hover:border-[#3B82F6]"
         >
           <X className="w-5 h-5" />
         </button>
@@ -133,8 +130,8 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
 
         <div className="relative mt-5 p-3.5">
           <span className="pointer-events-none absolute top-0 left-0 h-7 w-7 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#3B82F6]" />
-          <span className="pointer-events-none absolute top-0 right-0 h-7 w-7 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#F59E0B]" />
-          <span className="pointer-events-none absolute bottom-0 left-0 h-7 w-7 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#F59E0B]" />
+          <span className="pointer-events-none absolute top-0 right-0 h-7 w-7 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#60A5FA]" />
+          <span className="pointer-events-none absolute bottom-0 left-0 h-7 w-7 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#60A5FA]" />
           <span className="pointer-events-none absolute bottom-0 right-0 h-7 w-7 rounded-br-xl border-b-[3px] border-r-[3px] border-[#3B82F6]" />
 
           <div className="w-full max-w-[300px] rounded-2xl border border-[#475A80] bg-white p-4 flex items-center justify-center">
@@ -154,16 +151,16 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
           {item.content}
         </p>
 
-        {/* Prominent Quick Copy Button directly below QR */}
+        {/* Quick Copy Button directly below QR */}
         <button
           type="button"
           onClick={async () => {
             await copyToClipboard(item.content);
             onToast('Đã sao chép nhanh nội dung mã!');
           }}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#4F648E] bg-[#222C40] px-4 py-2 text-xs font-semibold text-[#93C5FD] hover:bg-blue-100 transition-colors"
+          className="mt-3 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border border-[#4F648E] bg-[#222C40] px-4 py-2 text-xs font-semibold text-[#93C5FD] hover:border-[#3B82F6] transition-colors"
         >
-          <Copy className="w-3.5 h-3.5" />
+          <Copy className="w-3.5 h-3.5 shrink-0" />
           Sao chép nhanh
         </button>
       </div>
@@ -177,19 +174,19 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
             const res = await saveDataUrlAsFile(imageUrl, safeFileName);
             onToast(res.message);
           }}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
+          className="flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
         >
-          <Download className="w-4 h-4 text-[#60A5FA]" />
-          Lưu PNG
+          <Download className="w-4 h-4 shrink-0 text-[#60A5FA]" />
+          Tải PNG
         </button>
         <button
           type="button"
           disabled={!imageUrl}
           onClick={() => setCardOpen(true)}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-2.5 text-xs font-semibold text-[#FBBF24]"
+          className="flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#4F648E] bg-[#222C40] py-2.5 text-xs font-semibold text-slate-200 hover:border-[#3B82F6]"
         >
-          <CreditCard className="w-4 h-4" />
-          Xuất Thẻ
+          <CreditCard className="w-4 h-4 shrink-0 text-sky-300" />
+          Xuất thẻ
         </button>
         <button
           type="button"
@@ -199,9 +196,9 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
             const msg = await shareImageDataUrl(imageUrl, safeFileName, item.title);
             onToast(msg);
           }}
-          className="fintech-btn-primary flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
+          className="fintech-btn-primary flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl py-2.5 text-xs font-semibold"
         >
-          <Share2 className="w-4 h-4" />
+          <Share2 className="w-4 h-4 shrink-0" />
           Chia sẻ
         </button>
       </div>

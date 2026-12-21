@@ -661,7 +661,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   <CheckCircle2 className="w-3.5 h-3.5 duotone-icon" />
                   {scanResult.label}
                 </span>
-                <span className="rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
+                <span className="whitespace-nowrap shrink-0 rounded-md border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
                   {scanFormat}
                 </span>
               </div>
@@ -735,7 +735,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                     className={`rounded-xl border p-3 space-y-1.5 ${
                       report.level === 'safe'
                         ? 'border-[#4F648E] bg-[#222C40]'
-                        : 'border-amber-300 bg-amber-400/15'
+                        : 'border-rose-400/50 bg-rose-500/15'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-xs font-bold">
@@ -748,15 +748,15 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                         </>
                       ) : (
                         <>
-                          <ShieldAlert className="w-4 h-4 text-amber-300" />
-                          <span className="text-amber-200">
-                            Cảnh báo Quishing Guard — Kiểm tra kỹ trước khi mở!
+                          <ShieldAlert className="w-4 h-4 shrink-0 text-rose-300" />
+                          <span className="text-rose-200">
+                            Cảnh báo liên kết — Kiểm tra kỹ trước khi mở!
                           </span>
                         </>
                       )}
                     </div>
                     {report.warnings.length > 0 && (
-                      <ul className="list-disc pl-5 text-[11px] text-amber-200 space-y-0.5">
+                      <ul className="list-disc pl-5 text-[11px] text-rose-200 space-y-0.5">
                         {report.warnings.map((w, i) => (
                           <li key={i}>{w}</li>
                         ))}
@@ -886,9 +886,9 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                       source: 'scanned',
                     })
                   }
-                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-2.5 text-xs font-semibold text-[#FBBF24] hover:bg-[#F59E0B]/15"
+                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#4F648E] bg-[#222C40] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
                 >
-                  <BookmarkPlus className="w-3.5 h-3.5 duotone-icon" />
+                  <BookmarkPlus className="w-3.5 h-3.5 shrink-0 text-sky-300 duotone-icon" />
                   Lưu Thư mục
                 </button>
               </div>
@@ -902,7 +902,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
         <div className="space-y-4">
           <div className="fintech-card p-4 sm:p-5 space-y-3.5">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#FBBF24]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-sky-300">
                 <Crop className="w-5 h-5 duotone-icon" />
               </span>
               <div>
@@ -962,10 +962,10 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   Chỉnh khung thủ công
                 </span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  className={`whitespace-nowrap shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                     autoDetected
                       ? 'bg-[#222C40] text-[#93C5FD] border border-[#4F648E]'
-                      : 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30'
+                      : 'bg-slate-800 text-slate-200 border border-slate-600'
                   }`}
                 >
                   {autoDetected ? '✓ Đã nhận diện góc' : 'Kéo khung khớp lõi QR'}
@@ -990,12 +990,12 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   onPointerDown={(e) => startDrag(e, 'move')}
                   className="absolute border-2 border-[#3B82F6] bg-white/10 cursor-move"
                 >
-                  <div className="absolute -top-1 -left-1 h-3.5 w-3.5 border-t-4 border-l-4 border-[#F59E0B]" />
-                  <div className="absolute -top-1 -right-1 h-3.5 w-3.5 border-t-4 border-r-4 border-[#F59E0B]" />
-                  <div className="absolute -bottom-1 -left-1 h-3.5 w-3.5 border-b-4 border-l-4 border-[#F59E0B]" />
+                  <div className="absolute -top-1 -left-1 h-3.5 w-3.5 border-t-4 border-l-4 border-[#60A5FA]" />
+                  <div className="absolute -top-1 -right-1 h-3.5 w-3.5 border-t-4 border-r-4 border-[#60A5FA]" />
+                  <div className="absolute -bottom-1 -left-1 h-3.5 w-3.5 border-b-4 border-l-4 border-[#60A5FA]" />
                   <div
                     onPointerDown={(e) => startDrag(e, 'resize')}
-                    className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full bg-[#1E3A8A] border-2 border-[#F59E0B] cursor-nwse-resize "
+                    className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full bg-[#1E3A8A] border-2 border-[#60A5FA] cursor-nwse-resize "
                     title="Kéo để đổi kích thước"
                   />
                 </div>
@@ -1112,7 +1112,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                     />
                   ) : (
                     <div className="w-44 h-44 rounded-xl border border-dashed border-[#475A80] bg-[#222C40] flex flex-col items-center justify-center p-3 text-center">
-                      <Sparkles className="w-6 h-6 text-[#D97706] mb-1.5 duotone-icon" />
+                      <Sparkles className="w-6 h-6 text-sky-300 mb-1.5 duotone-icon" />
                       <span className="text-[11px] text-[#F1F5F9]">
                         Chưa giải mã được dữ liệu để tái tạo Vector
                       </span>
@@ -1163,7 +1163,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                             source: 'cropped',
                           });
                         }}
-                        className="flex items-center justify-center gap-1 rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-2 text-[11px] font-semibold text-[#FBBF24]"
+                        className="flex items-center justify-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-slate-600 bg-slate-800 py-2 text-[11px] font-semibold text-slate-200 hover:border-[#3B82F6]"
                       >
                         <BookmarkPlus className="w-3 h-3" />
                         Lưu

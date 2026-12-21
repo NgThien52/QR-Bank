@@ -272,7 +272,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
       {/* 2. NFC TAG READER & WRITER */}
       <div className="fintech-card p-4 sm:p-5 space-y-3.5">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#FBBF24]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-sky-300">
             <Nfc className="w-5 h-5 duotone-icon" />
           </span>
           <div>
@@ -286,7 +286,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
         </div>
 
         {!nfcSupported && (
-          <div className="rounded-xl border border-amber-300 bg-amber-400/15 px-3.5 py-2.5 text-xs text-amber-200">
+          <div className="rounded-xl border border-[#4F648E] bg-[#222C40] px-3.5 py-2.5 text-xs text-slate-200">
             Thiết bị hoặc trình duyệt này chưa hỗ trợ Web NFC API (NFC khả dụng trên Chrome Android có phần cứng NFC và đã bật NFC trong Cài đặt).
           </div>
         )}
@@ -357,7 +357,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
                         source: 'scanned',
                       });
                     }}
-                    className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-1.5 text-xs font-semibold text-[#FBBF24]"
+                    className="flex-1 flex items-center justify-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-slate-600 bg-slate-800 py-1.5 text-xs font-semibold text-slate-200 hover:border-[#3B82F6]"
                   >
                     <BookmarkPlus className="w-3.5 h-3.5" />
                     Lưu vào QR Bank

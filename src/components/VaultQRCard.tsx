@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Calendar,
-  CreditCard,
   EyeOff,
-  Lock,
   Maximize2,
   Pin,
   PinOff,
@@ -20,7 +18,6 @@ interface VaultQRCardProps {
   isRevealed: boolean;
   onRevealTemporary: (id: string) => void;
   onOpenFullscreen: (item: SavedCodeItem) => void;
-  onOpenCardExporter: (item: SavedCodeItem) => void;
   onTogglePin: (id: string) => void;
   onDelete: (id: string) => void;
 }
@@ -32,7 +29,6 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
   isRevealed,
   onRevealTemporary,
   onOpenFullscreen,
-  onOpenCardExporter,
   onTogglePin,
   onDelete,
 }) => {
@@ -79,20 +75,25 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
   return (
     <div
       className={`fintech-card p-3 flex flex-col justify-between transition-colors ${
-        item.pinned ? 'border-[#F59E0B]/60' : ''
+        item.pinned ? 'border-[#3B82F6]' : ''
       }`}
     >
       {/* Top: Pure White Square QR Frame */}
       <div
         onClick={() => {
-          if (isHidden) {
-            onRevealTemporary(item.id);
+          if (privacyMode) {
+            if (isHidden) {
+              onRevealTemporary(item.id);
+            } else {
+              onRevealTemporary(item.id);
+              onOpenFullscreen(item);
+            }
           } else {
             onOpenFullscreen(item);
           }
         }}
         className="relative bg-white rounded-xl p-2.5 aspect-square flex items-center justify-center overflow-hidden cursor-pointer"
-        title={isHidden ? 'Chạm để tạm hiện mã (10 giây)' : 'Chạm để phóng to toàn màn hình'}
+        title={isHidden ? 'Chạm để tạm hiện mã (3 giây)' : 'Chạm để phóng to toàn màn hình'}
       >
         {thumbUrl ? (
           <img
@@ -106,21 +107,18 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
           <div className="w-full h-full rounded-lg bg-slate-100 animate-pulse" />
         )}
 
-        {/* Privacy Lock/Eye Overlay */}
+        {/* Privacy EyeOff-Only Overlay */}
         {isHidden && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#1B2436]/55 backdrop-blur-[2px]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#222C40]/90 border border-[#4F648E] text-white">
-              <Lock className="w-4 h-4" />
-            </span>
-            <span className="mt-1.5 rounded-full bg-[#222C40]/90 px-2 py-0.5 text-[10px] font-semibold text-slate-200">
-              Chạm để xem
+          <div className="absolute inset-0 flex items-center justify-center bg-[#1B2436]/55 backdrop-blur-[2px]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#222C40]/90 border border-[#4F648E] text-white">
+              <EyeOff className="w-5 h-5" />
             </span>
           </div>
         )}
 
         {/* Pin Indicator */}
         {item.pinned && (
-          <span className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-md bg-[#F59E0B] text-white">
+          <span className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-md bg-[#2563EB] text-white">
             <Pin className="w-3 h-3" />
           </span>
         )}
@@ -129,7 +127,7 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
       {/* Middle: Centered Title, Detail & Category Badge */}
       <div
         onClick={() => {
-          if (isHidden) onRevealTemporary(item.id);
+          if (privacyMode) onRevealTemporary(item.id);
         }}
         className="text-center mt-2.5 min-w-0 cursor-pointer"
       >
@@ -137,27 +135,25 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
         <p className="mt-0.5 text-xs text-slate-300 truncate">{displayedDetail}</p>
 
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1">
-          <span className="rounded-md border border-[#4F648E] bg-[#222C40] px-1.5 py-0.5 text-[10px] font-medium text-[#93C5FD] truncate max-w-full">
+          <span className="whitespace-nowrap shrink-0 rounded-md border border-[#4F648E] bg-[#222C40] px-1.5 py-0.5 text-[10px] font-medium text-[#93C5FD] truncate max-w-full">
             {folder?.name || item.category}
           </span>
           {expiryInfo && (
             <span
-              className={`inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${
+              className={`whitespace-nowrap shrink-0 inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${
                 expiryInfo.status === 'expired'
                   ? 'bg-red-500/20 text-red-200 border-red-400/40'
-                  : expiryInfo.status === 'expiring'
-                  ? 'bg-amber-400/15 text-amber-200 border-amber-400/40'
-                  : 'bg-[#222C40] text-[#93C5FD] border-[#4F648E]'
+                  : 'bg-[#222C40] text-sky-300 border-[#4F648E]'
               }`}
             >
-              <Calendar className="w-2.5 h-2.5" />
+              <Calendar className="w-2.5 h-2.5 shrink-0" />
               {expiryInfo.label}
             </span>
           )}
         </div>
       </div>
 
-      {/* Bottom: Compact Icon Action Row */}
+      {/* Bottom: 3 Clean Action Buttons (View/Zoom, Pin, Delete) */}
       <div className="flex items-center justify-center gap-1.5 mt-2.5 pt-2 border-t border-slate-700/60">
         <button
           type="button"
@@ -172,19 +168,11 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => onOpenCardExporter(item)}
-          title="Xuất dạng thẻ"
-          className="flex-1 flex items-center justify-center rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-1.5 text-[#FBBF24]"
-        >
-          <CreditCard className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
           onClick={() => onTogglePin(item.id)}
           title={item.pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}
           className={`flex-1 flex items-center justify-center rounded-lg border py-1.5 ${
             item.pinned
-              ? 'border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#FBBF24]'
+              ? 'border-[#3B82F6] bg-[#2563EB]/25 text-sky-300'
               : 'border-[#4F648E] bg-[#222C40] text-slate-200'
           }`}
         >

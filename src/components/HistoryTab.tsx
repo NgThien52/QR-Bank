@@ -45,7 +45,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
         delete next[id];
         return next;
       });
-    }, 10000);
+    }, 3000);
   };
 
   useEffect(() => {
@@ -146,21 +146,13 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          item.source === 'created'
-                            ? 'bg-[#222C40] text-[#93C5FD] border border-[#4F648E]'
-                            : item.source === 'cropped'
-                            ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30'
-                            : 'bg-sky-400/20 text-sky-300 border border-sky-400/40'
-                        }`}
-                      >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="whitespace-nowrap shrink-0 rounded-md border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
                         {item.source === 'created'
-                          ? 'Tạo'
+                          ? 'Đã tạo'
                           : item.source === 'cropped'
                           ? 'Cắt lõi'
-                          : 'Quét'}
+                          : 'Đã quét'}
                       </span>
                       <h4 className="text-sm font-bold text-white truncate">
                         {item.title}
@@ -215,9 +207,9 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                         source: item.source,
                       })
                     }
-                    className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 py-1.5 text-xs font-semibold text-[#FBBF24]"
+                    className="flex-1 flex items-center justify-center gap-1 whitespace-nowrap shrink-0 rounded-xl border border-slate-600 bg-slate-800 py-1.5 text-xs font-semibold text-slate-200 hover:border-[#3B82F6]"
                   >
-                    <BookmarkPlus className="w-3.5 h-3.5" />
+                    <BookmarkPlus className="w-3.5 h-3.5 shrink-0 text-sky-300" />
                     Lưu
                   </button>
                   <button
