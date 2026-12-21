@@ -45,17 +45,17 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
   }, [items, filter, query]);
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="space-y-4 pb-4">
       {/* Search + Filter */}
       <div className="space-y-2.5">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#059669] duotone-icon absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm trong lịch sử tạo & quét..."
-            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3.5 py-2.5 text-sm text-[#0A0A0D] focus:border-[#0A0A0D] focus:bg-white focus:outline-none"
+            className="fintech-input pl-10 bg-white shadow-sm"
           />
         </div>
 
@@ -72,10 +72,10 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setFilter(opt.id)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-medium ${
+                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
                   filter === opt.id
-                    ? 'border-[#0A0A0D] bg-[#0A0A0D] text-white'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                    ? 'border-[#064E3B] bg-gradient-to-r from-[#064E3B] to-[#059669] text-white shadow-sm'
+                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 {opt.label}
@@ -87,7 +87,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
             <button
               type="button"
               onClick={onClearAll}
-              className="text-xs font-medium text-[#475569] hover:text-red-600"
+              className="text-xs font-semibold text-[#475569] hover:text-red-600"
             >
               Xóa tất cả
             </button>
@@ -97,9 +97,11 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
 
       {/* History List */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-8 text-center">
-          <Clock className="w-8 h-8 mx-auto text-[#475569] mb-2" />
-          <p className="text-sm font-medium text-[#0A0A0D]">Chưa có lịch sử</p>
+        <div className="fintech-card p-8 text-center">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#059669]">
+            <Clock className="w-6 h-6 duotone-icon" />
+          </span>
+          <p className="text-sm font-bold text-[#0F172A]">Chưa có lịch sử</p>
           <p className="mt-1 text-xs text-[#475569]">
             Các mã bạn tạo, quét hoặc cắt lõi sẽ tự động xuất hiện tại đây.
           </p>
@@ -107,38 +109,43 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
       ) : (
         <div className="space-y-2.5">
           {filtered.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 space-y-2.5"
-            >
+            <div key={item.id} className="fintech-card p-3.5 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#475569]">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        item.source === 'created'
+                          ? 'bg-[#ECFDF5] text-[#064E3B] border border-[#059669]/25'
+                          : item.source === 'cropped'
+                          ? 'bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/30'
+                          : 'bg-sky-50 text-sky-700 border border-sky-200'
+                      }`}
+                    >
                       {item.source === 'created'
                         ? 'Tạo'
                         : item.source === 'cropped'
                         ? 'Cắt lõi'
                         : 'Quét'}
                     </span>
-                    <h4 className="text-sm font-semibold text-[#0A0A0D] truncate">
+                    <h4 className="text-sm font-bold text-[#0F172A] truncate">
                       {item.title}
                     </h4>
                   </div>
                   <p className="mt-1 text-xs text-[#475569] break-all line-clamp-2">
                     {item.content}
                   </p>
-                  <span className="mt-1 block text-[11px] text-[#475569]">
+                  <span className="mt-1 block text-[11px] text-[#94A3B8]">
                     {new Date(item.createdAt).toLocaleString('vi-VN')}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 pt-1 border-t border-[#E2E8F0]">
+              <div className="flex items-center gap-1.5 pt-2 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => onOpenFullscreen(item)}
-                  className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-[#0A0A0D] py-1.5 text-xs font-medium text-white"
+                  className="fintech-btn-primary flex-1 flex items-center justify-center gap-1 rounded-xl py-1.5 text-xs font-semibold"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                   Hiển thị
@@ -149,9 +156,9 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                     await copyToClipboard(item.content);
                     onToast('Đã sao chép');
                   }}
-                  className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-xs font-medium text-[#0A0A0D]"
+                  className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#10B981]"
                 >
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="w-3.5 h-3.5 text-[#059669]" />
                   Chép
                 </button>
                 <button
@@ -168,7 +175,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                       source: item.source,
                     })
                   }
-                  className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-xs font-medium text-[#0A0A0D]"
+                  className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] py-1.5 text-xs font-semibold text-[#B45309]"
                 >
                   <BookmarkPlus className="w-3.5 h-3.5" />
                   Lưu
@@ -176,7 +183,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                 <button
                   type="button"
                   onClick={() => onDeleteItem(item.id)}
-                  className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-red-600"
+                  className="rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-red-600"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

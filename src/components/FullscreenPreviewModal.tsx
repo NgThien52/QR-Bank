@@ -70,44 +70,51 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
   if (!item) return null;
 
   const safeFileName =
-    (item.title || 'qrmaster')
+    (item.title || 'qrbank')
       .replace(/[^a-zA-Z0-9_-]+/g, '_')
       .slice(0, 32) + '.png';
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white safe-top safe-bottom">
-      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-        <div className="flex items-center gap-2 text-xs font-medium text-[#475569]">
-          <Sun className="w-4 h-4 text-[#0A0A0D]" />
+    <div className="fixed inset-0 z-50 flex flex-col fintech-canvas safe-top safe-bottom">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-white/90 backdrop-blur-xl px-4 py-3">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/30 bg-[#FFFBEB] px-3 py-1 text-xs font-semibold text-[#B45309]">
+          <Sun className="w-4 h-4 duotone-icon" />
           <span>Đã tăng độ sáng tối đa để quét</span>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-[#0A0A0D]"
+          className="rounded-full border border-[#E2E8F0] bg-white p-2 text-[#0F172A] shadow-sm hover:border-[#10B981]"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-4 overflow-y-auto">
-        <h2 className="text-lg font-semibold text-[#0A0A0D] text-center">{item.title}</h2>
+        <h2 className="text-lg font-bold text-[#0F172A] text-center">{item.title}</h2>
         {item.subtitle && (
           <p className="mt-1 text-sm text-[#475569] text-center max-w-xs break-words">
             {item.subtitle}
           </p>
         )}
 
-        <div className="mt-6 w-full max-w-[320px] rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm flex items-center justify-center">
-          {loading || !imageUrl ? (
-            <div className="h-64 w-64 animate-pulse rounded-xl bg-[#F8FAFC]" />
-          ) : (
-            <img
-              src={imageUrl}
-              alt={item.title}
-              className="w-full h-auto object-contain rounded-lg"
-            />
-          )}
+        <div className="relative mt-6 p-3.5">
+          <span className="pointer-events-none absolute top-0 left-0 h-7 w-7 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#064E3B]" />
+          <span className="pointer-events-none absolute top-0 right-0 h-7 w-7 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#D97706]" />
+          <span className="pointer-events-none absolute bottom-0 left-0 h-7 w-7 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#D97706]" />
+          <span className="pointer-events-none absolute bottom-0 right-0 h-7 w-7 rounded-br-xl border-b-[3px] border-r-[3px] border-[#064E3B]" />
+
+          <div className="w-full max-w-[300px] rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-card flex items-center justify-center">
+            {loading || !imageUrl ? (
+              <div className="h-64 w-64 animate-pulse rounded-xl bg-[#F8FAFC]" />
+            ) : (
+              <img
+                src={imageUrl}
+                alt={item.title}
+                className="w-full h-auto object-contain rounded-lg"
+              />
+            )}
+          </div>
         </div>
 
         <p className="mt-4 max-w-xs text-center text-xs text-[#475569] break-all line-clamp-3">
@@ -115,16 +122,16 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
         </p>
       </div>
 
-      <div className="border-t border-[#E2E8F0] px-4 py-3 flex gap-2.5 bg-white">
+      <div className="border-t border-[#E2E8F0] px-4 py-3 flex gap-2.5 bg-white/90 backdrop-blur-xl">
         <button
           type="button"
           onClick={async () => {
             await copyToClipboard(item.content);
             onToast('Đã sao chép nội dung mã');
           }}
-          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-sm font-medium text-[#0A0A0D]"
+          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-sm font-semibold text-[#0F172A] hover:border-[#10B981]"
         >
-          <Copy className="w-4 h-4" />
+          <Copy className="w-4 h-4 text-[#059669]" />
           Sao chép
         </button>
         <button
@@ -135,9 +142,9 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
             const res = await saveDataUrlAsFile(imageUrl, safeFileName);
             onToast(res.message);
           }}
-          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-sm font-medium text-[#0A0A0D]"
+          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-sm font-semibold text-[#0F172A] hover:border-[#10B981]"
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-4 h-4 text-[#059669]" />
           Lưu PNG
         </button>
         <button
@@ -148,7 +155,7 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
             const msg = await shareImageDataUrl(imageUrl, safeFileName, item.title);
             onToast(msg);
           }}
-          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#0A0A0D] py-2.5 text-sm font-medium text-white"
+          className="fintech-btn-primary flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold"
         >
           <Share2 className="w-4 h-4" />
           Chia sẻ

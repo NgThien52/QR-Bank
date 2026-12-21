@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Clock, FolderLock, QrCode, ScanLine } from 'lucide-react';
+import { Clock, FolderLock, QrCode, ScanLine, Sparkles } from 'lucide-react';
 import type { SavedCodeItem, SharedIntentPayload, TabId, VaultFolder } from './types';
 import {
   loadFolders,
@@ -118,32 +118,43 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#0A0A0D] flex flex-col">
-      {/* Top Minimal Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur safe-top">
+    <div className="min-h-screen fintech-canvas text-[#0F172A] flex flex-col">
+      {/* Top Neo-Fintech Frosted Header */}
+      <header className="sticky top-0 z-30 border-b border-[#E2E8F0]/80 bg-white/85 backdrop-blur-xl safe-top">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="./logo.png"
-              alt="QR Bank"
-              className="h-7 w-7 rounded-lg border border-[#E2E8F0] object-cover bg-white"
-            />
+          <div className="flex items-center gap-3">
+            <div className="relative rounded-xl p-0.5 bg-gradient-to-br from-[#F59E0B]/40 via-[#E2E8F0] to-[#059669]/30 shadow-sm">
+              <img
+                src="./logo.png"
+                alt="QR Bank"
+                className="h-8 w-8 rounded-[10px] object-cover bg-white"
+              />
+            </div>
             <div>
-              <h1 className="text-base font-bold leading-tight tracking-tight text-[#0A0A0D]">
-                QR Bank
-              </h1>
-              <p className="text-[11px] leading-none text-[#475569]">QR Bank Studio</p>
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-base font-bold leading-tight tracking-tight text-[#0F172A]">
+                  QR Bank
+                </h1>
+                <span className="inline-flex items-center gap-0.5 rounded-md border border-[#F59E0B]/30 bg-[#FEF3C7]/70 px-1.5 py-0.5 text-[10px] font-semibold text-[#B45309]">
+                  <Sparkles className="w-2.5 h-2.5 duotone-icon" />
+                  PRO
+                </span>
+              </div>
+              <p className="text-[11px] leading-none text-[#475569] mt-0.5">
+                Neo-Fintech QR Studio
+              </p>
             </div>
           </div>
 
-          <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#475569]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/20 bg-[#ECFDF5] px-3 py-1 text-[11px] font-semibold text-[#064E3B]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
             {TABS.find((t) => t.id === activeTab)?.label}
           </span>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-24">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-28">
         {activeTab === 'create' && (
           <CreateTab
             incomingSharedText={sharedText}
@@ -226,9 +237,9 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Bottom 4-Tab Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-[#E2E8F0] bg-white/95 backdrop-blur safe-bottom">
-        <div className="mx-auto grid max-w-2xl grid-cols-4 px-2 py-1.5">
+      {/* Floating Glassmorphic 4-Tab Bottom Navigation */}
+      <nav className="fixed bottom-3 inset-x-0 z-30 px-4 safe-bottom pointer-events-none">
+        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-4 gap-1 rounded-2xl border border-[#E2E8F0]/90 bg-white/90 p-1.5 backdrop-blur-xl shadow-floating-nav">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -237,18 +248,29 @@ export const App: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-colors ${
-                  active ? 'text-[#0A0A0D]' : 'text-[#475569]'
+                className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-all duration-200 ${
+                  active
+                    ? 'text-[#064E3B]'
+                    : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
                 }`}
               >
                 <div
-                  className={`flex items-center justify-center rounded-xl px-3 py-1 ${
-                    active ? 'bg-[#0A0A0D] text-white' : ''
+                  className={`relative flex items-center justify-center rounded-xl px-3.5 py-1.5 transition-all duration-200 ${
+                    active
+                      ? 'bg-gradient-to-br from-[#064E3B] to-[#059669] text-white shadow-emerald-glow'
+                      : 'bg-transparent'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4 duotone-icon" />
+                  {active && (
+                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-[#F59E0B]" />
+                  )}
                 </div>
-                <span className={`text-[11px] ${active ? 'font-semibold' : 'font-medium'}`}>
+                <span
+                  className={`text-[11px] leading-none ${
+                    active ? 'font-bold text-[#064E3B]' : 'font-medium'
+                  }`}
+                >
                   {tab.label}
                 </span>
               </button>
@@ -287,10 +309,11 @@ export const App: React.FC = () => {
         onToast={showToast}
       />
 
-      {/* Minimal Toast */}
+      {/* Neo-Fintech Toast */}
       {toastMsg && (
-        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] rounded-full bg-[#0A0A0D] px-4 py-2 text-xs font-medium text-white shadow-lg">
-          {toastMsg}
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#F59E0B]/40 bg-[#064E3B] px-4 py-2 text-xs font-medium text-white shadow-emerald-glow">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0" />
+          <span>{toastMsg}</span>
         </div>
       )}
     </div>

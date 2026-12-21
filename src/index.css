@@ -7,10 +7,38 @@
   body,
   #root {
     height: 100%;
-    background-color: #ffffff;
-    color: #0a0a0d;
+    background-color: #f4f6f9;
+    color: #0f172a;
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+.fintech-canvas {
+  background-color: #f4f6f9;
+  background-image:
+    radial-gradient(ellipse 80% 320px at 50% -40px, rgba(5, 150, 105, 0.1), transparent 70%),
+    radial-gradient(ellipse 55% 240px at 85% 0px, rgba(245, 158, 11, 0.08), transparent 65%),
+    radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+  background-attachment: fixed;
+}
+
+.fintech-card {
+  @apply rounded-2xl border border-[#E2E8F0] bg-white shadow-card;
+}
+
+.fintech-input {
+  @apply w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-all duration-150 focus:border-[#10B981] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#10B981]/15;
+}
+
+.fintech-btn-primary {
+  @apply bg-gradient-to-r from-[#064E3B] to-[#059669] text-white shadow-emerald-glow transition-all duration-150 hover:brightness-105 active:scale-[0.99] disabled:opacity-45 disabled:shadow-none;
+}
+
+.duotone-icon {
+  stroke-width: 2;
+  fill: currentColor;
+  fill-opacity: 0.15;
 }
 
 .safe-top {
