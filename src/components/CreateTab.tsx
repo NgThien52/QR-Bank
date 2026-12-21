@@ -1251,15 +1251,15 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </div>
             )}
 
-            <label className="flex items-center justify-between rounded-xl border border-[#2563EB]/25 bg-[#EFF6FF]/60 px-3.5 py-2.5 cursor-pointer">
-              <span className="text-xs font-semibold text-[#93C5FD]">
+            <label className="flex items-center justify-between gap-3 rounded-xl border border-blue-400/50 bg-[#182030] px-3.5 py-2.5 cursor-pointer">
+              <span className="text-xs font-medium text-sky-300">
                 Tự động gắn icon vector {selectedSocialMeta.name} vào giữa mã QR
               </span>
               <input
                 type="checkbox"
                 checked={socialAutoLogo}
                 onChange={(e) => setSocialAutoLogo(e.target.checked)}
-                className="h-4 w-4 accent-[#2563EB]"
+                className="h-4 w-4 shrink-0 accent-[#2563EB]"
               />
             </label>
           </div>
@@ -1477,10 +1477,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#2563EB]/50 bg-[#EFF6FF]/60 py-3 text-sm font-semibold text-[#93C5FD] hover:bg-[#EFF6FF] transition-colors"
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-blue-400/50 bg-[#182030] py-3 px-3 text-sm font-medium text-[#F8FAFC] hover:bg-blue-500/15 transition-colors"
             >
-              <CloudUpload className="w-4 h-4 duotone-icon" />
-              Chọn tệp từ thiết bị (≤ 2 KB nhúng Offline)
+              <CloudUpload className="w-4 h-4 shrink-0 text-sky-300 duotone-icon" />
+              <span>Chọn tệp từ thiết bị (≤ 2 KB nhúng Offline)</span>
             </button>
             {fileModeInfo && (
               <p className="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-3 py-2 text-xs text-[#FDE68A]">
@@ -1563,15 +1563,15 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <button
             type="button"
             onClick={() => setShowStyle((v) => !v)}
-            className="w-full flex items-center justify-between px-4 py-3.5 text-sm font-semibold text-white hover:bg-[#222C40]/60 transition-colors"
+            className="w-full flex items-center justify-between gap-2 px-4 py-3.5 text-sm font-semibold text-white hover:bg-[#222C40]/60 transition-colors"
           >
-            <span className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563EB]/15 text-[#93C5FD]">
+            <span className="flex items-center gap-2.5 text-left flex-1 min-w-0">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-sky-300">
                 <SlidersHorizontal className="w-4 h-4 duotone-icon" />
               </span>
-              Tùy biến màu sắc & Logo giữa mã
+              <span className="truncate">Tùy biến màu sắc &amp; Logo</span>
             </span>
-            <span className="rounded-full border border-[#475A80] bg-[#222C40] px-2.5 py-0.5 text-[11px] font-medium text-[#F1F5F9]">
+            <span className="whitespace-nowrap shrink-0 rounded-full border border-[#475A80] bg-[#222C40] px-2.5 py-0.5 text-[11px] font-medium text-[#F1F5F9]">
               {showStyle ? 'Thu gọn' : 'Mở rộng'}
             </span>
           </button>
