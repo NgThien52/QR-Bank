@@ -47,7 +47,10 @@ export interface VaultFolder {
   name: string;
   icon: 'bank' | 'link' | 'wifi' | 'briefcase' | 'folder';
   createdAt: number;
+  pinHash?: string;
 }
+
+export type RetentionDuration = 'forever' | '24h' | '7d' | '30d';
 
 export interface SavedCodeItem {
   id: string;
@@ -62,6 +65,9 @@ export interface SavedCodeItem {
   pinned?: boolean;
   source: 'created' | 'scanned' | 'cropped';
   createdAt: number;
+  expiresAt?: number;
+  useCount?: number;
+  croppedPreviewUrl?: string;
 }
 
 export interface ParsedCodeResult {

@@ -18,6 +18,7 @@ import {
   Phone,
   ScanLine,
   Share2,
+  SlidersHorizontal,
   Sparkles,
   Square,
   Upload,
@@ -30,6 +31,7 @@ import {
   renderQRToPngDataUrl,
   renderQRToSvgString,
 } from '../utils/qrRenderer';
+import { extractQRCoreFromDataUrl, loadImageElement } from '../utils/qrExtractor';
 import {
   copyToClipboard,
   isNativePlatform,
@@ -68,12 +70,14 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
   const html5QrRef = useRef<Html5Qrcode | null>(null);
   const scanImageInputRef = useRef<HTMLInputElement>(null);
 
-  // QR Core Extractor state
+  // Auto QR Core Extractor state
   const [sourceImgUrl, setSourceImgUrl] = useState<string>('');
   const [sourceImgObj, setSourceImgObj] = useState<HTMLImageElement | null>(null);
   const [cropBox, setCropBox] = useState<CropBox>({ x: 0.15, y: 0.15, size: 0.7 });
-  const [quietZonePct, setQuietZonePct] = useState<number>(8);
+  const [quietZonePct, setQuietZonePct] = useState<number>(10);
   const [autoDetected, setAutoDetected] = useState<boolean>(false);
+  const [showManualAdjust, setShowManualAdjust] = useState<boolean>(false);
+  const [extracting, setExtracting] = useState<boolean>(false);
   const [decodedCoreText, setDecodedCoreText] = useState<string>('');
   const [croppedPng, setCroppedPng] = useState<string>('');
   const [rerenderedPng, setRerenderedPng] = useState<string>('');
@@ -196,12 +200,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const i = new Image();
-        i.onload = () => resolve(i);
-        i.onerror = reject;
-        i.src = dataUrl;
-      });
+      const img = await loadImageElement(dataUrl);
       const canvas = document.createElement('canvas');
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
@@ -220,66 +219,53 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
     }
   };
 
+  // Auto QR Core Extraction with Perspective Transform (deskew)
   const loadImageForCoreExtractor = useCallback(
-    (dataUrl: string) => {
+    async (dataUrl: string) => {
       setSourceImgUrl(dataUrl);
       setCroppedPng('');
       setRerenderedPng('');
       setRerenderedSvg('');
       setDecodedCoreText('');
       setAutoDetected(false);
+      setShowManualAdjust(false);
+      setExtracting(true);
 
-      const img = new Image();
-      img.onload = () => {
+      try {
+        const img = await loadImageElement(dataUrl);
         setSourceImgObj(img);
-        const w = img.naturalWidth;
-        const h = img.naturalHeight;
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const found = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+        const result = await extractQRCoreFromDataUrl(dataUrl);
+        setCropBox(result.cropBox);
 
-        if (found) {
-          const pts = [
-            found.location.topLeftCorner,
-            found.location.topRightCorner,
-            found.location.bottomRightCorner,
-            found.location.bottomLeftCorner,
-          ];
-          const minX = Math.max(0, Math.min(...pts.map((p) => p.x)));
-          const maxX = Math.min(w, Math.max(...pts.map((p) => p.x)));
-          const minY = Math.max(0, Math.min(...pts.map((p) => p.y)));
-          const maxY = Math.min(h, Math.max(...pts.map((p) => p.y)));
-
-          const boxW = maxX - minX;
-          const boxH = maxY - minY;
-          const side = Math.max(boxW, boxH);
-          const pad = side * 0.03;
-          const cx = (minX + maxX) / 2;
-          const cy = (minY + maxY) / 2;
-          const finalSide = Math.min(Math.min(w, h), side + pad * 2);
-
-          const nx = Math.max(0, Math.min(w - finalSide, cx - finalSide / 2)) / w;
-          const ny = Math.max(0, Math.min(h - finalSide, cy - finalSide / 2)) / h;
-          const nSize = finalSide / Math.min(w, h);
-
-          setCropBox({ x: nx, y: ny, size: Math.min(1, Math.max(0.1, nSize)) });
-          setDecodedCoreText(found.data);
+        if (result.found) {
           setAutoDetected(true);
-          onToast('Đã tự động nhận diện vùng lõi ma trận QR!');
+          setDecodedCoreText(result.decodedText);
+          setCroppedPng(result.croppedCorePng);
+          setRerenderedPng(result.vectorPng);
+          setRerenderedSvg(result.vectorSvg);
+
+          const parsed = parseScannedContent(result.decodedText);
+          onAddHistory({
+            title: `Cắt lõi tự động: ${parsed.label}`,
+            subtitle: parsed.summary,
+            content: result.decodedText,
+            kind: 'qr',
+            category: parsed.category,
+            source: 'cropped',
+          });
+          onToast('Đã tự động nắn thẳng & trích xuất 2 phiên bản lõi QR!');
         } else {
-          setCropBox({ x: 0.15, y: 0.15, size: 0.7 });
           setAutoDetected(false);
-          onToast('Hãy kéo khung vuông khớp với lõi QR để cắt thủ công.');
+          setShowManualAdjust(true);
+          onToast('Ảnh hơi mờ — hãy dùng khung thủ công để căn khớp lõi QR.');
         }
-      };
-      img.src = dataUrl;
+      } catch {
+        onToast('Không thể xử lý ảnh này.');
+      } finally {
+        setExtracting(false);
+      }
     },
-    [onToast]
+    [onAddHistory, onToast]
   );
 
   useEffect(() => {
@@ -303,8 +289,9 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
     reader.readAsDataURL(file);
   };
 
+  // Manual adjustment crop re-computation (only runs when user opens manual adjust)
   useEffect(() => {
-    if (!sourceImgObj) return;
+    if (!showManualAdjust || !sourceImgObj) return;
     const w = sourceImgObj.naturalWidth;
     const h = sourceImgObj.naturalHeight;
     const sidePx = Math.round(cropBox.size * Math.min(w, h));
@@ -337,9 +324,18 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
       });
       if (qr?.data) {
         setDecodedCoreText(qr.data);
+        const crispStyle = {
+          ...DEFAULT_QR_STYLE,
+          fgColor: '#000000',
+          bgColor: '#FFFFFF',
+          dotStyle: 'square' as const,
+          errorCorrection: 'M' as const,
+        };
+        renderQRToPngDataUrl(qr.data, crispStyle, 1024).then(setRerenderedPng);
+        setRerenderedSvg(renderQRToSvgString(qr.data, crispStyle, 1024));
       }
     }
-  }, [sourceImgObj, cropBox, quietZonePct, decodedCoreText]);
+  }, [showManualAdjust, sourceImgObj, cropBox, quietZonePct, decodedCoreText]);
 
   const startDrag = (e: React.PointerEvent, mode: 'move' | 'resize') => {
     e.stopPropagation();
@@ -391,40 +387,6 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
     }
   };
 
-  const handleVectorRerender = async () => {
-    if (!decodedCoreText) {
-      onToast('Chưa giải mã được nội dung QR. Hãy căn khung vuông khít với lõi QR rồi thử lại.');
-      return;
-    }
-    try {
-      const crispStyle = {
-        ...DEFAULT_QR_STYLE,
-        fgColor: '#000000',
-        bgColor: '#FFFFFF',
-        dotStyle: 'square' as const,
-        errorCorrection: 'M' as const,
-      };
-      const png = await renderQRToPngDataUrl(decodedCoreText, crispStyle, 1024);
-      const svg = renderQRToSvgString(decodedCoreText, crispStyle, 1024);
-      setRerenderedPng(png);
-      setRerenderedSvg(svg);
-
-      const parsed = parseScannedContent(decodedCoreText);
-      onAddHistory({
-        title: `Lõi tái tạo: ${parsed.label}`,
-        subtitle: parsed.summary,
-        content: decodedCoreText,
-        kind: 'qr',
-        category: parsed.category,
-        style: crispStyle,
-        source: 'cropped',
-      });
-      onToast('Đã tái tạo lõi QR đen–trắng siêu nét 1024px & Vector SVG!');
-    } catch {
-      onToast('Không thể tái tạo mã QR.');
-    }
-  };
-
   const overlayStyle = (() => {
     if (!sourceImgObj) return { left: '15%', top: '15%', width: '70%', height: '70%' };
     const aspect = sourceImgObj.naturalWidth / sourceImgObj.naturalHeight;
@@ -452,14 +414,14 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
       <div id="qrmaster-file-reader-hidden" className="hidden" />
 
       {/* Sub-mode Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-card">
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-[#1E293B] p-1.5 shadow-card">
         <button
           type="button"
           onClick={() => setSubMode('scan')}
           className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-all ${
             subMode === 'scan'
-              ? 'bg-gradient-to-r from-[#064E3B] to-[#059669] text-white shadow-emerald-glow'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-blue-glow'
+              : 'text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-[#F8FAFC] dark:hover:bg-slate-800'
           }`}
         >
           <ScanLine className="w-4 h-4 duotone-icon" />
@@ -473,12 +435,12 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
           }}
           className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-all ${
             subMode === 'crop'
-              ? 'bg-gradient-to-r from-[#064E3B] to-[#059669] text-white shadow-emerald-glow'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] text-white shadow-blue-glow'
+              : 'text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-[#F8FAFC] dark:hover:bg-slate-800'
           }`}
         >
           <Crop className="w-4 h-4 duotone-icon" />
-          Cắt lõi QR
+          Cắt lõi QR tự động
         </button>
       </div>
 
@@ -487,10 +449,10 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
         <div className="space-y-4">
           <div className="fintech-card p-4 sm:p-5 space-y-3.5">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#059669]/15 text-[#064E3B]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
                 <ScanLine className="w-5 h-5 duotone-icon" />
               </span>
-              <p className="text-xs leading-relaxed text-[#475569]">
+              <p className="text-xs leading-relaxed text-[#475569] dark:text-slate-400">
                 Hỗ trợ quét QR Code (VietQR, Wi-Fi, vCard, URL...) và Mã vạch 1D (EAN-13, Code-128, UPC) qua Camera hoặc ảnh có sẵn.
               </p>
             </div>
@@ -499,12 +461,12 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
               <div className="space-y-2.5">
                 <div
                   id="qrmaster-web-reader"
-                  className="overflow-hidden rounded-2xl border-2 border-[#059669] bg-black"
+                  className="overflow-hidden rounded-2xl border-2 border-[#2563EB] bg-black"
                 />
                 <button
                   type="button"
                   onClick={stopWebScanner}
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-xs font-semibold text-[#0F172A]"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-slate-100"
                 >
                   <Square className="w-3.5 h-3.5 duotone-icon" />
                   Dừng Camera
@@ -532,32 +494,31 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
               <button
                 type="button"
                 onClick={() => scanImageInputRef.current?.click()}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 text-xs font-semibold text-[#0F172A] hover:border-[#10B981] hover:bg-white transition-colors"
+                className="flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 py-3 text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-[#3B82F6] transition-colors"
               >
-                <ImageIcon className="w-4 h-4 text-[#059669] duotone-icon" />
+                <ImageIcon className="w-4 h-4 text-[#2563EB] dark:text-blue-400 duotone-icon" />
                 Quét từ ảnh máy
               </button>
             </div>
           </div>
 
-          {/* Scan Result Card */}
           {scanResult && (
             <div className="fintech-card p-4 sm:p-5 space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#059669]/25 bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold text-[#064E3B]">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300">
                   <CheckCircle2 className="w-3.5 h-3.5 duotone-icon" />
                   {scanResult.label}
                 </span>
-                <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
+                <span className="rounded-md bg-[#FEF3C7] dark:bg-amber-950/50 px-2 py-0.5 text-[10px] font-semibold text-[#B45309] dark:text-amber-300">
                   {scanFormat}
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-2">
+              <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 space-y-2">
                 {Object.entries(scanResult.fields).map(([k, v]) => (
                   <div key={k} className="text-xs">
-                    <span className="font-semibold text-[#475569]">{k}: </span>
-                    <span className="text-[#0F172A] break-all">{v}</span>
+                    <span className="font-semibold text-[#475569] dark:text-slate-400">{k}: </span>
+                    <span className="text-[#0F172A] dark:text-slate-100 break-all">{v}</span>
                   </div>
                 ))}
               </div>
@@ -664,9 +625,9 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                     await copyToClipboard(scanResult.raw);
                     onToast('Đã sao chép dữ liệu gốc');
                   }}
-                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-xs font-semibold text-[#0F172A] hover:border-[#10B981]"
+                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-[#3B82F6]"
                 >
-                  <Copy className="w-3.5 h-3.5 text-[#059669] duotone-icon" />
+                  <Copy className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 duotone-icon" />
                   Sao chép
                 </button>
 
@@ -682,7 +643,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                       source: 'scanned',
                     })
                   }
-                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] py-2.5 text-xs font-semibold text-[#B45309] hover:bg-[#FEF3C7]"
+                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] dark:bg-amber-950/30 py-2.5 text-xs font-semibold text-[#B45309] dark:text-amber-300 hover:bg-[#FEF3C7]"
                 >
                   <BookmarkPlus className="w-3.5 h-3.5 duotone-icon" />
                   Lưu Thư mục
@@ -693,20 +654,20 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
         </div>
       )}
 
-      {/* MODE 2: QR CORE EXTRACTOR */}
+      {/* MODE 2: AUTO QR CORE EXTRACTOR */}
       {subMode === 'crop' && (
         <div className="space-y-4">
           <div className="fintech-card p-4 sm:p-5 space-y-3.5">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#B45309]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#B45309] dark:text-amber-300">
                 <Crop className="w-5 h-5 duotone-icon" />
               </span>
               <div>
-                <h3 className="text-sm font-bold text-[#0F172A]">
-                  Cắt lõi QR (QR Core Extractor)
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
+                  Auto QR Core Extractor (Nắn thẳng & Cắt lõi tự động)
                 </h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-[#475569]">
-                  Tự động loại bỏ khung trang trí, sticker, quảng cáo quanh ảnh QR — chỉ giữ đúng lõi ma trận vuông vức kèm vùng trắng an toàn hoặc tái tạo lõi siêu nét 100%.
+                <p className="mt-0.5 text-xs leading-relaxed text-[#475569] dark:text-slate-400">
+                  Tự động bắt 4 góc ma trận, nắn thẳng ảnh nghiêng bằng biến đổi phối cảnh và xuất ngay 2 phiên bản: Lõi cắt trực tiếp (10% Quiet Zone) + Lõi tái tạo siêu nét 1024px.
                 </p>
               </div>
             </div>
@@ -718,240 +679,257 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
               onChange={handleCropFileChange}
               className="hidden"
             />
-            <button
-              type="button"
-              onClick={() => cropInputRef.current?.click()}
-              className="fintech-btn-primary w-full flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-semibold"
-            >
-              <Upload className="w-4 h-4 duotone-icon" />
-              {sourceImgUrl ? 'Chọn ảnh QR khác' : 'Tải ảnh QR có khung trang trí'}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={extracting}
+                onClick={() => cropInputRef.current?.click()}
+                className="fintech-btn-primary flex-1 flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-semibold"
+              >
+                <Upload className="w-4 h-4 duotone-icon" />
+                {extracting
+                  ? 'Đang tự động nắn thẳng & cắt lõi...'
+                  : sourceImgUrl
+                  ? 'Chọn ảnh QR khác'
+                  : 'Tải ảnh QR (tự động cắt lõi)'}
+              </button>
+
+              {sourceImgUrl && (
+                <button
+                  type="button"
+                  onClick={() => setShowManualAdjust((v) => !v)}
+                  className={`flex items-center gap-1.5 rounded-xl border px-3 py-3 text-xs font-semibold transition-colors ${
+                    showManualAdjust
+                      ? 'border-[#2563EB] bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
+                      : 'border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-[#475569] dark:text-slate-300'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                  <span className="hidden sm:inline">Chỉnh khung thủ công</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          {sourceImgUrl && (
-            <>
-              <div className="fintech-card p-4 sm:p-5 space-y-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#0F172A]">
-                    Căn chỉnh vùng lõi QR
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                      autoDetected
-                        ? 'bg-[#ECFDF5] text-[#064E3B] border border-[#059669]/25'
-                        : 'bg-[#FFFBEB] text-[#B45309] border border-[#F59E0B]/30'
-                    }`}
-                  >
-                    {autoDetected ? '✓ Tự động nhận diện' : 'Chỉnh khung thủ công'}
-                  </span>
-                </div>
-
-                <div
-                  ref={overlayContainerRef}
-                  onPointerMove={onPointerMove}
-                  onPointerUp={endDrag}
-                  onPointerCancel={endDrag}
-                  className="relative mx-auto w-full max-w-[340px] select-none touch-none overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]"
+          {/* Manual Adjust Box — Hidden by default, shown only when clicked or auto-detect fails */}
+          {sourceImgUrl && showManualAdjust && (
+            <div className="fintech-card p-4 sm:p-5 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#0F172A] dark:text-white">
+                  Chỉnh khung thủ công
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    autoDetected
+                      ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                      : 'bg-[#FFFBEB] text-[#B45309] border border-[#F59E0B]/30'
+                  }`}
                 >
-                  <img
-                    src={sourceImgUrl}
-                    alt="Original QR"
-                    draggable={false}
-                    className="block w-full h-auto"
-                  />
+                  {autoDetected ? '✓ Đã nhận diện góc' : 'Kéo khung khớp lõi QR'}
+                </span>
+              </div>
+
+              <div
+                ref={overlayContainerRef}
+                onPointerMove={onPointerMove}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+                className="relative mx-auto w-full max-w-[340px] select-none touch-none overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC]"
+              >
+                <img
+                  src={sourceImgUrl}
+                  alt="Original QR"
+                  draggable={false}
+                  className="block w-full h-auto"
+                />
+                <div
+                  style={overlayStyle}
+                  onPointerDown={(e) => startDrag(e, 'move')}
+                  className="absolute border-2 border-[#3B82F6] bg-white/10 shadow-[0_0_0_9999px_rgba(30,58,138,0.45)] cursor-move"
+                >
+                  <div className="absolute -top-1 -left-1 h-3.5 w-3.5 border-t-4 border-l-4 border-[#F59E0B]" />
+                  <div className="absolute -top-1 -right-1 h-3.5 w-3.5 border-t-4 border-r-4 border-[#F59E0B]" />
+                  <div className="absolute -bottom-1 -left-1 h-3.5 w-3.5 border-b-4 border-l-4 border-[#F59E0B]" />
                   <div
-                    style={overlayStyle}
-                    onPointerDown={(e) => startDrag(e, 'move')}
-                    className="absolute border-2 border-[#10B981] bg-white/10 shadow-[0_0_0_9999px_rgba(6,78,59,0.45)] cursor-move"
-                  >
-                    <div className="absolute -top-1 -left-1 h-3.5 w-3.5 border-t-4 border-l-4 border-[#F59E0B]" />
-                    <div className="absolute -top-1 -right-1 h-3.5 w-3.5 border-t-4 border-r-4 border-[#F59E0B]" />
-                    <div className="absolute -bottom-1 -left-1 h-3.5 w-3.5 border-b-4 border-l-4 border-[#F59E0B]" />
-                    <div
-                      onPointerDown={(e) => startDrag(e, 'resize')}
-                      className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full bg-[#064E3B] border-2 border-[#F59E0B] cursor-nwse-resize shadow-md"
-                      title="Kéo để đổi kích thước"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 pt-1">
-                  <div className="flex items-center justify-between text-[11px] font-medium text-[#475569]">
-                    <span>Kích thước khung cắt</span>
-                    <span className="font-semibold text-[#064E3B]">
-                      {Math.round(cropBox.size * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={15}
-                    max={100}
-                    value={Math.round(cropBox.size * 100)}
-                    onChange={(e) =>
-                      setCropBox((b) => ({ ...b, size: Number(e.target.value) / 100 }))
-                    }
-                    className="w-full accent-[#059669]"
-                  />
-
-                  <div className="flex items-center justify-between text-[11px] font-medium text-[#475569]">
-                    <span>Vùng trắng an toàn (Quiet Zone)</span>
-                    <span className="font-semibold text-[#064E3B]">{quietZonePct}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={4}
-                    max={16}
-                    value={quietZonePct}
-                    onChange={(e) => setQuietZonePct(Number(e.target.value))}
-                    className="w-full accent-[#059669]"
+                    onPointerDown={(e) => startDrag(e, 'resize')}
+                    className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full bg-[#1E3A8A] border-2 border-[#F59E0B] cursor-nwse-resize shadow-md"
+                    title="Kéo để đổi kích thước"
                   />
                 </div>
               </div>
 
-              <div className="fintech-card p-4 sm:p-5 space-y-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
-                    Kết quả cắt lõi
+              <div className="space-y-2.5 pt-1">
+                <div className="flex items-center justify-between text-[11px] font-medium text-[#475569] dark:text-slate-400">
+                  <span>Kích thước khung cắt</span>
+                  <span className="font-semibold text-blue-700 dark:text-blue-300">
+                    {Math.round(cropBox.size * 100)}%
                   </span>
-                  {decodedCoreText && (
-                    <span className="rounded-full bg-[#ECFDF5] border border-[#059669]/25 px-2.5 py-0.5 text-[11px] font-semibold text-[#064E3B]">
-                      ✓ Đã đọc dữ liệu lõi
-                    </span>
+                </div>
+                <input
+                  type="range"
+                  min={15}
+                  max={100}
+                  value={Math.round(cropBox.size * 100)}
+                  onChange={(e) =>
+                    setCropBox((b) => ({ ...b, size: Number(e.target.value) / 100 }))
+                  }
+                  className="w-full accent-[#2563EB]"
+                />
+
+                <div className="flex items-center justify-between text-[11px] font-medium text-[#475569] dark:text-slate-400">
+                  <span>Vùng trắng an toàn (Quiet Zone)</span>
+                  <span className="font-semibold text-blue-700 dark:text-blue-300">
+                    {quietZonePct}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={4}
+                  max={16}
+                  value={quietZonePct}
+                  onChange={(e) => setQuietZonePct(Number(e.target.value))}
+                  className="w-full accent-[#2563EB]"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Dual Output Card */}
+          {sourceImgUrl && (croppedPng || rerenderedPng) && (
+            <div className="fintech-card p-4 sm:p-5 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0F172A] dark:text-white">
+                  2 Phiên bản Lõi QR
+                </span>
+                {decodedCoreText && (
+                  <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+                    ✓ Đã giải mã & nắn thẳng
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* 1. Cropped & Deskewed Core */}
+                <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 flex flex-col items-center">
+                  <span className="text-[11px] font-semibold text-[#475569] dark:text-slate-300 mb-2">
+                    1. Lõi cắt trực tiếp (Quiet Zone 10%)
+                  </span>
+                  {croppedPng && (
+                    <img
+                      src={croppedPng}
+                      alt="Cropped Core"
+                      className="w-44 h-44 object-contain rounded-xl bg-white border border-[#E2E8F0] shadow-sm"
+                    />
                   )}
+                  <div className="mt-3 flex w-full gap-2">
+                    <button
+                      type="button"
+                      disabled={!croppedPng}
+                      onClick={async () => {
+                        const res = await saveDataUrlAsFile(
+                          croppedPng,
+                          `qrbank_core_${Date.now()}.png`
+                        );
+                        onToast(res.message);
+                      }}
+                      className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-[#3B82F6]"
+                    >
+                      <Download className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
+                      Lưu PNG
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!croppedPng}
+                      onClick={async () => {
+                        const msg = await shareImageDataUrl(
+                          croppedPng,
+                          `qrbank_core_${Date.now()}.png`,
+                          'QR Core'
+                        );
+                        onToast(msg);
+                      }}
+                      className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-[#3B82F6]"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-blue-400" />
+                      Chia sẻ
+                    </button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 flex flex-col items-center">
-                    <span className="text-[11px] font-semibold text-[#475569] mb-2">
-                      Lõi cắt trực tiếp (Quiet Zone)
-                    </span>
-                    {croppedPng && (
-                      <img
-                        src={croppedPng}
-                        alt="Cropped Core"
-                        className="w-44 h-44 object-contain rounded-xl bg-white border border-[#E2E8F0] shadow-sm"
-                      />
-                    )}
-                    <div className="mt-3 flex w-full gap-2">
+                {/* 2. Vector Re-rendered Core */}
+                <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 flex flex-col items-center justify-between">
+                  <span className="text-[11px] font-semibold text-[#475569] dark:text-slate-300 mb-2">
+                    2. Lõi tái tạo siêu nét (1024px)
+                  </span>
+                  {rerenderedPng ? (
+                    <img
+                      src={rerenderedPng}
+                      alt="Vector Re-rendered QR"
+                      className="w-44 h-44 object-contain rounded-xl bg-white border border-[#E2E8F0] shadow-sm"
+                    />
+                  ) : (
+                    <div className="w-44 h-44 rounded-xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-slate-900 flex flex-col items-center justify-center p-3 text-center">
+                      <Sparkles className="w-6 h-6 text-[#D97706] mb-1.5 duotone-icon" />
+                      <span className="text-[11px] text-[#475569] dark:text-slate-400">
+                        Chưa giải mã được dữ liệu để tái tạo Vector
+                      </span>
+                    </div>
+                  )}
+
+                  {rerenderedPng && (
+                    <div className="mt-3 w-full grid grid-cols-3 gap-1.5">
                       <button
                         type="button"
-                        disabled={!croppedPng}
                         onClick={async () => {
                           const res = await saveDataUrlAsFile(
-                            croppedPng,
-                            `qrbank_core_${Date.now()}.png`
+                            rerenderedPng,
+                            `qrbank_vector_${Date.now()}.png`
                           );
                           onToast(res.message);
                         }}
-                        className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-2 text-xs font-semibold text-[#0F172A] hover:border-[#10B981]"
+                        className="flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-[11px] font-semibold text-[#0F172A] dark:text-slate-100"
                       >
-                        <Download className="w-3.5 h-3.5 text-[#059669]" />
-                        Lưu PNG
+                        <Download className="w-3 h-3 text-[#2563EB]" />
+                        PNG
                       </button>
                       <button
                         type="button"
-                        disabled={!croppedPng}
                         onClick={async () => {
-                          const msg = await shareImageDataUrl(
-                            croppedPng,
-                            `qrbank_core_${Date.now()}.png`,
-                            'QR Core'
+                          const res = await saveTextAsFile(
+                            rerenderedSvg,
+                            `qrbank_vector_${Date.now()}.svg`,
+                            'image/svg+xml;charset=utf-8'
                           );
-                          onToast(msg);
+                          onToast(res.message);
                         }}
-                        className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-2 text-xs font-semibold text-[#0F172A] hover:border-[#10B981]"
+                        className="flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-[11px] font-semibold text-[#0F172A] dark:text-slate-100"
                       >
-                        <Share2 className="w-3.5 h-3.5 text-[#064E3B]" />
-                        Chia sẻ
+                        <FileCode2 className="w-3 h-3 text-[#2563EB]" />
+                        SVG
                       </button>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 flex flex-col items-center justify-between">
-                    <span className="text-[11px] font-semibold text-[#475569] mb-2">
-                      Lõi tái tạo siêu nét (Vector)
-                    </span>
-                    {rerenderedPng ? (
-                      <img
-                        src={rerenderedPng}
-                        alt="Vector Re-rendered QR"
-                        className="w-44 h-44 object-contain rounded-xl bg-white border border-[#E2E8F0] shadow-sm"
-                      />
-                    ) : (
-                      <div className="w-44 h-44 rounded-xl border border-dashed border-[#CBD5E1] bg-white flex flex-col items-center justify-center p-3 text-center">
-                        <Sparkles className="w-6 h-6 text-[#D97706] mb-1.5 duotone-icon" />
-                        <span className="text-[11px] text-[#475569]">
-                          Bấm nút bên dưới để vẽ lại lõi đen–trắng mới 100% sắc nét
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="mt-3 w-full space-y-2">
                       <button
                         type="button"
-                        onClick={handleVectorRerender}
-                        className="fintech-btn-primary w-full flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
+                        onClick={() => {
+                          const parsed = parseScannedContent(decodedCoreText);
+                          onSaveToVault({
+                            title: parsed.summary || parsed.label,
+                            subtitle: parsed.label,
+                            content: decodedCoreText,
+                            kind: 'qr',
+                            category: parsed.category,
+                            source: 'cropped',
+                          });
+                        }}
+                        className="flex items-center justify-center gap-1 rounded-lg border border-[#F59E0B]/40 bg-[#FFFBEB] dark:bg-amber-950/30 py-2 text-[11px] font-semibold text-[#B45309] dark:text-amber-300"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-[#FDE68A] duotone-icon" />
-                        Tái tạo lõi siêu nét
+                        <BookmarkPlus className="w-3 h-3" />
+                        Lưu
                       </button>
-
-                      {rerenderedPng && (
-                        <div className="grid grid-cols-3 gap-1.5">
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const res = await saveDataUrlAsFile(
-                                rerenderedPng,
-                                `qrbank_vector_${Date.now()}.png`
-                              );
-                              onToast(res.message);
-                            }}
-                            className="flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-[11px] font-semibold text-[#0F172A]"
-                          >
-                            <Download className="w-3 h-3 text-[#059669]" />
-                            PNG
-                          </button>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const res = await saveTextAsFile(
-                                rerenderedSvg,
-                                `qrbank_vector_${Date.now()}.svg`,
-                                'image/svg+xml;charset=utf-8'
-                              );
-                              onToast(res.message);
-                            }}
-                            className="flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-[11px] font-semibold text-[#0F172A]"
-                          >
-                            <FileCode2 className="w-3 h-3 text-[#059669]" />
-                            SVG
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const parsed = parseScannedContent(decodedCoreText);
-                              onSaveToVault({
-                                title: parsed.summary || parsed.label,
-                                subtitle: parsed.label,
-                                content: decodedCoreText,
-                                kind: 'qr',
-                                category: parsed.category,
-                                source: 'cropped',
-                              });
-                            }}
-                            className="flex items-center justify-center gap-1 rounded-lg border border-[#F59E0B]/40 bg-[#FFFBEB] py-1.5 text-[11px] font-semibold text-[#B45309]"
-                          >
-                            <BookmarkPlus className="w-3 h-3" />
-                            Lưu
-                          </button>
-                        </div>
-                      )}
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
-            </>
+            </div>
           )}
         </div>
       )}

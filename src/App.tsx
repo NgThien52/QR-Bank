@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Clock, FolderLock, QrCode, ScanLine, Sparkles } from 'lucide-react';
+import { Clock, FolderLock, Moon, QrCode, ScanLine, Sparkles, Sun } from 'lucide-react';
 import type { SavedCodeItem, SharedIntentPayload, TabId, VaultFolder } from './types';
 import {
   loadFolders,
@@ -9,6 +9,7 @@ import {
   saveHistoryItems,
   saveVaultItems,
 } from './utils/storage';
+import { computeExpiresAt, loadDarkMode, saveDarkMode } from './utils/security';
 import { getInitialSharePayload, subscribeSharePayload } from './utils/native';
 import { CreateTab } from './components/CreateTab';
 import { ScanCropTab } from './components/ScanCropTab';
@@ -30,6 +31,12 @@ const TABS: {
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabId>('create');
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    const initial = loadDarkMode();
+    saveDarkMode(initial);
+    return initial;
+  });
+
   const [folders, setFolders] = useState<VaultFolder[]>(() => loadFolders());
   const [vaultItems, setVaultItems] = useState<SavedCodeItem[]>(() => loadVaultItems());
   const [historyItems, setHistoryItems] = useState<SavedCodeItem[]>(() =>
@@ -58,7 +65,10 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [toastMsg]);
 
-  // Persist changes
+  useEffect(() => {
+    saveDarkMode(darkMode);
+  }, [darkMode]);
+
   useEffect(() => {
     saveFolders(folders);
   }, [folders]);
@@ -110,20 +120,27 @@ export const App: React.FC = () => {
     []
   );
 
+  const handleOpenFullscreen = useCallback((item: SavedCodeItem) => {
+    setVaultItems((prev) =>
+      prev.map((v) => (v.id === item.id ? { ...v, useCount: (v.useCount || 0) + 1 } : v))
+    );
+    setFullscreenItem(item);
+  }, []);
+
   const suggestFolderForCategory = (cat?: string): string => {
     if (cat === 'vietqr') return 'folder-bank';
     if (cat === 'wifi') return 'folder-wifi';
-    if (cat === 'vcard' || cat === 'barcode') return 'folder-work';
+    if (cat === 'vcard' || cat === 'barcode' || cat === 'product') return 'folder-work';
     return 'folder-links';
   };
 
   return (
-    <div className="min-h-screen fintech-canvas text-[#0F172A] flex flex-col">
+    <div className="min-h-screen fintech-canvas text-[#0F172A] dark:text-slate-100 flex flex-col">
       {/* Top Neo-Fintech Frosted Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0]/80 bg-white/85 backdrop-blur-xl safe-top">
+      <header className="sticky top-0 z-30 border-b border-[#E2E8F0]/80 dark:border-slate-800 bg-white/85 dark:bg-[#0B1120]/85 backdrop-blur-xl safe-top">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="relative rounded-xl p-0.5 bg-gradient-to-br from-[#F59E0B]/40 via-[#E2E8F0] to-[#059669]/30 shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <div className="relative rounded-xl p-0.5 bg-gradient-to-br from-[#F59E0B]/50 via-[#BFDBFE] to-[#2563EB]/40 shadow-sm">
               <img
                 src="./logo.png"
                 alt="QR Bank"
@@ -132,21 +149,35 @@ export const App: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-bold leading-tight tracking-tight text-[#0F172A]">
+                <h1 className="text-base font-bold leading-tight tracking-tight text-[#0F172A] dark:text-white">
                   QR Bank
                 </h1>
-                <span className="inline-flex items-center gap-0.5 rounded-md border border-[#F59E0B]/30 bg-[#FEF3C7]/70 px-1.5 py-0.5 text-[10px] font-semibold text-[#B45309]">
+                <span className="inline-flex items-center gap-0.5 rounded-md border border-[#F59E0B]/30 bg-[#FEF3C7]/80 dark:bg-amber-950/50 px-1.5 py-0.5 text-[10px] font-semibold text-[#B45309] dark:text-amber-300">
                   <Sparkles className="w-2.5 h-2.5 duotone-icon" />
                   PRO
                 </span>
               </div>
-              <p className="text-[11px] leading-none text-[#475569] mt-0.5">
+              <p className="text-[11px] leading-none text-[#475569] dark:text-slate-400 mt-0.5">
                 Neo-Fintech QR Studio
               </p>
             </div>
+
+            {/* Dark / Light Mode Quick Toggle */}
+            <button
+              type="button"
+              onClick={() => setDarkMode((d) => !d)}
+              title={darkMode ? 'Chuyển sang Chế độ Sáng' : 'Chuyển sang Chế độ Tối Obsidian'}
+              className="ml-1 flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-[#1E3A8A] dark:text-amber-300 hover:border-[#3B82F6] transition-colors"
+            >
+              {darkMode ? (
+                <Sun className="w-4 h-4 duotone-icon" />
+              ) : (
+                <Moon className="w-4 h-4 duotone-icon" />
+              )}
+            </button>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/20 bg-[#ECFDF5] px-3 py-1 text-[11px] font-semibold text-[#064E3B]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300">
             <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
             {TABS.find((t) => t.id === activeTab)?.label}
           </span>
@@ -199,6 +230,21 @@ export const App: React.FC = () => {
               );
               showToast('Đã xóa thư mục');
             }}
+            onSetFolderPin={(folderId, pinHash) => {
+              setFolders((prev) =>
+                prev.map((f) => (f.id === folderId ? { ...f, pinHash } : f))
+              );
+            }}
+            onImportItems={(drafts) => {
+              const created: SavedCodeItem[] = drafts.map((d, idx) => ({
+                ...d,
+                id: `vault_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+                createdAt: Date.now() + idx,
+                useCount: 0,
+              }));
+              setVaultItems((prev) => [...created, ...prev]);
+              showToast(`Đã lưu ${created.length} mã vào Thư mục cá nhân`);
+            }}
             onTogglePin={(id) => {
               setVaultItems((prev) =>
                 prev.map((i) => (i.id === id ? { ...i, pinned: !i.pinned } : i))
@@ -215,7 +261,7 @@ export const App: React.FC = () => {
                 setHistoryItems(data.historyItems);
               }
             }}
-            onOpenFullscreen={(item) => setFullscreenItem(item)}
+            onOpenFullscreen={handleOpenFullscreen}
             onToast={showToast}
           />
         )}
@@ -231,7 +277,7 @@ export const App: React.FC = () => {
               showToast('Đã xóa toàn bộ lịch sử');
             }}
             onSaveToVault={(draft) => setVaultDraft(draft)}
-            onOpenFullscreen={(item) => setFullscreenItem(item)}
+            onOpenFullscreen={handleOpenFullscreen}
             onToast={showToast}
           />
         )}
@@ -239,7 +285,7 @@ export const App: React.FC = () => {
 
       {/* Floating Glassmorphic 4-Tab Bottom Navigation */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-4 safe-bottom pointer-events-none">
-        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-4 gap-1 rounded-2xl border border-[#E2E8F0]/90 bg-white/90 p-1.5 backdrop-blur-xl shadow-floating-nav">
+        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-4 gap-1 rounded-2xl border border-[#E2E8F0]/90 dark:border-slate-700/90 bg-white/90 dark:bg-[#1E293B]/90 p-1.5 backdrop-blur-xl shadow-floating-nav">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -250,14 +296,14 @@ export const App: React.FC = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-all duration-200 ${
                   active
-                    ? 'text-[#064E3B]'
-                    : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                    ? 'text-[#1E3A8A] dark:text-blue-300'
+                    : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60'
                 }`}
               >
                 <div
                   className={`relative flex items-center justify-center rounded-xl px-3.5 py-1.5 transition-all duration-200 ${
                     active
-                      ? 'bg-gradient-to-br from-[#064E3B] to-[#059669] text-white shadow-emerald-glow'
+                      ? 'bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] text-white shadow-blue-glow'
                       : 'bg-transparent'
                   }`}
                 >
@@ -268,7 +314,7 @@ export const App: React.FC = () => {
                 </div>
                 <span
                   className={`text-[11px] leading-none ${
-                    active ? 'font-bold text-[#064E3B]' : 'font-medium'
+                    active ? 'font-bold text-[#1E3A8A] dark:text-blue-300' : 'font-medium'
                   }`}
                 >
                   {tab.label}
@@ -286,7 +332,7 @@ export const App: React.FC = () => {
         defaultTitle={vaultDraft?.title || ''}
         defaultFolderId={suggestFolderForCategory(vaultDraft?.category)}
         onClose={() => setVaultDraft(null)}
-        onConfirm={({ title, folderId, pinned }) => {
+        onConfirm={({ title, folderId, pinned, retention }) => {
           if (!vaultDraft) return;
           const saved: SavedCodeItem = {
             ...vaultDraft,
@@ -294,6 +340,8 @@ export const App: React.FC = () => {
             title,
             folderId,
             pinned,
+            expiresAt: computeExpiresAt(retention),
+            useCount: 0,
             createdAt: Date.now(),
           };
           setVaultItems((prev) => [saved, ...prev]);
@@ -311,7 +359,7 @@ export const App: React.FC = () => {
 
       {/* Neo-Fintech Toast */}
       {toastMsg && (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#F59E0B]/40 bg-[#064E3B] px-4 py-2 text-xs font-medium text-white shadow-emerald-glow">
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#F59E0B]/40 bg-[#1E3A8A] px-4 py-2 text-xs font-medium text-white shadow-blue-glow">
           <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0" />
           <span>{toastMsg}</span>
         </div>
