@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Android build artifacts (keep android/app/qr-master.keystore tracked!)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+!android/app/qr-master.keystore

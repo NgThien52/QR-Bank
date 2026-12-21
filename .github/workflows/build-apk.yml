@@ -1,0 +1,65 @@
+name: Build & Release QR Master APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build signed Release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Prepare QR-Master.apk
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk QR-Master.apk
+          ls -lh QR-Master.apk
+
+      - name: Publish to GitHub Releases (tag latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: QR Master (Latest)
+          body: |
+            Bản dựng tự động mới nhất của **QR Master (QR Bank)** từ nhánh `main`.
+            - Chữ ký số cố định (`qr-master.keystore`) hỗ trợ cài đè trực tiếp không mất dữ liệu.
+            - Tải tệp `QR-Master.apk` bên dưới để cài đặt trên Android.
+          files: QR-Master.apk
+          make_latest: true
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

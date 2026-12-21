@@ -1,0 +1,159 @@
+import React, { useEffect, useState } from 'react';
+import { Copy, Download, Share2, Sun, X } from 'lucide-react';
+import type { SavedCodeItem } from '../types';
+import {
+  DEFAULT_QR_STYLE,
+  renderBarcodeOutputs,
+  renderQRToPngDataUrl,
+} from '../utils/qrRenderer';
+import {
+  copyToClipboard,
+  saveDataUrlAsFile,
+  setScreenBrightness,
+  shareImageDataUrl,
+} from '../utils/native';
+
+interface FullscreenPreviewModalProps {
+  item: SavedCodeItem | null;
+  onClose: () => void;
+  onToast: (msg: string) => void;
+}
+
+export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
+  item,
+  onClose,
+  onToast,
+}) => {
+  const [imageUrl, setImageUrl] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!item) return;
+    setScreenBrightness(true);
+    let cancelled = false;
+
+    const generate = async () => {
+      setLoading(true);
+      try {
+        if (item.kind === 'barcode') {
+          const out = renderBarcodeOutputs(
+            item.content,
+            item.barcodeFormat || 'CODE128',
+            item.style?.fgColor || '#0A0A0D',
+            item.style?.bgColor || '#FFFFFF'
+          );
+          if (!cancelled) setImageUrl(out.pngDataUrl);
+        } else {
+          const png = await renderQRToPngDataUrl(
+            item.content,
+            item.style || DEFAULT_QR_STYLE,
+            1024
+          );
+          if (!cancelled) setImageUrl(png);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          onToast(err instanceof Error ? err.message : 'Không thể hiển thị mã.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    generate();
+    return () => {
+      cancelled = true;
+      setScreenBrightness(false);
+    };
+  }, [item, onToast]);
+
+  if (!item) return null;
+
+  const safeFileName =
+    (item.title || 'qrmaster')
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .slice(0, 32) + '.png';
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-white safe-top safe-bottom">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#475569]">
+          <Sun className="w-4 h-4 text-[#0A0A0D]" />
+          <span>Đã tăng độ sáng tối đa để quét</span>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-[#0A0A0D]"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-4 overflow-y-auto">
+        <h2 className="text-lg font-semibold text-[#0A0A0D] text-center">{item.title}</h2>
+        {item.subtitle && (
+          <p className="mt-1 text-sm text-[#475569] text-center max-w-xs break-words">
+            {item.subtitle}
+          </p>
+        )}
+
+        <div className="mt-6 w-full max-w-[320px] rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm flex items-center justify-center">
+          {loading || !imageUrl ? (
+            <div className="h-64 w-64 animate-pulse rounded-xl bg-[#F8FAFC]" />
+          ) : (
+            <img
+              src={imageUrl}
+              alt={item.title}
+              className="w-full h-auto object-contain rounded-lg"
+            />
+          )}
+        </div>
+
+        <p className="mt-4 max-w-xs text-center text-xs text-[#475569] break-all line-clamp-3">
+          {item.content}
+        </p>
+      </div>
+
+      <div className="border-t border-[#E2E8F0] px-4 py-3 flex gap-2.5 bg-white">
+        <button
+          type="button"
+          onClick={async () => {
+            await copyToClipboard(item.content);
+            onToast('Đã sao chép nội dung mã');
+          }}
+          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-sm font-medium text-[#0A0A0D]"
+        >
+          <Copy className="w-4 h-4" />
+          Sao chép
+        </button>
+        <button
+          type="button"
+          disabled={!imageUrl}
+          onClick={async () => {
+            if (!imageUrl) return;
+            const res = await saveDataUrlAsFile(imageUrl, safeFileName);
+            onToast(res.message);
+          }}
+          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 text-sm font-medium text-[#0A0A0D]"
+        >
+          <Download className="w-4 h-4" />
+          Lưu PNG
+        </button>
+        <button
+          type="button"
+          disabled={!imageUrl}
+          onClick={async () => {
+            if (!imageUrl) return;
+            const msg = await shareImageDataUrl(imageUrl, safeFileName, item.title);
+            onToast(msg);
+          }}
+          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#0A0A0D] py-2.5 text-sm font-medium text-white"
+        >
+          <Share2 className="w-4 h-4" />
+          Chia sẻ
+        </button>
+      </div>
+    </div>
+  );
+};
