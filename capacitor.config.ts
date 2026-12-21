@@ -9,6 +9,7 @@ const config: CapacitorConfig = {
   },
   android: {
     backgroundColor: '#FFFFFF',
+    webContentsDebuggingEnabled: true,
   },
   plugins: {
     CapacitorUpdater: {
