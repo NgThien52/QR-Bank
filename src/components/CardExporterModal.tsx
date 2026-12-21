@@ -73,10 +73,10 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B1120]/60 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#131B2E] border border-[#263248] p-5 ">
+      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#1E293B] border border-[#334155] p-5 ">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#162035] text-[#93C5FD]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#26344E] text-[#93C5FD]">
               <CreditCard className="w-4 h-4 duotone-icon" />
             </span>
             <div>
@@ -91,7 +91,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#1E293B]"
+            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#26344E]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -111,8 +111,8 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
                   onClick={() => setTemplate(t.id)}
                   className={`rounded-xl border p-2 text-center transition-all ${
                     template === t.id
-                      ? 'border-[#2563EB] ring-2 ring-[#3B82F6]/30 bg-[#162035]/50'
-                      : 'border-[#263248]'
+                      ? 'border-[#2563EB] ring-2 ring-[#3B82F6]/30 bg-[#26344E]/50'
+                      : 'border-[#334155]'
                   }`}
                 >
                   <div
@@ -155,7 +155,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
           </div>
 
           {/* Live Card Preview */}
-          <div className="rounded-2xl border border-[#263248] bg-[#1E293B] p-3 flex items-center justify-center min-h-[260px]">
+          <div className="rounded-2xl border border-[#334155] bg-[#26344E] p-3 flex items-center justify-center min-h-[260px]">
             {rendering || !cardPng ? (
               <div className="h-60 w-48 animate-pulse rounded-xl bg-slate-200" />
             ) : (
@@ -194,7 +194,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
               );
               onToast(msg);
             }}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] py-2.5 text-xs font-semibold text-white"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-xs font-semibold text-white"
           >
             <Share2 className="w-4 h-4 text-[#2563EB]" />
             Chia sẻ Thẻ

@@ -200,7 +200,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B1120]/60 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#131B2E] border border-[#263248] p-5 ">
+      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#1E293B] border border-[#334155] p-5 ">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-white">
             Thêm mã QR có sẵn vào Thư mục
@@ -208,14 +208,14 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#1E293B]"
+            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#26344E]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Mode Switch */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] p-1 mb-4">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#334155] bg-[#26344E] p-1 mb-4">
           <button
             type="button"
             onClick={() => setMode('image')}
@@ -256,7 +256,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
               type="button"
               disabled={processing}
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-blue-300 bg-[#162035] py-5 text-center hover:bg-[#162035] transition-colors"
+              className="w-full flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-blue-300 bg-[#26344E] py-5 text-center hover:bg-[#26344E] transition-colors"
             >
               <ImagePlus className="w-6 h-6 text-[#2563EB] duotone-icon" />
               <span className="text-xs font-bold text-[#93C5FD]">
@@ -274,12 +274,12 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                 {pendingList.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-[#263248] bg-[#1E293B] p-3 flex gap-3 items-start"
+                    className="rounded-xl border border-[#334155] bg-[#26344E] p-3 flex gap-3 items-start"
                   >
                     <img
                       src={item.previewPng}
                       alt={item.title}
-                      className="w-16 h-16 rounded-lg bg-white p-1 border border-[#263248] shrink-0 object-contain"
+                      className="w-16 h-16 rounded-lg bg-white p-1 border border-[#334155] shrink-0 object-contain"
                     />
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex items-center gap-1.5">
@@ -339,7 +339,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                       onToast('Không đọc được Clipboard');
                     }
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#263248] bg-[#1E293B] px-2 py-1 text-[11px] font-semibold text-[#93C5FD]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#26344E] px-2 py-1 text-[11px] font-semibold text-[#93C5FD]"
                 >
                   <ClipboardPaste className="w-3 h-3" />
                   Dán nhanh
@@ -380,7 +380,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
         )}
 
         {/* Retention & Pin options */}
-        <div className="mt-4 space-y-2.5 border-t border-[#263248] pt-3.5">
+        <div className="mt-4 space-y-2.5 border-t border-[#334155] pt-3.5">
           <div>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-[#CBD5E1] mb-1.5">
               <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
@@ -402,7 +402,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                   className={`rounded-xl border py-1.5 text-[11px] font-semibold transition-all ${
                     retention === opt.id
                       ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                      : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1]'
+                      : 'border-[#334155] bg-[#26344E] text-[#CBD5E1]'
                   }`}
                 >
                   {opt.label}
@@ -429,7 +429,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#263248] bg-[#1E293B] py-2.5 text-sm font-semibold text-[#CBD5E1]"
+            className="flex-1 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-sm font-semibold text-[#CBD5E1]"
           >
             Hủy
           </button>

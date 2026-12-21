@@ -6,7 +6,6 @@ import {
   FolderLock,
   QrCode,
   ScanLine,
-  Sparkles,
   Wallet,
 } from 'lucide-react';
 import type {
@@ -211,66 +210,48 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen fintech-canvas text-white flex flex-col">
-      {/* Top High-Contrast Obsidian Header */}
-      <header className="sticky top-0 z-30 border-b border-[#263248] bg-[#131B2E]/95 backdrop-blur-md safe-top">
+    <div className="min-h-screen fintech-canvas text-[#F8FAFC] flex flex-col">
+      {/* Streamlined Balanced Slate Midnight Header */}
+      <header className="sticky top-0 z-30 border-b border-[#334155] bg-[#1E293B]/95 backdrop-blur-md safe-top">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="rounded-xl border border-[#2A3852] bg-[#0B111E] p-0.5">
-              <img
-                src="./logo.png"
-                alt="QR Bank"
-                className="h-8 w-8 rounded-[10px] object-cover bg-white"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-bold leading-tight tracking-tight text-white">
-                  QR Bank
-                </h1>
-                <span className="inline-flex items-center gap-0.5 rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
-                  <Sparkles className="w-2.5 h-2.5 duotone-icon" />
-                  PRO
-                </span>
-              </div>
-              <p className="text-[11px] leading-none text-[#CBD5E1] mt-0.5">
-                Obsidian Fintech Studio
-              </p>
-            </div>
-
-            {/* Privacy Blur Quick Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                setPrivacyMode((p) => {
-                  const next = !p;
-                  showToast(
-                    next
-                      ? 'Đã bật Chế độ chống nhìn trộm'
-                      : 'Đã tắt Chế độ chống nhìn trộm'
-                  );
-                  return next;
-                });
-              }}
-              title="Chế độ chống nhìn trộm (Làm mờ thông tin nhạy cảm)"
-              className={`ml-1 flex h-8 w-8 items-center justify-center rounded-xl border transition-colors ${
-                privacyMode
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                  : 'border-[#3B4D6B] bg-[#1E293B] text-[#F8FAFC] hover:border-[#3B82F6]'
-              }`}
-            >
-              {privacyMode ? (
-                <EyeOff className="w-4 h-4 duotone-icon" />
-              ) : (
-                <Eye className="w-4 h-4 duotone-icon" />
-              )}
-            </button>
+          <div className="flex items-center gap-3">
+            <img
+              src="./logo.png"
+              alt="QR Bank"
+              className="h-9 w-9 rounded-xl object-cover"
+            />
+            <h1 className="text-base font-bold tracking-tight text-[#F8FAFC]">
+              QR Bank
+            </h1>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2A3852] bg-[#162035] px-3 py-1 text-[11px] font-semibold text-[#93C5FD]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
-            {TABS.find((t) => t.id === activeTab)?.label}
-          </span>
+          {/* Privacy Blur Quick Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              setPrivacyMode((p) => {
+                const next = !p;
+                showToast(
+                  next
+                    ? 'Đã bật Chế độ chống nhìn trộm'
+                    : 'Đã tắt Chế độ chống nhìn trộm'
+                );
+                return next;
+              });
+            }}
+            title="Chế độ chống nhìn trộm (Làm mờ thông tin nhạy cảm)"
+            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+              privacyMode
+                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                : 'border-[#3E5275] bg-[#26344E] text-[#F1F5F9] hover:border-[#3B82F6]'
+            }`}
+          >
+            {privacyMode ? (
+              <EyeOff className="w-4 h-4 duotone-icon" />
+            ) : (
+              <Eye className="w-4 h-4 duotone-icon" />
+            )}
+          </button>
         </div>
       </header>
 
@@ -447,9 +428,9 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Flat High-Contrast 5-Tab Bottom Navigation */}
+      {/* Balanced Slate Midnight 5-Tab Bottom Navigation */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-3 safe-bottom pointer-events-none">
-        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#263248] bg-[#131B2E] p-1.5">
+        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#334155] bg-[#1E293B] p-1.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -461,18 +442,15 @@ export const App: React.FC = () => {
                 className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-colors duration-150 ${
                   active
                     ? 'text-white'
-                    : 'text-[#94A3B8] hover:text-white hover:bg-[#162035]'
+                    : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#26344E]'
                 }`}
               >
                 <div
-                  className={`relative flex items-center justify-center rounded-xl px-3.5 py-1.5 transition-colors duration-150 ${
+                  className={`flex items-center justify-center rounded-xl px-3.5 py-1.5 transition-colors duration-150 ${
                     active ? 'bg-[#2563EB] text-white' : 'bg-transparent'
                   }`}
                 >
                   <Icon className="w-4 h-4 duotone-icon" />
-                  {active && (
-                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#131B2E] bg-[#F59E0B]" />
-                  )}
                 </div>
                 <span
                   className={`text-[11px] leading-none ${
@@ -520,9 +498,9 @@ export const App: React.FC = () => {
         onToast={showToast}
       />
 
-      {/* High-Contrast Toast */}
+      {/* Balanced Toast */}
       {toastMsg && (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#3B82F6] bg-[#131B2E] px-4 py-2 text-xs font-medium text-white">
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#3B82F6] bg-[#1E293B] px-4 py-2 text-xs font-medium text-[#F8FAFC]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0" />
           <span>{toastMsg}</span>
         </div>

@@ -41,14 +41,14 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
   return (
     <div className="space-y-4 pb-4">
       {/* Horizontal Sub-Tab Bar */}
-      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#263248] bg-[#131B2E] p-1.5 ">
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#334155] bg-[#1E293B] p-1.5 ">
         <button
           type="button"
           onClick={() => setSubTab('wallet')}
           className={`flex items-center justify-center gap-1.5 rounded-xl py-2 px-2 text-[11px] sm:text-xs font-semibold transition-all ${
             subTab === 'wallet'
               ? 'bg-[#2563EB] text-white '
-              : 'text-[#CBD5E1] hover:bg-[#1E293B]'
+              : 'text-[#CBD5E1] hover:bg-[#26344E]'
           }`}
         >
           <CreditCard className="w-3.5 h-3.5 shrink-0 duotone-icon" />
@@ -61,7 +61,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
           className={`flex items-center justify-center gap-1.5 rounded-xl py-2 px-2 text-[11px] sm:text-xs font-semibold transition-all ${
             subTab === 'security'
               ? 'bg-[#2563EB] text-white '
-              : 'text-[#CBD5E1] hover:bg-[#1E293B]'
+              : 'text-[#CBD5E1] hover:bg-[#26344E]'
           }`}
         >
           <ShieldCheck className="w-3.5 h-3.5 shrink-0 duotone-icon" />
@@ -74,7 +74,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
           className={`flex items-center justify-center gap-1.5 rounded-xl py-2 px-2 text-[11px] sm:text-xs font-semibold transition-all ${
             subTab === 'ocr_nfc'
               ? 'bg-[#2563EB] text-white '
-              : 'text-[#CBD5E1] hover:bg-[#1E293B]'
+              : 'text-[#CBD5E1] hover:bg-[#26344E]'
           }`}
         >
           <ScanText className="w-3.5 h-3.5 shrink-0 duotone-icon" />

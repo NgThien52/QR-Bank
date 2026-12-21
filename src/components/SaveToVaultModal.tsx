@@ -45,7 +45,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B1120]/60 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-[#131B2E] border border-[#263248] p-5 ">
+      <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-[#1E293B] border border-[#334155] p-5 ">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-white">
             Lưu vào Thư mục cá nhân
@@ -53,7 +53,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#1E293B]"
+            className="p-1.5 rounded-xl text-[#CBD5E1] hover:bg-[#26344E]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -86,7 +86,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
                   className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all ${
                     folderId === f.id
                       ? 'border-[#2563EB] bg-[#2563EB] text-white font-semibold '
-                      : 'border-[#263248] bg-[#1E293B] text-white hover:border-[#3B82F6]'
+                      : 'border-[#334155] bg-[#26344E] text-white hover:border-[#3B82F6]'
                   }`}
                 >
                   <Folder
@@ -121,7 +121,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
                   className={`rounded-xl border py-1.5 text-[11px] font-semibold transition-all ${
                     retention === opt.id
                       ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                      : 'border-[#263248] bg-[#1E293B] text-[#CBD5E1]'
+                      : 'border-[#334155] bg-[#26344E] text-[#CBD5E1]'
                   }`}
                 >
                   {opt.label}
@@ -160,7 +160,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#263248] bg-[#1E293B] py-2.5 text-sm font-semibold text-[#CBD5E1] hover:bg-[#1E293B]"
+            className="flex-1 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-sm font-semibold text-[#CBD5E1] hover:bg-[#26344E]"
           >
             Hủy
           </button>

@@ -138,7 +138,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
       {/* 1. ANTI-SCAM WATERMARK */}
       <div className="fintech-card p-4 sm:p-5 space-y-3.5">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#162035] text-[#93C5FD]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#26344E] text-[#93C5FD]">
             <ShieldCheck className="w-5 h-5 duotone-icon" />
           </span>
           <div>
@@ -216,7 +216,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
             <img
               src={watermarkedPng}
               alt="Watermarked Document"
-              className="w-full max-h-80 object-contain rounded-xl border border-[#263248] bg-[#1E293B]"
+              className="w-full max-h-80 object-contain rounded-xl border border-[#334155] bg-[#26344E]"
             />
             <button
               type="button"
@@ -303,7 +303,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
           <button
             type="button"
             onClick={clearSignature}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#263248] bg-[#1E293B] py-2.5 text-xs font-semibold text-[#CBD5E1]"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#26344E] py-2.5 text-xs font-semibold text-[#CBD5E1]"
           >
             <Eraser className="w-4 h-4" />
             Xóa chữ ký

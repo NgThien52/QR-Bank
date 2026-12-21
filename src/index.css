@@ -7,22 +7,22 @@
   body,
   #root {
     height: 100%;
-    background-color: #090e17;
-    color: #ffffff;
+    background-color: #141c2b;
+    color: #f8fafc;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
 .fintech-canvas {
-  background-color: #090e17;
+  background-color: #141c2b;
 }
 
 .fintech-card {
-  @apply rounded-2xl border border-[#263248] bg-[#131B2E];
+  @apply rounded-2xl border border-[#334155] bg-[#1E293B];
 }
 
 .fintech-input {
-  @apply w-full rounded-xl border border-[#334155] bg-[#0B111E] px-3.5 py-2.5 text-sm text-white placeholder:text-[#94A3B8] transition-colors duration-150 focus:border-[#3B82F6] focus:outline-none;
+  @apply w-full rounded-xl border border-[#3B4D6B] bg-[#151F32] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] transition-colors duration-150 focus:border-[#3B82F6] focus:outline-none;
 }
 
 .fintech-btn-primary {
@@ -30,7 +30,7 @@
 }
 
 .fintech-btn-secondary {
-  @apply rounded-xl border border-[#3B4D6B] bg-[#1E293B] text-[#F8FAFC] transition-colors duration-150 hover:border-[#3B82F6] disabled:opacity-45;
+  @apply rounded-xl border border-[#3E5275] bg-[#26344E] text-[#F1F5F9] transition-colors duration-150 hover:border-[#3B82F6] disabled:opacity-45;
 }
 
 .duotone-icon {
