@@ -1,4 +1,4 @@
-name: Deploy Web to GitHub Pages
+name: Deploy Web & OTA Bundle to GitHub Pages
 
 on:
   push:
@@ -26,10 +26,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build web
+      - name: Build web for GitHub Pages (base /QR-Bank/)
         run: npm run build
 
-      - name: Deploy dist to GitHub Pages
+      - name: Build Self-hosted OTA Web Bundle (base ./)
+        run: npx vite build --base=./ --outDir=ota-dist
+
+      - name: Package bundle.zip and version.json
+        run: |
+          (cd ota-dist && zip -r ../dist/bundle.zip .)
+          VERSION="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          cat <<EOF > dist/version.json
+          {
+            "version": "${VERSION}",
+            "url": "https://ngthien52.github.io/QR-Bank/bundle.zip"
+          }
+          EOF
+          cat dist/version.json
+          ls -lh dist/bundle.zip
+
+      - name: Deploy dist (Web + OTA bundle) to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
