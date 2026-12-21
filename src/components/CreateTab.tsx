@@ -746,8 +746,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
   return (
     <div className="space-y-4 pb-4">
-      {/* Category Selector - Multi-line Wrap Duotone Cards */}
-      <div className="flex flex-wrap gap-2 py-1">
+      {/* Category Selector - Crisp 3-Column Grid */}
+      <div className="grid grid-cols-3 gap-2 py-1">
         {CATEGORIES.map((cat) => {
           const Icon = cat.icon;
           const active = category === cat.id;
@@ -756,20 +756,20 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               key={cat.id}
               type="button"
               onClick={() => setCategory(cat.id)}
-              className={`group flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-semibold transition-all duration-200 ${
+              className={`group flex items-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 ${
                 active
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white '
-                  : `border-[#475A80] bg-[#222C40] text-white  ${cat.hoverTint}`
+                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                  : `border-[#475A80] bg-[#222C40] text-white ${cat.hoverTint}`
               }`}
             >
               <span
-                className={`flex h-6 w-6 items-center justify-center rounded-lg transition-colors opacity-100 ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors opacity-100 ${
                   active ? 'bg-white/20 text-white' : cat.iconTint
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 duotone-icon opacity-100" />
               </span>
-              <span>{cat.label}</span>
+              <span className="truncate">{cat.label}</span>
             </button>
           );
         })}
@@ -805,12 +805,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {category === 'vietqr' && (
           <div className="space-y-3.5">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-[#F1F5F9]">
-                  Ngân hàng thụ hưởng (Napas VietQR)
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label className="text-xs font-semibold text-[#F1F5F9] whitespace-nowrap truncate">
+                  Ngân hàng thụ hưởng
                 </label>
-                <span className="rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
-                  EMVCo Standard
+                <span className="whitespace-nowrap shrink-0 rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
+                  EMVCo
                 </span>
               </div>
               <input
@@ -1829,10 +1829,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               type="button"
               disabled={!previewPng}
               onClick={() => setCardExporterOpen(true)}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#4F648E] bg-[#222C40] py-2.5 text-xs font-semibold text-[#93C5FD] transition-colors disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#4F648E] bg-[#222C40] py-2.5 px-2 text-xs font-semibold text-[#93C5FD] transition-colors disabled:opacity-40"
             >
-              <CreditCard className="w-4 h-4 duotone-icon" />
-              Xuất dạng Thẻ (Card)
+              <CreditCard className="w-4 h-4 shrink-0 duotone-icon" />
+              Xuất dạng thẻ
             </button>
             <button
               type="button"

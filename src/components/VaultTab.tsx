@@ -265,17 +265,17 @@ export const VaultTab: React.FC<VaultTabProps> = ({
           <button
             type="button"
             onClick={() => setImportOpen(true)}
-            className="fintech-btn-primary flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold"
+            className="fintech-btn-primary flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2.5 text-xs font-semibold"
           >
-            <ImagePlus className="w-4 h-4 duotone-icon" />
+            <ImagePlus className="w-4 h-4 shrink-0 duotone-icon" />
             + Thêm QR có sẵn
           </button>
           <button
             type="button"
             onClick={() => setCreatingFolder((v) => !v)}
-            className="flex items-center gap-1.5 rounded-xl border border-[#4F648E] bg-[#222C40] px-3 py-2.5 text-xs font-semibold text-[#93C5FD]"
+            className="flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#4F648E] bg-[#222C40] px-3 py-2.5 text-xs font-semibold text-[#93C5FD]"
           >
-            <FolderPlus className="w-4 h-4 duotone-icon" />
+            <FolderPlus className="w-4 h-4 shrink-0 duotone-icon" />
             + Thư mục mới
           </button>
         </div>
@@ -366,8 +366,8 @@ export const VaultTab: React.FC<VaultTabProps> = ({
         </div>
       )}
 
-      {/* Folder Pills with Lock Indicator */}
-      <div className="flex gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+      {/* Folder Pills with Lock Indicator - Full Wrap */}
+      <div className="flex flex-wrap gap-2 py-1">
         <button
           type="button"
           onClick={() => {

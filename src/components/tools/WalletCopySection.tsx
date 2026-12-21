@@ -207,21 +207,21 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
     <div className="space-y-6">
       {/* SECTION 1: LOYALTY & BARCODE WALLET */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#222C40] text-[#93C5FD]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#222C40] text-[#93C5FD]">
               <Barcode className="w-4 h-4 duotone-icon" />
             </span>
-            <h3 className="text-sm font-bold text-white">
-              Ví Thẻ Thành Viên &amp; Mã Vạch 1D
+            <h3 className="text-sm font-bold text-white truncate">
+              Ví Thẻ &amp; Mã Vạch 1D
             </h3>
           </div>
           <button
             type="button"
             onClick={() => setShowAddCard((v) => !v)}
-            className="fintech-btn-primary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold"
+            className="fintech-btn-primary inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 shrink-0" />
             Thêm thẻ
           </button>
         </div>
@@ -405,21 +405,21 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
 
       {/* SECTION 2: QUICK-COPY VAULT */}
       <div className="space-y-3 pt-2 border-t border-[#475A80]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F59E0B]/15 text-[#FBBF24]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F59E0B]/15 text-[#FBBF24]">
               <CreditCard className="w-4 h-4 duotone-icon" />
             </span>
-            <h3 className="text-sm font-bold text-white">
-              Thẻ Copy 1 Chạm (Quick-Copy)
+            <h3 className="text-sm font-bold text-white truncate">
+              Thẻ Copy 1 Chạm
             </h3>
           </div>
           <button
             type="button"
             onClick={() => setShowAddCopy((v) => !v)}
-            className="fintech-btn-primary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold"
+            className="fintech-btn-primary inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 shrink-0" />
             Thêm thẻ copy
           </button>
         </div>
@@ -491,8 +491,8 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
           </div>
         )}
 
-        {/* Group Filter */}
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        {/* Group Filter - Full Wrap */}
+        <div className="flex flex-wrap gap-2 py-0.5">
           <button
             type="button"
             onClick={() => setActiveGroupFilter('all')}

@@ -14,52 +14,76 @@ if (!fs.existsSync(SOURCE_LOGO)) {
 
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 
-// 1. Web UI icon (256x256, centered with subtle padding on white background)
-await sharp(SOURCE_LOGO)
-  .resize(220, 220, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
-  .extend({
-    top: 18,
-    bottom: 18,
-    left: 18,
-    right: 18,
+// Trim outer white padding tightly down to the 4 yellow corners
+const trimmedBuf = await sharp(SOURCE_LOGO)
+  .trim({ background: '#ffffff', threshold: 25 })
+  .png()
+  .toBuffer();
+
+const tMeta = await sharp(trimmedBuf).metadata();
+console.log(`Source trimmed graphic: ${tMeta.width}x${tMeta.height}`);
+
+// 1. High-res 1024x1024 public/logo.png using Lanczos3 + subtle sharpen
+const webGraphicSize = Math.round(1024 * 0.84);
+const webOffset = Math.round((1024 - webGraphicSize) / 2);
+const webGraphic = await sharp(trimmedBuf)
+  .resize(webGraphicSize, webGraphicSize, {
+    fit: 'contain',
+    kernel: sharp.kernel.lanczos3,
     background: { r: 255, g: 255, b: 255, alpha: 1 },
   })
+  .sharpen({ sigma: 0.6 })
+  .png()
+  .toBuffer();
+
+await sharp({
+  create: {
+    width: 1024,
+    height: 1024,
+    channels: 4,
+    background: { r: 255, g: 255, b: 255, alpha: 1 },
+  },
+})
+  .composite([{ input: webGraphic, left: webOffset, top: webOffset }])
   .png()
   .toFile(path.join(PUBLIC_DIR, 'logo.png'));
 
-console.log('Generated public/logo.png');
+console.log('Generated crisp 1024x1024 public/logo.png (Lanczos3)');
 
-// 2. Android mipmap-* icons with 66% safe zone centered on #FFFFFF
+// 2. High-res Android mipmap-* icons (exact density sizes: 108..432px, Lanczos3, 70% graphic)
 if (fs.existsSync(ANDROID_RES)) {
   const densities = [
-    { dir: 'mipmap-mdpi', size: 48, fgSize: 108 },
-    { dir: 'mipmap-hdpi', size: 72, fgSize: 162 },
-    { dir: 'mipmap-xhdpi', size: 96, fgSize: 216 },
-    { dir: 'mipmap-xxhdpi', size: 144, fgSize: 324 },
-    { dir: 'mipmap-xxxhdpi', size: 192, fgSize: 432 },
+    { dir: 'mipmap-mdpi', size: 108 },
+    { dir: 'mipmap-hdpi', size: 162 },
+    { dir: 'mipmap-xhdpi', size: 216 },
+    { dir: 'mipmap-xxhdpi', size: 324 },
+    { dir: 'mipmap-xxxhdpi', size: 432 },
   ];
 
-  async function renderSafeIcon(totalSize, outPath, circular = false) {
-    const innerSize = Math.max(1, Math.round(totalSize * 0.66));
-    const logoBuf = await sharp(SOURCE_LOGO)
+  async function renderIcon(totalSize, outPath, opts = { transparentBg: false, circular: false }) {
+    const innerSize = Math.max(1, Math.round(totalSize * 0.7));
+    const offset = Math.round((totalSize - innerSize) / 2);
+
+    const graphic = await sharp(trimmedBuf)
       .resize(innerSize, innerSize, {
         fit: 'contain',
-        background: { r: 255, g: 255, b: 255, alpha: 0 },
+        kernel: sharp.kernel.lanczos3,
+        background: { r: 255, g: 255, b: 255, alpha: opts.transparentBg ? 0 : 1 },
       })
+      .sharpen({ sigma: 0.6 })
       .png()
       .toBuffer();
 
-    const offset = Math.round((totalSize - innerSize) / 2);
     let pipeline = sharp({
       create: {
         width: totalSize,
         height: totalSize,
         channels: 4,
-        background: { r: 255, g: 255, b: 255, alpha: 1 },
+        background: { r: 255, g: 255, b: 255, alpha: opts.transparentBg ? 0 : 1 },
       },
-    }).composite([{ input: logoBuf, left: offset, top: offset }]);
+    }).composite([{ input: graphic, left: offset, top: offset }]);
 
-    if (circular) {
+    if (opts.circular) {
       const circleMask = Buffer.from(
         `<svg width="${totalSize}" height="${totalSize}"><circle cx="${
           totalSize / 2
@@ -76,13 +100,32 @@ if (fs.existsSync(ANDROID_RES)) {
   for (const d of densities) {
     const dirPath = path.join(ANDROID_RES, d.dir);
     fs.mkdirSync(dirPath, { recursive: true });
-    await renderSafeIcon(d.size, path.join(dirPath, 'ic_launcher.png'), false);
-    await renderSafeIcon(d.size, path.join(dirPath, 'ic_launcher_round.png'), true);
-    await renderSafeIcon(d.fgSize, path.join(dirPath, 'ic_launcher_foreground.png'), false);
-    console.log(`Generated ${d.dir} icons (${d.size}px / fg ${d.fgSize}px)`);
+    await renderIcon(d.size, path.join(dirPath, 'ic_launcher.png'), {
+      transparentBg: false,
+      circular: false,
+    });
+    await renderIcon(d.size, path.join(dirPath, 'ic_launcher_round.png'), {
+      transparentBg: false,
+      circular: true,
+    });
+    await renderIcon(d.size, path.join(dirPath, 'ic_launcher_foreground.png'), {
+      transparentBg: true,
+      circular: false,
+    });
+    await sharp({
+      create: {
+        width: d.size,
+        height: d.size,
+        channels: 4,
+        background: { r: 255, g: 255, b: 255, alpha: 1 },
+      },
+    })
+      .png()
+      .toFile(path.join(dirPath, 'ic_launcher_background.png'));
+    console.log(`Generated crisp ${d.dir} (${d.size}px, Lanczos3)`);
   }
 
-  // Set adaptive icon background to pure white #FFFFFF
+  // Ensure adaptive icon background color is #FFFFFF
   const valuesDir = path.join(ANDROID_RES, 'values');
   fs.mkdirSync(valuesDir, { recursive: true });
   fs.writeFileSync(
@@ -94,5 +137,4 @@ if (fs.existsSync(ANDROID_RES)) {
 `,
     'utf8'
   );
-  console.log('Updated values/ic_launcher_background.xml to #FFFFFF');
 }

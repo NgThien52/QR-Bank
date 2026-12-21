@@ -214,9 +214,9 @@ export const App: React.FC = () => {
       <header className="sticky top-0 z-30 border-b border-[#475A80] bg-[#313F5B]/95 backdrop-blur-md safe-top">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 overflow-hidden rounded-xl bg-white p-1 shrink-0">
+            <div className="w-9 h-9 overflow-hidden rounded-xl bg-white p-0.5 shrink-0">
               <img
-                src="./logo.png?v=2"
+                src="./logo.png?v=3"
                 alt="QR Bank"
                 className="w-full h-full object-contain"
               />
