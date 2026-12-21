@@ -56,3 +56,17 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Transparent WebView when Capacitor MLKit BarcodeScanner.startScan() is active */
+html.barcode-scanner-active,
+body.barcode-scanner-active,
+body.barcode-scanner-active #root,
+body.barcode-scanner-active .fintech-canvas {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.barcode-scanner-active .scanner-hide-when-active {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

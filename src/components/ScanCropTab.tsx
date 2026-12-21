@@ -1,7 +1,9 @@
 ﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { Html5Qrcode } from 'html5-qrcode';
-import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import { BrowserMultiFormatReader } from '@zxing/browser';
+import { BarcodeFormat, BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import type { PluginListenerHandle } from '@capacitor/core';
 import {
   BookmarkPlus,
   Camera,
@@ -11,6 +13,8 @@ import {
   Download,
   ExternalLink,
   FileCode2,
+  Flashlight,
+  FlashlightOff,
   Image as ImageIcon,
   Layers,
   Mail,
@@ -26,6 +30,8 @@ import {
   Square,
   Upload,
   UserPlus,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import type { ParsedCodeResult, SavedCodeItem } from '../types';
 import { parseScannedContent } from '../utils/parser';
@@ -79,6 +85,14 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
 
   // Scanner state
   const [webScanning, setWebScanning] = useState(false);
+  const [nativeScanning, setNativeScanning] = useState(false);
+  const [torchAvailable, setTorchAvailable] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [zoomRatio, setZoomRatio] = useState(1);
+  const [zoomBounds, setZoomBounds] = useState<{ min: number; max: number }>({
+    min: 1,
+    max: 3,
+  });
   const [scanResult, setScanResult] = useState<ParsedCodeResult | null>(null);
   const [scanFormat, setScanFormat] = useState<string>('QR_CODE');
   const [multiScanResults, setMultiScanResults] = useState<
@@ -90,7 +104,12 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
       selected: boolean;
     }[]
   >([]);
-  const html5QrRef = useRef<Html5Qrcode | null>(null);
+  const webVideoRef = useRef<HTMLVideoElement | null>(null);
+  const webStreamRef = useRef<MediaStream | null>(null);
+  const webScanTimerRef = useRef<number | null>(null);
+  const webHasHardwareZoomRef = useRef(false);
+  const webZoomRef = useRef(1);
+  const nativeListenerRef = useRef<PluginListenerHandle | null>(null);
   const scanImageInputRef = useRef<HTMLInputElement>(null);
 
   // Auto QR Core Extractor state
@@ -134,68 +153,363 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
     [onAddHistory, onToast]
   );
 
-  const stopWebScanner = useCallback(async () => {
-    if (html5QrRef.current) {
-      try {
-        if (html5QrRef.current.isScanning) {
-          await html5QrRef.current.stop();
-        }
-        html5QrRef.current.clear();
-      } catch {
-        // Ignore cleanup errors
-      }
-      html5QrRef.current = null;
+  const stopNativeScanner = useCallback(async () => {
+    try {
+      await nativeListenerRef.current?.remove();
+    } catch {
+      // Ignore listener removal errors
     }
+    nativeListenerRef.current = null;
+    try {
+      await BarcodeScanner.stopScan();
+    } catch {
+      // Ignore stopScan errors
+    }
+    document.documentElement.classList.remove('barcode-scanner-active');
+    document.body.classList.remove('barcode-scanner-active');
+    setNativeScanning(false);
+    setTorchAvailable(false);
+    setTorchOn(false);
+    setZoomRatio(1);
+  }, []);
+
+  const stopWebScanner = useCallback(async () => {
+    if (webScanTimerRef.current !== null) {
+      window.clearInterval(webScanTimerRef.current);
+      webScanTimerRef.current = null;
+    }
+    if (webStreamRef.current) {
+      webStreamRef.current.getTracks().forEach((t) => t.stop());
+      webStreamRef.current = null;
+    }
+    if (webVideoRef.current) {
+      webVideoRef.current.srcObject = null;
+    }
+    webHasHardwareZoomRef.current = false;
+    webZoomRef.current = 1;
     setWebScanning(false);
+    setTorchAvailable(false);
+    setTorchOn(false);
+    setZoomRatio(1);
   }, []);
 
   useEffect(() => {
     return () => {
       stopWebScanner();
+      stopNativeScanner();
     };
-  }, [stopWebScanner]);
+  }, [stopWebScanner, stopNativeScanner]);
+
+  const handleToggleTorch = async () => {
+    if (nativeScanning) {
+      try {
+        await BarcodeScanner.toggleTorch();
+        const { enabled } = await BarcodeScanner.isTorchEnabled().catch(() => ({
+          enabled: !torchOn,
+        }));
+        setTorchOn(Boolean(enabled));
+      } catch {
+        onToast('Thiết bị không hỗ trợ đèn Flash.');
+      }
+      return;
+    }
+    if (webScanning && webStreamRef.current) {
+      const track = webStreamRef.current.getVideoTracks()[0];
+      if (!track) return;
+      const next = !torchOn;
+      try {
+        await track.applyConstraints({
+          advanced: [{ torch: next } as MediaTrackConstraintSet],
+        });
+        setTorchOn(next);
+      } catch {
+        onToast('Trình duyệt không hỗ trợ bật đèn Flash.');
+      }
+    }
+  };
+
+  const handleZoomChange = async (nextVal: number) => {
+    const clamped = Math.max(zoomBounds.min, Math.min(zoomBounds.max, nextVal));
+    setZoomRatio(clamped);
+    webZoomRef.current = clamped;
+
+    if (nativeScanning) {
+      try {
+        await BarcodeScanner.setZoomRatio({ zoomRatio: clamped });
+      } catch {
+        // Ignore zoom errors
+      }
+      return;
+    }
+
+    if (webScanning && webStreamRef.current && webHasHardwareZoomRef.current) {
+      const track = webStreamRef.current.getVideoTracks()[0];
+      if (!track) return;
+      try {
+        await track.applyConstraints({
+          advanced: [{ zoom: clamped } as MediaTrackConstraintSet],
+        });
+      } catch {
+        // Ignore hardware zoom constraint errors
+      }
+    }
+  };
 
   const startCameraScan = async () => {
     if (isNativePlatform()) {
+      const formats = [
+        BarcodeFormat.QrCode,
+        BarcodeFormat.Code128,
+        BarcodeFormat.Ean13,
+        BarcodeFormat.Ean8,
+        BarcodeFormat.UpcA,
+        BarcodeFormat.UpcE,
+        BarcodeFormat.Code39,
+        BarcodeFormat.DataMatrix,
+        BarcodeFormat.Pdf417,
+      ];
+
       try {
         const perm = await BarcodeScanner.requestPermissions();
         if (perm.camera !== 'granted' && perm.camera !== 'limited') {
           onToast('Vui lòng cấp quyền Camera để quét mã.');
           return;
         }
-        const { barcodes } = await BarcodeScanner.scan();
-        if (barcodes && barcodes.length > 0) {
-          const first = barcodes[0];
-          const val = first.rawValue || first.displayValue || '';
-          if (val) {
+
+        document.documentElement.classList.add('barcode-scanner-active');
+        document.body.classList.add('barcode-scanner-active');
+        setNativeScanning(true);
+        setTorchOn(false);
+        setZoomBounds({ min: 1, max: 3 });
+        setZoomRatio(1);
+
+        let handled = false;
+        const listener = await BarcodeScanner.addListener(
+          'barcodesScanned',
+          async (event) => {
+            if (handled) return;
+            const first = event.barcodes?.[0];
+            const val = first?.rawValue || first?.displayValue || '';
+            if (!val) return;
+            handled = true;
+            await stopNativeScanner();
             handleScanSuccess(val, first.format || 'QR_CODE');
           }
-        }
-      } catch (err) {
-        onToast(
-          err instanceof Error ? err.message : 'Không thể mở camera quét mã.'
         );
+        nativeListenerRef.current = listener;
+
+        await BarcodeScanner.startScan({ formats });
+
+        try {
+          const torchRes = await BarcodeScanner.isTorchAvailable();
+          setTorchAvailable(Boolean(torchRes?.available));
+        } catch {
+          setTorchAvailable(false);
+        }
+
+        try {
+          const minRes = await BarcodeScanner.getMinZoomRatio();
+          const maxRes = await BarcodeScanner.getMaxZoomRatio();
+          const minZ = Math.max(1, Number(minRes?.zoomRatio) || 1);
+          const maxZ = Math.min(3, Math.max(minZ, Number(maxRes?.zoomRatio) || 3));
+          setZoomBounds({ min: minZ, max: maxZ });
+          setZoomRatio(minZ);
+        } catch {
+          setZoomBounds({ min: 1, max: 3 });
+        }
+      } catch {
+        await stopNativeScanner();
+        // Fallback to built-in MLKit scan modal if startScan fails
+        try {
+          const { barcodes } = await BarcodeScanner.scan({ formats });
+          if (barcodes && barcodes.length > 0) {
+            const first = barcodes[0];
+            const val = first.rawValue || first.displayValue || '';
+            if (val) {
+              handleScanSuccess(val, first.format || 'QR_CODE');
+            }
+          }
+        } catch (err) {
+          onToast(
+            err instanceof Error ? err.message : 'Không thể mở camera quét mã.'
+          );
+        }
       }
       return;
     }
 
+    // High-resolution Web Camera Scanner:
+    // 1. Ideal 1920x1080 + continuous autofocus
+    // 2. Native BarcodeDetector API -> jsQR -> @zxing/browser
     try {
+      await stopWebScanner();
       setWebScanning(true);
-      await new Promise((r) => setTimeout(r, 80));
-      const scanner = new Html5Qrcode('qrmaster-web-reader');
-      html5QrRef.current = scanner;
-      await scanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 240 } },
-        (decodedText, result) => {
-          const fmt = result?.result?.format?.formatName || 'QR_CODE';
-          handleScanSuccess(decodedText, fmt);
-          stopWebScanner();
-        },
-        () => {}
-      );
+      setZoomBounds({ min: 1, max: 3 });
+      setZoomRatio(1);
+      webZoomRef.current = 1;
+
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { min: 1280, ideal: 1920 },
+            height: { min: 720, ideal: 1080 },
+            advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet],
+          },
+          audio: false,
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'environment',
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+          audio: false,
+        });
+      }
+
+      webStreamRef.current = stream;
+      await new Promise((r) => setTimeout(r, 60));
+
+      const video = webVideoRef.current;
+      if (!video) {
+        await stopWebScanner();
+        return;
+      }
+
+      video.srcObject = stream;
+      await video.play();
+
+      const track = stream.getVideoTracks()[0];
+      if (track) {
+        track
+          .applyConstraints({
+            advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet],
+          })
+          .catch(() => {});
+
+        const caps = (track.getCapabilities?.() ?? {}) as Record<string, unknown>;
+        setTorchAvailable(Boolean(caps.torch));
+
+        if (
+          caps.zoom &&
+          typeof caps.zoom === 'object' &&
+          'min' in caps.zoom &&
+          'max' in caps.zoom
+        ) {
+          const zCaps = caps.zoom as { min: number; max: number };
+          const minZ = Math.max(1, Number(zCaps.min) || 1);
+          const maxZ = Math.min(3, Math.max(minZ, Number(zCaps.max) || 3));
+          webHasHardwareZoomRef.current = maxZ > minZ;
+          setZoomBounds({ min: minZ, max: maxZ });
+        } else {
+          webHasHardwareZoomRef.current = false;
+        }
+      }
+
+      type DetectorCtor = new (opts: { formats: string[] }) => {
+        detect: (
+          source: HTMLCanvasElement
+        ) => Promise<Array<{ rawValue?: string; format?: string }>>;
+      };
+      const NativeDetector = (
+        window as unknown as { BarcodeDetector?: DetectorCtor }
+      ).BarcodeDetector;
+      const detector = NativeDetector
+        ? new NativeDetector({
+            formats: [
+              'qr_code',
+              'code_128',
+              'ean_13',
+              'ean_8',
+              'upc_a',
+              'upc_e',
+              'code_39',
+              'data_matrix',
+            ],
+          })
+        : null;
+      const zxingReader = new BrowserMultiFormatReader();
+
+      const offCanvas = document.createElement('canvas');
+      const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+      let tickCount = 0;
+      let busy = false;
+      let found = false;
+
+      webScanTimerRef.current = window.setInterval(async () => {
+        if (found || busy || !video || video.readyState < 2 || !offCtx) return;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        if (!vw || !vh) return;
+
+        busy = true;
+        tickCount += 1;
+
+        try {
+          const zoom = webHasHardwareZoomRef.current ? 1 : webZoomRef.current;
+          const srcW = Math.round(vw / zoom);
+          const srcH = Math.round(vh / zoom);
+          const srcX = Math.round((vw - srcW) / 2);
+          const srcY = Math.round((vh - srcH) / 2);
+
+          offCanvas.width = srcW;
+          offCanvas.height = srcH;
+          offCtx.drawImage(video, srcX, srcY, srcW, srcH, 0, 0, srcW, srcH);
+
+          // Layer 1: Native browser BarcodeDetector (fast, high-density QR + 1D)
+          if (detector) {
+            try {
+              const detected = await detector.detect(offCanvas);
+              if (detected && detected.length > 0 && detected[0].rawValue) {
+                found = true;
+                const val = detected[0].rawValue;
+                const fmt = (detected[0].format || 'QR_CODE').toUpperCase();
+                await stopWebScanner();
+                handleScanSuccess(val, fmt);
+                return;
+              }
+            } catch {
+              // Fall through to jsQR
+            }
+          }
+
+          // Layer 2: jsQR on full-res frame
+          const imgData = offCtx.getImageData(0, 0, srcW, srcH);
+          const qr = jsQR(imgData.data, srcW, srcH, {
+            inversionAttempts: 'attemptBoth',
+          });
+          if (qr?.data) {
+            found = true;
+            await stopWebScanner();
+            handleScanSuccess(qr.data, 'QR_CODE');
+            return;
+          }
+
+          // Layer 3: @zxing/browser every 2nd frame for dense QR / 1D barcodes
+          if (tickCount % 2 === 0) {
+            try {
+              const zx = zxingReader.decodeFromCanvas(offCanvas);
+              if (zx?.getText()) {
+                found = true;
+                const fmtName =
+                  zx.getBarcodeFormat()?.toString() || 'QR_CODE';
+                await stopWebScanner();
+                handleScanSuccess(zx.getText(), fmtName);
+                return;
+              }
+            } catch {
+              // Not found on this frame
+            }
+          }
+        } finally {
+          busy = false;
+        }
+      }, 140);
     } catch {
-      setWebScanning(false);
+      await stopWebScanner();
       onToast('Không thể truy cập Camera trình duyệt. Hãy thử chọn ảnh từ máy.');
     }
   };
@@ -464,8 +778,82 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-4">
-      <div id="qrmaster-file-reader-hidden" className="hidden" />
+    <>
+      {/* Native MLKit Transparent Camera Overlay (Android) */}
+      {nativeScanning && (
+        <div className="fixed inset-0 z-[100] flex flex-col justify-between bg-transparent p-4 safe-top safe-bottom">
+          {/* Top Bar */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full bg-[#182030]/80 border border-[#475A80] px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm whitespace-nowrap shrink-0">
+              Quét ML Kit HD
+            </span>
+            <div className="flex items-center gap-2">
+              {torchAvailable && (
+                <button
+                  type="button"
+                  onClick={handleToggleTorch}
+                  className={`flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold backdrop-blur-sm transition-colors ${
+                    torchOn
+                      ? 'border-[#3B82F6] bg-[#2563EB] text-white'
+                      : 'border-[#475A80] bg-[#182030]/80 text-white'
+                  }`}
+                >
+                  {torchOn ? (
+                    <Flashlight className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <FlashlightOff className="w-4 h-4 shrink-0" />
+                  )}
+                  Đèn Flash
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={stopNativeScanner}
+                className="flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full border border-[#475A80] bg-[#182030]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm"
+              >
+                <X className="w-4 h-4 shrink-0" />
+                Đóng
+              </button>
+            </div>
+          </div>
+
+          {/* Center Viewfinder Frame */}
+          <div className="flex flex-col items-center justify-center pointer-events-none">
+            <div className="relative h-64 w-64 rounded-2xl border border-white/25">
+              <span className="absolute -top-0.5 -left-0.5 h-8 w-8 rounded-tl-2xl border-t-4 border-l-4 border-[#3B82F6]" />
+              <span className="absolute -top-0.5 -right-0.5 h-8 w-8 rounded-tr-2xl border-t-4 border-r-4 border-[#3B82F6]" />
+              <span className="absolute -bottom-0.5 -left-0.5 h-8 w-8 rounded-bl-2xl border-b-4 border-l-4 border-[#3B82F6]" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-8 w-8 rounded-br-2xl border-b-4 border-r-4 border-[#3B82F6]" />
+            </div>
+            <p className="mt-4 rounded-full bg-[#182030]/75 px-3.5 py-1 text-xs font-medium text-slate-200 backdrop-blur-sm">
+              Đưa mã QR / CCCD / mã vạch vào giữa khung
+            </p>
+          </div>
+
+          {/* Bottom Zoom Slider (1x - 3x) */}
+          <div className="mx-auto w-full max-w-sm rounded-2xl border border-[#475A80] bg-[#182030]/85 px-4 py-3 backdrop-blur-sm space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-white">
+              <span className="inline-flex items-center gap-1.5">
+                <ZoomIn className="w-4 h-4 text-sky-300" />
+                Thu phóng (Zoom)
+              </span>
+              <span className="text-sky-300">{zoomRatio.toFixed(1)}x</span>
+            </div>
+            <input
+              type="range"
+              min={zoomBounds.min}
+              max={zoomBounds.max}
+              step={0.1}
+              value={zoomRatio}
+              onChange={(e) => handleZoomChange(Number(e.target.value))}
+              className="w-full accent-[#2563EB]"
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="scanner-hide-when-active space-y-4 pb-4">
+        <div id="qrmaster-file-reader-hidden" className="hidden" />
 
       {/* Sub-mode Switcher */}
       <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#475A80] bg-[#313F5B] p-1.5">
@@ -513,16 +901,73 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
 
             {webScanning && (
               <div className="space-y-2.5">
-                <div
-                  id="qrmaster-web-reader"
-                  className="overflow-hidden rounded-2xl border-2 border-[#2563EB] bg-black"
-                />
+                <div className="relative overflow-hidden rounded-2xl border-2 border-[#2563EB] bg-black aspect-[4/3]">
+                  <video
+                    ref={webVideoRef}
+                    playsInline
+                    muted
+                    autoPlay
+                    style={{
+                      transform: webHasHardwareZoomRef.current
+                        ? undefined
+                        : `scale(${zoomRatio})`,
+                    }}
+                    className="h-full w-full object-cover transition-transform duration-150"
+                  />
+                  {/* Viewfinder overlay */}
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div className="relative h-48 w-48 rounded-2xl border border-white/25">
+                      <span className="absolute -top-0.5 -left-0.5 h-6 w-6 rounded-tl-xl border-t-[3px] border-l-[3px] border-[#3B82F6]" />
+                      <span className="absolute -top-0.5 -right-0.5 h-6 w-6 rounded-tr-xl border-t-[3px] border-r-[3px] border-[#3B82F6]" />
+                      <span className="absolute -bottom-0.5 -left-0.5 h-6 w-6 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#3B82F6]" />
+                      <span className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-br-xl border-b-[3px] border-r-[3px] border-[#3B82F6]" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Zoom (1x - 3x) & Torch Controls */}
+                <div className="rounded-xl border border-[#475A80] bg-[#222C40] px-3 py-2.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-white">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ZoomIn className="w-3.5 h-3.5 text-sky-300" />
+                      Zoom: <strong className="text-sky-300">{zoomRatio.toFixed(1)}x</strong>
+                    </span>
+                    {torchAvailable && (
+                      <button
+                        type="button"
+                        onClick={handleToggleTorch}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                          torchOn
+                            ? 'border-[#3B82F6] bg-[#2563EB] text-white'
+                            : 'border-[#475A80] bg-[#182030] text-slate-200'
+                        }`}
+                      >
+                        {torchOn ? (
+                          <Flashlight className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <FlashlightOff className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        Đèn Flash
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="range"
+                    min={zoomBounds.min}
+                    max={zoomBounds.max}
+                    step={0.1}
+                    value={zoomRatio}
+                    onChange={(e) => handleZoomChange(Number(e.target.value))}
+                    className="w-full accent-[#2563EB]"
+                  />
+                </div>
+
                 <button
                   type="button"
                   onClick={stopWebScanner}
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white"
+                  className="w-full flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white"
                 >
-                  <Square className="w-3.5 h-3.5 duotone-icon" />
+                  <Square className="w-3.5 h-3.5 shrink-0 duotone-icon" />
                   Dừng Camera
                 </button>
               </div>
@@ -1176,6 +1621,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
           )}
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };

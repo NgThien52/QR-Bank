@@ -211,7 +211,7 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen fintech-canvas text-[#FFFFFF] flex flex-col">
       {/* Streamlined Slate Header */}
-      <header className="sticky top-0 z-30 border-b border-[#475A80] bg-[#313F5B]/95 backdrop-blur-md safe-top">
+      <header className="scanner-hide-when-active sticky top-0 z-30 border-b border-[#475A80] bg-[#313F5B]/95 backdrop-blur-md safe-top">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 overflow-hidden rounded-xl bg-white p-0.5 shrink-0">
@@ -432,7 +432,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Slate 5-Tab Bottom Navigation */}
-      <nav className="fixed bottom-3 inset-x-0 z-30 px-3 safe-bottom pointer-events-none">
+      <nav className="scanner-hide-when-active fixed bottom-3 inset-x-0 z-30 px-3 safe-bottom pointer-events-none">
         <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#475A80] bg-[#313F5B] p-1.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
