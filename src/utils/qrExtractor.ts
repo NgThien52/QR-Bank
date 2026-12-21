@@ -1,4 +1,5 @@
 import jsQR from 'jsqr';
+import { BrowserQRCodeReader } from '@zxing/browser';
 import {
   DEFAULT_QR_STYLE,
   renderQRToPngDataUrl,
@@ -19,6 +20,23 @@ export interface QRExtractionResult {
 interface Point {
   x: number;
   y: number;
+}
+
+export interface RobustQRDecodeResult {
+  data: string;
+  corners: [Point, Point, Point, Point];
+}
+
+interface BarcodeDetectorLike {
+  detect: (
+    source: HTMLImageElement | HTMLCanvasElement
+  ) => Promise<
+    {
+      rawValue: string;
+      cornerPoints?: Point[];
+      boundingBox?: { x: number; y: number; width: number; height: number };
+    }[]
+  >;
 }
 
 /**
@@ -76,13 +94,13 @@ function computeHomography(src: Point[], dst: Point[]): number[] {
 }
 
 /**
- * Warps a quadrilateral QR region from srcData into a crisp square canvas with 10% Quiet Zone.
+ * Warps a quadrilateral QR region from srcData into a crisp square canvas with Quiet Zone.
  */
 function warpPerspectiveQR(
   srcData: ImageData,
   corners: [Point, Point, Point, Point],
   outSize = 1024,
-  quietZoneRatio = 0.1
+  quietZoneRatio = 0.06
 ): string {
   const margin = Math.round(outSize * quietZoneRatio);
   const inner = outSize - margin * 2;
@@ -178,40 +196,43 @@ export function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-export interface RobustQRDecodeResult {
-  data: string;
-  corners: [Point, Point, Point, Point];
-}
-
-function makeCanvasFromRegion(
+function makePaddedRegionCanvas(
   img: HTMLImageElement,
   sx: number,
   sy: number,
   sw: number,
   sh: number,
   targetW: number,
-  targetH: number
+  targetH: number,
+  quietPad = 0
 ): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; imgData: ImageData } {
   const canvas = document.createElement('canvas');
-  canvas.width = targetW;
-  canvas.height = targetH;
+  canvas.width = targetW + quietPad * 2;
+  canvas.height = targetH + quietPad * 2;
   const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
-  const imgData = ctx.getImageData(0, 0, targetW, targetH);
+  ctx.drawImage(img, sx, sy, sw, sh, quietPad, quietPad, targetW, targetH);
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   return { canvas, ctx, imgData };
 }
 
-function binarizeImageData(src: ImageData): ImageData {
-  const out = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height);
-  const d = out.data;
+function binarizeCanvas(canvas: HTMLCanvasElement, quietPad = 0): ImageData {
+  const ctx = canvas.getContext('2d')!;
+  const src = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = src.data;
   let sum = 0;
-  const totalPixels = src.width * src.height;
-  for (let i = 0; i < d.length; i += 4) {
-    sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  let count = 0;
+  for (let y = quietPad; y < canvas.height - quietPad; y++) {
+    for (let x = quietPad; x < canvas.width - quietPad; x++) {
+      const i = (y * canvas.width + x) * 4;
+      sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      count++;
+    }
   }
-  const threshold = Math.min(200, Math.max(85, sum / totalPixels));
+  const threshold = Math.min(205, Math.max(85, count > 0 ? sum / count : 128));
   for (let i = 0; i < d.length; i += 4) {
     const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
     const v = lum < threshold ? 0 : 255;
@@ -220,161 +241,247 @@ function binarizeImageData(src: ImageData): ImageData {
     d[i + 2] = v;
     d[i + 3] = 255;
   }
-  return out;
+  ctx.putImageData(src, 0, 0);
+  return src;
 }
 
-function mapCornersToOriginal(
-  loc: {
-    topLeftCorner: Point;
-    topRightCorner: Point;
-    bottomRightCorner: Point;
-    bottomLeftCorner: Point;
-  },
+function mapPtsToOriginal(
+  pts: [Point, Point, Point, Point],
   sx: number,
   sy: number,
   sw: number,
   sh: number,
-  cw: number,
-  ch: number
+  targetW: number,
+  targetH: number,
+  quietPad: number,
+  origW: number,
+  origH: number
 ): [Point, Point, Point, Point] {
   const mapPt = (p: Point): Point => ({
-    x: sx + (p.x / cw) * sw,
-    y: sy + (p.y / ch) * sh,
+    x: Math.max(0, Math.min(origW, sx + ((p.x - quietPad) / targetW) * sw)),
+    y: Math.max(0, Math.min(origH, sy + ((p.y - quietPad) / targetH) * sh)),
   });
-  return [
-    mapPt(loc.topLeftCorner),
-    mapPt(loc.topRightCorner),
-    mapPt(loc.bottomRightCorner),
-    mapPt(loc.bottomLeftCorner),
-  ];
+  return [mapPt(pts[0]), mapPt(pts[1]), mapPt(pts[2]), mapPt(pts[3])];
 }
 
 /**
- * Multi-pass QR decoder for decorative / "SCAN ME" / high-res / low-contrast images:
- * Pass 1: Original image (attemptBoth)
- * Pass 2: Downscaled to 800px & 500px width
- * Pass 3: Top 80%-height square & Center 75% square (strips "SCAN ME" banners)
- * Pass 4: Grayscale high-contrast binarization on 800px & center crop
+ * Expands ZXing's 3 finder-pattern centers into the 4 outer corners of the QR matrix.
  */
-export function decodeQRRobust(img: HTMLImageElement): RobustQRDecodeResult | null {
+function expandZXingPointsToCorners(
+  rawPoints: { getX: () => number; getY: () => number }[],
+  cw: number,
+  ch: number
+): [Point, Point, Point, Point] {
+  if (rawPoints.length < 3) {
+    return [
+      { x: 0, y: 0 },
+      { x: cw, y: 0 },
+      { x: cw, y: ch },
+      { x: 0, y: ch },
+    ];
+  }
+  // Standard ZXing QR ResultPoints order: [bottomLeft, topLeft, topRight, (optional alignment)]
+  const bl = { x: rawPoints[0].getX(), y: rawPoints[0].getY() };
+  const tl = { x: rawPoints[1].getX(), y: rawPoints[1].getY() };
+  const tr = { x: rawPoints[2].getX(), y: rawPoints[2].getY() };
+
+  // Vectors along top edge (tl -> tr) and left edge (tl -> bl)
+  const vx = tr.x - tl.x;
+  const vy = tr.y - tl.y;
+  const ux = bl.x - tl.x;
+  const uy = bl.y - tl.y;
+
+  // Finder center is 3.5 modules from outer edge; typical QR distance between centers is ~22 modules -> expand ~16%
+  const expand = 0.16;
+  const outTL = { x: tl.x - vx * expand - ux * expand, y: tl.y - vy * expand - uy * expand };
+  const outTR = { x: tr.x + vx * expand - ux * expand, y: tr.y + vy * expand - uy * expand };
+  const outBL = { x: bl.x - vx * expand + ux * expand, y: bl.y - vy * expand + uy * expand };
+  const outBR = {
+    x: outTR.x + (outBL.x - outTL.x),
+    y: outTR.y + (outBL.y - outTL.y),
+  };
+
+  return [outTL, outTR, outBR, outBL];
+}
+
+let sharedZXingReader: BrowserQRCodeReader | null = null;
+function getZXingReader(): BrowserQRCodeReader {
+  if (!sharedZXingReader) {
+    sharedZXingReader = new BrowserQRCodeReader();
+  }
+  return sharedZXingReader;
+}
+
+function tryDecodeCanvasWithZXingAndJsQR(
+  canvas: HTMLCanvasElement,
+  imgData: ImageData
+): { data: string; corners: [Point, Point, Point, Point] } | null {
+  // Try jsQR first on this region for pixel-exact 4 outer corners
+  const qr = jsQR(imgData.data, canvas.width, canvas.height, {
+    inversionAttempts: 'attemptBoth',
+  });
+  if (qr?.data) {
+    return {
+      data: qr.data,
+      corners: [
+        qr.location.topLeftCorner,
+        qr.location.topRightCorner,
+        qr.location.bottomRightCorner,
+        qr.location.bottomLeftCorner,
+      ],
+    };
+  }
+
+  // Try ZXing BrowserQRCodeReader
+  try {
+    const reader = getZXingReader();
+    const res = reader.decodeFromCanvas(canvas);
+    const text = res?.getText();
+    if (text) {
+      const pts = res.getResultPoints() || [];
+      return {
+        data: text,
+        corners: expandZXingPointsToCorners(pts, canvas.width, canvas.height),
+      };
+    }
+  } catch {
+    // Not found in this pass
+  }
+  return null;
+}
+
+/**
+ * Universal 4-layer QR decoder:
+ * Layer 1: Native window.BarcodeDetector({ formats: ['qr_code'] })
+ * Layer 2: @zxing/browser BrowserQRCodeReader + jsQR on original & 800px canvas
+ * Layer 3: Progressive inset crops (12%/16%/20% top/sides, 25%/32% bottom) + 20px Quiet Zone
+ * Layer 4: Grayscale high-contrast binarization on Layer 3 crops
+ */
+export async function decodeQRUniversal(
+  img: HTMLImageElement
+): Promise<RobustQRDecodeResult | null> {
   const w = img.naturalWidth;
   const h = img.naturalHeight;
   if (!w || !h) return null;
 
-  // Pass 1: Direct scan on original image
-  {
-    const { imgData } = makeCanvasFromRegion(img, 0, 0, w, h, w, h);
-    const found = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
-    if (found?.data) {
+  // LAYER 1: Native BarcodeDetector API (Chrome / Android WebView)
+  if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+    try {
+      const Ctor = (
+        window as unknown as {
+          BarcodeDetector: new (opts: { formats: string[] }) => BarcodeDetectorLike;
+        }
+      ).BarcodeDetector;
+      const detector = new Ctor({ formats: ['qr_code'] });
+      const detected = await detector.detect(img);
+      if (detected && detected.length > 0 && detected[0].rawValue) {
+        const first = detected[0];
+        let corners: [Point, Point, Point, Point];
+        if (first.cornerPoints && first.cornerPoints.length >= 4) {
+          corners = [
+            first.cornerPoints[0],
+            first.cornerPoints[1],
+            first.cornerPoints[2],
+            first.cornerPoints[3],
+          ];
+        } else if (first.boundingBox) {
+          const b = first.boundingBox;
+          corners = [
+            { x: b.x, y: b.y },
+            { x: b.x + b.width, y: b.y },
+            { x: b.x + b.width, y: b.y + b.height },
+            { x: b.x, y: b.y + b.height },
+          ];
+        } else {
+          corners = [
+            { x: 0, y: 0 },
+            { x: w, y: 0 },
+            { x: w, y: h },
+            { x: 0, y: h },
+          ];
+        }
+        return { data: first.rawValue, corners };
+      }
+    } catch {
+      // Fall through to Layer 2
+    }
+  }
+
+  // LAYER 2: ZXing + jsQR on full image (capped at 1400px) & 800px scaled image
+  const layer2Widths = [Math.min(w, 1400), 800].filter(
+    (v, i, arr) => v > 0 && arr.indexOf(v) === i
+  );
+  for (const targetW of layer2Widths) {
+    const targetH = Math.max(1, Math.round((h * targetW) / w));
+    const { canvas, imgData } = makePaddedRegionCanvas(img, 0, 0, w, h, targetW, targetH, 0);
+    const found = tryDecodeCanvasWithZXingAndJsQR(canvas, imgData);
+    if (found) {
       return {
         data: found.data,
-        corners: mapCornersToOriginal(found.location, 0, 0, w, h, w, h),
+        corners: mapPtsToOriginal(found.corners, 0, 0, w, h, targetW, targetH, 0, w, h),
       };
     }
   }
 
-  // Pass 2: Downscale to standard 800px and 500px widths
-  for (const targetW of [800, 500]) {
-    if (w > targetW * 1.05 || w < targetW * 0.8) {
-      const targetH = Math.max(1, Math.round((h * targetW) / w));
-      const { imgData } = makeCanvasFromRegion(img, 0, 0, w, h, targetW, targetH);
-      const found = jsQR(imgData.data, targetW, targetH, {
-        inversionAttempts: 'attemptBoth',
-      });
-      if (found?.data) {
-        return {
-          data: found.data,
-          corners: mapCornersToOriginal(found.location, 0, 0, w, h, targetW, targetH),
-        };
-      }
-    }
-  }
-
-  // Pass 3: Top 80%-height square & Center 75% square (strip "SCAN ME" & borders)
-  const topSide = Math.min(w, Math.round(h * 0.8));
-  const topSx = Math.max(0, Math.round((w - topSide) / 2));
-  const centerSide = Math.round(Math.min(w, h) * 0.75);
-  const centerSx = Math.max(0, Math.round((w - centerSide) / 2));
-  const centerSy = Math.max(0, Math.round((h - centerSide) / 2));
-
-  const regions = [
-    { sx: topSx, sy: 0, sw: topSide, sh: topSide },
-    { sx: centerSx, sy: centerSy, sw: centerSide, sh: centerSide },
+  // LAYER 3: Progressive frame-stripping crops (12%/16%/20% top/sides, 25%/32% bottom) + 20px Quiet Zone
+  const cropPresets = [
+    { top: 0.12, side: 0.12, bottom: 0.25 },
+    { top: 0.16, side: 0.16, bottom: 0.25 },
+    { top: 0.16, side: 0.16, bottom: 0.32 },
+    { top: 0.2, side: 0.2, bottom: 0.32 },
+    { top: 0.12, side: 0.12, bottom: 0.12 },
+    { top: 0.2, side: 0.2, bottom: 0.2 },
   ];
 
-  for (const reg of regions) {
-    const outSide = Math.min(800, reg.sw);
-    const { imgData } = makeCanvasFromRegion(
-      img,
-      reg.sx,
-      reg.sy,
-      reg.sw,
-      reg.sh,
-      outSide,
-      outSide
-    );
-    const found = jsQR(imgData.data, outSide, outSide, {
-      inversionAttempts: 'attemptBoth',
-    });
-    if (found?.data) {
+  const quietPad = 20;
+  const layer3Canvases: {
+    canvas: HTMLCanvasElement;
+    sx: number;
+    sy: number;
+    sw: number;
+    sh: number;
+    tw: number;
+    th: number;
+  }[] = [];
+
+  for (const p of cropPresets) {
+    const sx = Math.round(w * p.side);
+    const sy = Math.round(h * p.top);
+    const sw = Math.max(64, Math.round(w * (1 - p.side * 2)));
+    const sh = Math.max(64, Math.round(h * (1 - p.top - p.bottom)));
+    const tw = Math.min(720, sw);
+    const th = Math.max(64, Math.round((sh * tw) / sw));
+
+    const { canvas, imgData } = makePaddedRegionCanvas(img, sx, sy, sw, sh, tw, th, quietPad);
+    layer3Canvases.push({ canvas, sx, sy, sw, sh, tw, th });
+
+    const found = tryDecodeCanvasWithZXingAndJsQR(canvas, imgData);
+    if (found) {
       return {
         data: found.data,
-        corners: mapCornersToOriginal(
-          found.location,
-          reg.sx,
-          reg.sy,
-          reg.sw,
-          reg.sh,
-          outSide,
-          outSide
-        ),
+        corners: mapPtsToOriginal(found.corners, sx, sy, sw, sh, tw, th, quietPad, w, h),
       };
     }
   }
 
-  // Pass 4: High-contrast grayscale binarization
-  const bin800W = Math.min(800, w);
-  const bin800H = Math.max(1, Math.round((h * bin800W) / w));
-  {
-    const { imgData } = makeCanvasFromRegion(img, 0, 0, w, h, bin800W, bin800H);
-    const bin = binarizeImageData(imgData);
-    const found = jsQR(bin.data, bin800W, bin800H, {
-      inversionAttempts: 'attemptBoth',
-    });
-    if (found?.data) {
+  // LAYER 4: High-contrast grayscale binarization on Layer 3 crops
+  for (const item of layer3Canvases) {
+    const binImgData = binarizeCanvas(item.canvas, quietPad);
+    const found = tryDecodeCanvasWithZXingAndJsQR(item.canvas, binImgData);
+    if (found) {
       return {
         data: found.data,
-        corners: mapCornersToOriginal(found.location, 0, 0, w, h, bin800W, bin800H),
-      };
-    }
-  }
-
-  {
-    const outSide = Math.min(640, centerSide);
-    const { imgData } = makeCanvasFromRegion(
-      img,
-      centerSx,
-      centerSy,
-      centerSide,
-      centerSide,
-      outSide,
-      outSide
-    );
-    const bin = binarizeImageData(imgData);
-    const found = jsQR(bin.data, outSide, outSide, {
-      inversionAttempts: 'attemptBoth',
-    });
-    if (found?.data) {
-      return {
-        data: found.data,
-        corners: mapCornersToOriginal(
-          found.location,
-          centerSx,
-          centerSy,
-          centerSide,
-          centerSide,
-          outSide,
-          outSide
+        corners: mapPtsToOriginal(
+          found.corners,
+          item.sx,
+          item.sy,
+          item.sw,
+          item.sh,
+          item.tw,
+          item.th,
+          quietPad,
+          w,
+          h
         ),
       };
     }
@@ -384,8 +491,85 @@ export function decodeQRRobust(img: HTMLImageElement): RobustQRDecodeResult | nu
 }
 
 /**
- * Automatically detects QR 4 corners using multi-pass decodeQRRobust, deskews via
- * perspective transform, crops to ~7% Quiet Zone, and re-renders a crisp 1024px Vector PNG & SVG.
+ * Fallback estimator when decoding fails: finds the tightest high-density dark/edge square
+ * in the upper 78% of the image (avoiding bottom "SCAN ME" banners).
+ */
+function estimateDarkDensitySquareBox(img: HTMLImageElement): {
+  x: number;
+  y: number;
+  size: number;
+} {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const sw = 180;
+  const sh = Math.max(60, Math.round((h * sw) / w));
+
+  const { imgData } = makePaddedRegionCanvas(img, 0, 0, w, h, sw, sh, 0);
+  const d = imgData.data;
+
+  // Build integral image of dark pixels + horizontal edge transitions
+  const searchH = Math.max(40, Math.round(sh * 0.78));
+  const integral = new Int32Array((sw + 1) * (searchH + 1));
+
+  for (let y = 0; y < searchH; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < sw; x++) {
+      const i = (y * sw + x) * 4;
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const isDark = lum < 125 ? 1 : 0;
+      let isEdge = 0;
+      if (x > 0) {
+        const pi = (y * sw + (x - 1)) * 4;
+        const pLum = 0.299 * d[pi] + 0.587 * d[pi + 1] + 0.114 * d[pi + 2];
+        if (Math.abs(lum - pLum) > 65) isEdge = 2;
+      }
+      rowSum += isDark + isEdge;
+      integral[(y + 1) * (sw + 1) + (x + 1)] =
+        integral[y * (sw + 1) + (x + 1)] + rowSum;
+    }
+  }
+
+  const minDim = Math.min(sw, searchH);
+  let bestScore = -1;
+  let bestX = Math.round(sw * 0.2);
+  let bestY = Math.round(searchH * 0.15);
+  let bestSide = Math.round(minDim * 0.6);
+
+  const step = 4;
+  for (let frac = 0.42; frac <= 0.76; frac += 0.08) {
+    const side = Math.round(minDim * frac);
+    if (side < 24) continue;
+    for (let y = 0; y <= searchH - side; y += step) {
+      for (let x = 0; x <= sw - side; x += step) {
+        const total =
+          integral[(y + side) * (sw + 1) + (x + side)] -
+          integral[y * (sw + 1) + (x + side)] -
+          integral[(y + side) * (sw + 1) + x] +
+          integral[y * (sw + 1) + x];
+        // Prefer high average density + slight center bias
+        const density = total / (side * side);
+        const cxDist = Math.abs(x + side / 2 - sw / 2) / sw;
+        const score = density * (1 - cxDist * 0.35);
+        if (score > bestScore) {
+          bestScore = score;
+          bestX = x;
+          bestY = y;
+          bestSide = side;
+        }
+      }
+    }
+  }
+
+  return {
+    x: bestX / sw,
+    y: bestY / sh,
+    size: Math.min(0.85, Math.max(0.25, bestSide / Math.min(sw, sh))),
+  };
+}
+
+/**
+ * Automatically detects QR 4 corners using 4-layer decodeQRUniversal, deskews via
+ * perspective transform, crops to ~6% Quiet Zone, and re-renders a crisp 1024px Vector PNG & SVG.
  */
 export async function extractQRCoreFromDataUrl(
   dataUrl: string
@@ -394,12 +578,12 @@ export async function extractQRCoreFromDataUrl(
   const w = img.naturalWidth;
   const h = img.naturalHeight;
 
-  const { imgData } = makeCanvasFromRegion(img, 0, 0, w, h, w, h);
-  const decoded = decodeQRRobust(img);
+  const { imgData } = makePaddedRegionCanvas(img, 0, 0, w, h, w, h, 0);
+  const decoded = await decodeQRUniversal(img);
 
   if (decoded) {
     const [tl, tr, br, bl] = decoded.corners;
-    const croppedCorePng = warpPerspectiveQR(imgData, [tl, tr, br, bl], 1024, 0.07);
+    const croppedCorePng = warpPerspectiveQR(imgData, [tl, tr, br, bl], 1024, 0.06);
 
     const crispStyle = {
       ...DEFAULT_QR_STYLE,
@@ -416,8 +600,8 @@ export async function extractQRCoreFromDataUrl(
     const minY = Math.max(0, Math.min(tl.y, tr.y, br.y, bl.y));
     const maxY = Math.min(h, Math.max(tl.y, tr.y, br.y, bl.y));
     const rawSide = Math.max(maxX - minX, maxY - minY);
-    // Add ~7% Quiet Zone padding around detected corners
-    const paddedSide = Math.min(Math.min(w, h), rawSide * 1.14);
+    // Add ~6% Quiet Zone padding on each side
+    const paddedSide = Math.min(Math.min(w, h), rawSide * 1.12);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     const boxX = Math.max(0, Math.min(w - paddedSide, cx - paddedSide / 2));
@@ -439,6 +623,9 @@ export async function extractQRCoreFromDataUrl(
     };
   }
 
+  // Fallback: estimate tight dark-pixel density square in upper portion
+  const estimatedBox = estimateDarkDensitySquareBox(img);
+
   return {
     found: false,
     decodedText: '',
@@ -447,7 +634,7 @@ export async function extractQRCoreFromDataUrl(
     vectorSvg: '',
     width: w,
     height: h,
-    cropBox: { x: 0.15, y: 0.15, size: 0.7 },
+    cropBox: estimatedBox,
   };
 }
 
@@ -460,6 +647,7 @@ export interface MultiQRItem {
 /**
  * Iteratively scans an image for multiple QR codes by masking each detected QR
  * region with white on an offscreen canvas and continuing until no more are found.
+ * Falls back to decodeQRUniversal if standard single-pass jsQR finds 0 codes.
  */
 export async function scanMultipleQRsFromDataUrl(
   dataUrl: string,
@@ -497,7 +685,7 @@ export async function scanMultipleQRsFromDataUrl(
     );
     if (!isDup) {
       seenCoords.push({ cx, cy, raw: found.data });
-      const croppedCorePng = warpPerspectiveQR(imgData, [tl, tr, br, bl], 512, 0.1);
+      const croppedCorePng = warpPerspectiveQR(imgData, [tl, tr, br, bl], 512, 0.06);
       results.push({
         id: `mqr_${Date.now()}_${i}`,
         raw: found.data,
@@ -505,7 +693,6 @@ export async function scanMultipleQRsFromDataUrl(
       });
     }
 
-    // Mask out detected QR polygon (+ small padding) so jsQR can find the next QR
     const minX = Math.max(0, Math.min(tl.x, tr.x, br.x, bl.x) - 8);
     const maxX = Math.min(w, Math.max(tl.x, tr.x, br.x, bl.x) + 8);
     const minY = Math.max(0, Math.min(tl.y, tr.y, br.y, bl.y) - 8);
@@ -513,6 +700,20 @@ export async function scanMultipleQRsFromDataUrl(
 
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
+  }
+
+  // If raw jsQR found nothing (e.g., decorative "SCAN ME" frame), run decodeQRUniversal!
+  if (results.length === 0) {
+    const universal = await decodeQRUniversal(img);
+    if (universal) {
+      const { imgData } = makePaddedRegionCanvas(img, 0, 0, w, h, w, h, 0);
+      const croppedCorePng = warpPerspectiveQR(imgData, universal.corners, 512, 0.06);
+      results.push({
+        id: `mqr_uni_${Date.now()}`,
+        raw: universal.data,
+        croppedCorePng,
+      });
+    }
   }
 
   return results;

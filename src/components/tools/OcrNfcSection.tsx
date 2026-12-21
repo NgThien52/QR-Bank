@@ -180,14 +180,14 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
       {/* 1. OFFLINE OCR TEXT EXTRACTOR */}
       <div className="fintech-card p-4 sm:p-5 space-y-3.5">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#182030] text-[#93C5FD]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#222C40] text-[#93C5FD]">
             <ScanText className="w-5 h-5 duotone-icon" />
           </span>
           <div>
             <h3 className="text-sm font-bold text-white">
               Trích xuất văn bản từ ảnh (OCR Tiếng Việt &amp; Anh)
             </h3>
-            <p className="text-xs text-[#E2E8F0]">
+            <p className="text-xs text-[#F1F5F9]">
               Tải ảnh hóa đơn, danh thiếp hoặc ảnh chụp màn hình để bóc tách toàn bộ chữ với Tesseract.js.
             </p>
           </div>
@@ -223,7 +223,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
           <img
             src={ocrImageUrl}
             alt="OCR Source"
-            className="max-h-48 w-full object-contain rounded-xl border border-[#384866] bg-[#182030]"
+            className="max-h-48 w-full object-contain rounded-xl border border-[#475A80] bg-[#222C40]"
           />
         )}
 
@@ -242,7 +242,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
                   await copyToClipboard(ocrText);
                   onToast('Đã sao chép toàn bộ văn bản OCR');
                 }}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#384866] bg-[#182030] py-2 text-xs font-semibold text-white"
+                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2 text-xs font-semibold text-white"
               >
                 <Copy className="w-3.5 h-3.5 text-[#2563EB]" />
                 Sao chép toàn bộ
@@ -279,7 +279,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
             <h3 className="text-sm font-bold text-white">
               Đọc &amp; Ghi Thẻ NFC (NDEF)
             </h3>
-            <p className="text-xs text-[#E2E8F0]">
+            <p className="text-xs text-[#F1F5F9]">
               Chạm lưng điện thoại vào thẻ NFC để đọc/ghi liên kết, Wi-Fi hoặc danh bạ nhanh chóng.
             </p>
           </div>
@@ -291,14 +291,14 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#384866] bg-[#182030] p-1">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] p-1">
           <button
             type="button"
             onClick={() => setNfcMode('read')}
             className={`rounded-lg py-2 text-xs font-semibold ${
               nfcMode === 'read'
                 ? 'bg-[#2563EB] text-white'
-                : 'text-[#E2E8F0]'
+                : 'text-[#F1F5F9]'
             }`}
           >
             Đọc thẻ NFC
@@ -309,7 +309,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
             className={`rounded-lg py-2 text-xs font-semibold ${
               nfcMode === 'write'
                 ? 'bg-[#2563EB] text-white'
-                : 'text-[#E2E8F0]'
+                : 'text-[#F1F5F9]'
             }`}
           >
             Ghi thẻ NFC
@@ -329,7 +329,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
             </button>
 
             {nfcReadResult && (
-              <div className="rounded-xl border border-[#384866] bg-[#182030] p-3 space-y-2">
+              <div className="rounded-xl border border-[#475A80] bg-[#222C40] p-3 space-y-2">
                 <p className="text-xs font-semibold text-white break-all">
                   {nfcReadResult}
                 </p>
@@ -340,7 +340,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
                       await copyToClipboard(nfcReadResult);
                       onToast('Đã sao chép dữ liệu NFC');
                     }}
-                    className="flex-1 rounded-lg border border-[#384866] bg-[#182030] py-1.5 text-xs font-semibold"
+                    className="flex-1 rounded-lg border border-[#475A80] bg-[#222C40] py-1.5 text-xs font-semibold"
                   >
                     Sao chép
                   </button>
@@ -370,7 +370,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
           <div className="space-y-3">
             {vaultItems.length > 0 && (
               <div>
-                <label className="block text-xs font-semibold text-[#E2E8F0] mb-1">
+                <label className="block text-xs font-semibold text-[#F1F5F9] mb-1">
                   Chọn nhanh từ Thư mục cá nhân
                 </label>
                 <select
@@ -410,7 +410,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
         )}
 
         {nfcStatus && (
-          <p className="rounded-xl border border-[#425475] bg-[#182030] px-3 py-2 text-xs font-medium text-[#93C5FD]">
+          <p className="rounded-xl border border-[#4F648E] bg-[#222C40] px-3 py-2 text-xs font-medium text-[#93C5FD]">
             {nfcStatus}
           </p>
         )}

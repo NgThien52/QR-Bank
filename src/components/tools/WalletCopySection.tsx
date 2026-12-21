@@ -36,7 +36,7 @@ interface WalletCopySectionProps {
 
 const CARD_COLORS: { id: LoyaltyCardColor; label: string; bg: string }[] = [
   { id: 'sapphire', label: 'Xanh Sapphire', bg: 'from-[#1E3A8A] to-[#2563EB]' },
-  { id: 'obsidian', label: 'Đen Obsidian', bg: 'from-[#0B1120] to-[#384866]' },
+  { id: 'obsidian', label: 'Đen Obsidian', bg: 'from-[#0B1120] to-[#475A80]' },
   { id: 'gold', label: 'Vàng Gold', bg: 'from-[#B45309] to-[#F59E0B]' },
   { id: 'ruby', label: 'Đỏ Ruby', bg: 'from-[#991B1B] to-[#DC2626]' },
   { id: 'indigo', label: 'Tím Indigo', bg: 'from-[#3730A3] to-[#6366F1]' },
@@ -57,7 +57,7 @@ const ExpiryBadge: React.FC<{ expiryDate?: string }> = ({ expiryDate }) => {
       ? 'bg-red-100 text-red-700 border-red-200'
       : info.status === 'expiring'
       ? 'bg-amber-100 text-amber-800 border-amber-300'
-      : 'bg-[#182030] text-[#93C5FD] border-[#425475]';
+      : 'bg-[#222C40] text-[#93C5FD] border-[#4F648E]';
   return (
     <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${cls}`}>
       <Calendar className="w-3 h-3" />
@@ -209,7 +209,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#182030] text-[#93C5FD]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#222C40] text-[#93C5FD]">
               <Barcode className="w-4 h-4 duotone-icon" />
             </span>
             <h3 className="text-sm font-bold text-white">
@@ -254,7 +254,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                   className={`rounded-xl border py-1.5 text-xs font-semibold ${
                     cardFormat === fmt
                       ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                      : 'border-[#384866] bg-[#182030] text-[#E2E8F0]'
+                      : 'border-[#475A80] bg-[#222C40] text-[#F1F5F9]'
                   }`}
                 >
                   {fmt}
@@ -278,7 +278,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#E2E8F0] mb-1">
+              <label className="block text-xs font-semibold text-[#F1F5F9] mb-1">
                 Ngày hết hạn / Hạn bảo hành (tùy chọn)
               </label>
               <input
@@ -293,7 +293,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddCard(false)}
-                className="flex-1 rounded-xl border border-[#384866] py-2 text-xs font-semibold text-[#E2E8F0]"
+                className="flex-1 rounded-xl border border-[#475A80] py-2 text-xs font-semibold text-[#F1F5F9]"
               >
                 Hủy
               </button>
@@ -309,7 +309,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
         )}
 
         {loyaltyCards.length === 0 ? (
-          <div className="fintech-card p-6 text-center text-xs text-[#E2E8F0]">
+          <div className="fintech-card p-6 text-center text-xs text-[#F1F5F9]">
             Chưa có thẻ thành viên nào. Bấm &quot;+ Thêm thẻ&quot; để lưu thẻ siêu thị, tích điểm, vé xe hoặc mã vận đơn.
           </div>
         ) : (
@@ -390,7 +390,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                       />
                     )}
                     <div className="mt-2 flex w-full items-center justify-between">
-                      <span className="text-[10px] font-semibold uppercase text-[#E2E8F0]">
+                      <span className="text-[10px] font-semibold uppercase text-[#F1F5F9]">
                         {card.format}
                       </span>
                       <ExpiryBadge expiryDate={card.expiryDate} />
@@ -404,7 +404,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
       </div>
 
       {/* SECTION 2: QUICK-COPY VAULT */}
-      <div className="space-y-3 pt-2 border-t border-[#384866]">
+      <div className="space-y-3 pt-2 border-t border-[#475A80]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F59E0B]/15 text-[#FBBF24]">
@@ -435,7 +435,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                   className={`rounded-xl border py-1.5 text-[11px] font-semibold ${
                     copyGroup === g.id
                       ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                      : 'border-[#384866] bg-[#182030] text-[#E2E8F0]'
+                      : 'border-[#475A80] bg-[#222C40] text-[#F1F5F9]'
                   }`}
                 >
                   {g.label}
@@ -476,7 +476,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddCopy(false)}
-                className="flex-1 rounded-xl border border-[#384866] py-2 text-xs font-semibold text-[#E2E8F0]"
+                className="flex-1 rounded-xl border border-[#475A80] py-2 text-xs font-semibold text-[#F1F5F9]"
               >
                 Hủy
               </button>
@@ -499,7 +499,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
             className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
               activeGroupFilter === 'all'
                 ? 'border-[#2563EB] bg-[#1E3A8A] text-white'
-                : 'border-[#384866] bg-[#182030] text-[#E2E8F0]'
+                : 'border-[#475A80] bg-[#222C40] text-[#F1F5F9]'
             }`}
           >
             Tất cả
@@ -512,7 +512,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
               className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                 activeGroupFilter === g.id
                   ? 'border-[#2563EB] bg-[#1E3A8A] text-white'
-                  : 'border-[#384866] bg-[#182030] text-[#E2E8F0]'
+                  : 'border-[#475A80] bg-[#222C40] text-[#F1F5F9]'
               }`}
             >
               {g.label}
@@ -521,7 +521,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
         </div>
 
         {sortedQuickCopy.length === 0 ? (
-          <div className="fintech-card p-6 text-center text-xs text-[#E2E8F0]">
+          <div className="fintech-card p-6 text-center text-xs text-[#F1F5F9]">
             Chạm 1 lần vào thẻ để sao chép tức thì STK, CCCD, Mã số thuế, Địa chỉ giao hàng...
           </div>
         ) : (
@@ -545,7 +545,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded bg-[#182030] px-1.5 py-0.5 text-[10px] font-bold text-[#93C5FD]">
+                      <span className="rounded bg-[#222C40] px-1.5 py-0.5 text-[10px] font-bold text-[#93C5FD]">
                         {groupLabel}
                       </span>
                       <h4 className="text-xs font-bold text-white truncate">
@@ -560,12 +560,12 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                       {item.value}
                     </p>
                     {item.note && (
-                      <p className="mt-0.5 text-[11px] text-[#E2E8F0] truncate">
+                      <p className="mt-0.5 text-[11px] text-[#F1F5F9] truncate">
                         {item.note}
                       </p>
                     )}
                     <div className="mt-2 flex items-center gap-2">
-                      <span className="text-[10px] text-[#94A3B8]">
+                      <span className="text-[10px] text-[#CBD5E1]">
                         Dùng {item.useCount} lần
                       </span>
                       <ExpiryBadge expiryDate={item.expiryDate} />
@@ -583,7 +583,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                         onUseQuickCopy(item.id);
                         onToast(`Đã sao chép: ${item.title}`);
                       }}
-                      className="rounded-xl bg-[#182030] p-2 text-[#93C5FD]"
+                      className="rounded-xl bg-[#222C40] p-2 text-[#93C5FD]"
                       title="Sao chép"
                     >
                       <Copy className="w-3.5 h-3.5" />
@@ -592,7 +592,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleReveal(item.id)}
-                        className="rounded-xl border border-[#384866] p-1.5 text-[#E2E8F0]"
+                        className="rounded-xl border border-[#475A80] p-1.5 text-[#F1F5F9]"
                         title="Hiện/Ẩn"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -601,7 +601,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                     <button
                       type="button"
                       onClick={() => onDeleteQuickCopy(item.id)}
-                      className="rounded-xl p-1.5 text-[#94A3B8] hover:text-red-600"
+                      className="rounded-xl p-1.5 text-[#CBD5E1] hover:text-red-600"
                       title="Xóa"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -616,8 +616,8 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
 
       {/* Fullscreen Horizontal Barcode Showcase */}
       {showcaseCard && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[#1B2436] safe-top safe-bottom">
-          <div className="flex items-center justify-between border-b border-[#384866] px-4 py-3">
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#263147] safe-top safe-bottom">
+          <div className="flex items-center justify-between border-b border-[#475A80] px-4 py-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-3 py-1 text-xs font-semibold text-[#FBBF24]">
               <Sun className="w-4 h-4" />
               Giữ sáng tối đa để máy quét thu ngân đọc
@@ -625,15 +625,15 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
             <button
               type="button"
               onClick={() => setShowcaseCard(null)}
-              className="rounded-full border border-[#384866] bg-[#182030] p-2 text-white"
+              className="rounded-full border border-[#475A80] bg-[#222C40] p-2 text-white"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
-          <div className="flex-1 flex flex-col items-center justify-center bg-[#1B2436] px-6">
+          <div className="flex-1 flex flex-col items-center justify-center bg-[#263147] px-6">
             <h2 className="text-xl font-bold text-white">{showcaseCard.name}</h2>
-            <p className="mt-1 text-sm font-mono text-[#E2E8F0]">{showcaseCard.cardNumber}</p>
-            <div className="mt-6 w-full max-w-md rounded-2xl border border-[#384866] bg-[#182030] p-6  flex items-center justify-center">
+            <p className="mt-1 text-sm font-mono text-[#F1F5F9]">{showcaseCard.cardNumber}</p>
+            <div className="mt-6 w-full max-w-md rounded-2xl border border-[#475A80] bg-[#222C40] p-6  flex items-center justify-center">
               {showcaseBarcodePng && (
                 <img
                   src={showcaseBarcodePng}
@@ -648,7 +648,7 @@ export const WalletCopySection: React.FC<WalletCopySectionProps> = ({
                 await copyToClipboard(showcaseCard.cardNumber);
                 onToast('Đã sao chép mã số thẻ');
               }}
-              className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#425475] bg-[#182030] px-4 py-2 text-xs font-semibold text-[#93C5FD]"
+              className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#4F648E] bg-[#222C40] px-4 py-2 text-xs font-semibold text-[#93C5FD]"
             >
               <Copy className="w-3.5 h-3.5" />
               Sao chép mã thẻ

@@ -18,6 +18,8 @@
     "@capacitor/filesystem": "^6.0.2",
     "@capacitor/share": "^6.0.3",
     "@capgo/capacitor-updater": "^6.1.0",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "html5-qrcode": "^2.3.8",
     "jsbarcode": "^3.11.6",
     "jsqr": "^1.4.0",

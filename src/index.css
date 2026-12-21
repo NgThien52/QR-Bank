@@ -7,23 +7,23 @@
   body,
   #root {
     height: 100%;
-    background-color: #1b2436;
-    color: #f8fafc;
+    background-color: #263147;
+    color: #ffffff;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
 @layer components {
   .fintech-canvas {
-    background-color: #1b2436;
+    background-color: #263147;
   }
 
   .fintech-card {
-    @apply rounded-2xl border border-[#384866] bg-[#243046];
+    @apply rounded-2xl border border-[#475A80] bg-[#313F5B];
   }
 
   .fintech-input {
-    @apply w-full rounded-xl border border-[#425475] bg-[#182030] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] transition-colors duration-150 focus:border-[#3B82F6] focus:outline-none;
+    @apply w-full rounded-xl border border-[#4F648E] bg-[#222C40] px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5E1] transition-colors duration-150 focus:border-[#3B82F6] focus:outline-none;
   }
 
   .fintech-btn-primary {
@@ -31,7 +31,7 @@
   }
 
   .fintech-btn-secondary {
-    @apply rounded-xl border border-[#425475] bg-[#182030] text-[#F8FAFC] transition-colors duration-150 hover:border-[#3B82F6] disabled:opacity-45;
+    @apply rounded-xl border border-[#4F648E] bg-[#222C40] text-white transition-colors duration-150 hover:border-[#3B82F6] disabled:opacity-45;
   }
 }
 

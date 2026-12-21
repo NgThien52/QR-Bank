@@ -4,12 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#1B2436',
-        surface: '#243046',
-        inputBg: '#182030',
-        pillBg: '#182030',
-        btnSecondary: '#182030',
-        border: '#384866',
+        canvas: '#263147',
+        surface: '#313F5B',
+        inputBg: '#222C40',
+        pillBg: '#222C40',
+        btnSecondary: '#222C40',
+        border: '#475A80',
         primary: '#2563EB',
         goldAccent: '#F59E0B',
       },

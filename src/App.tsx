@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import {
   Clock,
   Eye,
@@ -209,9 +209,9 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen fintech-canvas text-[#F8FAFC] flex flex-col">
+    <div className="min-h-screen fintech-canvas text-[#FFFFFF] flex flex-col">
       {/* Streamlined Slate Header */}
-      <header className="sticky top-0 z-30 border-b border-[#384866] bg-[#243046]/95 backdrop-blur-md safe-top">
+      <header className="sticky top-0 z-30 border-b border-[#475A80] bg-[#313F5B]/95 backdrop-blur-md safe-top">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 overflow-hidden rounded-xl bg-white p-1 shrink-0">
@@ -221,7 +221,7 @@ export const App: React.FC = () => {
                 className="w-full h-full object-contain"
               />
             </div>
-            <h1 className="text-base font-bold tracking-tight text-[#F8FAFC]">
+            <h1 className="text-base font-bold tracking-tight text-[#FFFFFF]">
               QR Bank
             </h1>
           </div>
@@ -244,7 +244,7 @@ export const App: React.FC = () => {
             className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
               privacyMode
                 ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                : 'border-[#425475] bg-[#182030] text-[#F8FAFC] hover:border-[#3B82F6]'
+                : 'border-[#4F648E] bg-[#222C40] text-[#FFFFFF] hover:border-[#3B82F6]'
             }`}
           >
             {privacyMode ? (
@@ -431,7 +431,7 @@ export const App: React.FC = () => {
 
       {/* Slate 5-Tab Bottom Navigation */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-3 safe-bottom pointer-events-none">
-        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#384866] bg-[#243046] p-1.5">
+        <div className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-2xl border border-[#475A80] bg-[#313F5B] p-1.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -443,7 +443,7 @@ export const App: React.FC = () => {
                 className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-colors duration-150 ${
                   active
                     ? 'text-white'
-                    : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#182030]'
+                    : 'text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[#222C40]'
                 }`}
               >
                 <div
@@ -455,7 +455,7 @@ export const App: React.FC = () => {
                 </div>
                 <span
                   className={`text-[11px] leading-none ${
-                    active ? 'font-bold text-white' : 'font-medium text-[#94A3B8]'
+                    active ? 'font-bold text-white' : 'font-medium text-[#CBD5E1]'
                   }`}
                 >
                   {tab.label}
@@ -500,7 +500,7 @@ export const App: React.FC = () => {
 
       {/* Balanced Toast */}
       {toastMsg && (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#3B82F6] bg-[#243046] px-4 py-2 text-xs font-medium text-[#F8FAFC]">
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 rounded-full border border-[#3B82F6] bg-[#313F5B] px-4 py-2 text-xs font-medium text-[#FFFFFF]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0" />
           <span>{toastMsg}</span>
         </div>
