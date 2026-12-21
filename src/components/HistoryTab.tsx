@@ -119,7 +119,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                           ? 'bg-[#222C40] text-[#93C5FD] border border-[#4F648E]'
                           : item.source === 'cropped'
                           ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30'
-                          : 'bg-sky-50 text-sky-700 border border-sky-200'
+                          : 'bg-sky-400/20 text-sky-300 border border-sky-400/40'
                       }`}
                     >
                       {item.source === 'created'
@@ -158,7 +158,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                   }}
                   className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[#475A80] bg-[#222C40] py-1.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
                 >
-                  <Copy className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <Copy className="w-3.5 h-3.5 text-[#60A5FA]" />
                   Chép
                 </button>
                 <button

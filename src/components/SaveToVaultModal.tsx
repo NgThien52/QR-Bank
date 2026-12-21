@@ -88,7 +88,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
                 >
                   <Folder
                     className={`w-4 h-4 shrink-0 duotone-icon ${
-                      folderId === f.id ? 'text-[#FDE68A]' : 'text-[#2563EB]'
+                      folderId === f.id ? 'text-[#FDE68A]' : 'text-[#60A5FA]'
                     }`}
                   />
                   <span className="truncate">{f.name}</span>

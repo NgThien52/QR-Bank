@@ -179,7 +179,7 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
           }}
           className="flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6]"
         >
-          <Download className="w-4 h-4 text-[#2563EB]" />
+          <Download className="w-4 h-4 text-[#60A5FA]" />
           Lưu PNG
         </button>
         <button

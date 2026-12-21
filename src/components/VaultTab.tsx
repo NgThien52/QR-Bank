@@ -294,7 +294,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
             className="flex items-center gap-1 rounded-xl border border-[#475A80] bg-[#222C40] px-2.5 py-2 text-xs font-semibold text-white  hover:border-[#3B82F6]"
             title="Sao lưu JSON"
           >
-            <Download className="w-3.5 h-3.5 text-[#2563EB] duotone-icon" />
+            <Download className="w-3.5 h-3.5 text-[#60A5FA] duotone-icon" />
             Sao lưu
           </button>
           <button
@@ -322,7 +322,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
           />
         </div>
         <div className="flex items-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] px-3 py-2 ">
-          <ArrowUpDown className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+          <ArrowUpDown className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'pinned' | 'newest' | 'most_used')}
@@ -403,7 +403,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
               <FolderIcon
                 icon={folder.icon}
                 className={`w-3.5 h-3.5 duotone-icon ${
-                  active ? 'text-[#FDE68A]' : 'text-[#2563EB]'
+                  active ? 'text-[#FDE68A]' : 'text-[#60A5FA]'
                 }`}
               />
               <span>{folder.name}</span>
@@ -630,7 +630,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
                           expiryInfo.status === 'expired'
                             ? 'bg-red-100 text-red-700 border-red-200'
                             : expiryInfo.status === 'expiring'
-                            ? 'bg-amber-100 text-amber-800 border-amber-300'
+                            ? 'bg-amber-400/15 text-amber-200 border-amber-400/40'
                             : 'bg-[#222C40] text-[#93C5FD] border-[#4F648E]'
                         }`}
                       >

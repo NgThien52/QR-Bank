@@ -56,7 +56,7 @@ const ExpiryBadge: React.FC<{ expiryDate?: string }> = ({ expiryDate }) => {
     info.status === 'expired'
       ? 'bg-red-100 text-red-700 border-red-200'
       : info.status === 'expiring'
-      ? 'bg-amber-100 text-amber-800 border-amber-300'
+      ? 'bg-amber-400/15 text-amber-200 border-amber-400/40'
       : 'bg-[#222C40] text-[#93C5FD] border-[#4F648E]';
   return (
     <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${cls}`}>

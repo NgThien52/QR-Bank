@@ -216,7 +216,7 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 overflow-hidden rounded-xl bg-white p-1 shrink-0">
               <img
-                src="./logo.png"
+                src="./logo.png?v=2"
                 alt="QR Bank"
                 className="w-full h-full object-contain"
               />

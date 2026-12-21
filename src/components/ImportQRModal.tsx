@@ -250,7 +250,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
               onClick={() => fileInputRef.current?.click()}
               className="w-full flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-blue-300 bg-[#222C40] py-5 text-center hover:bg-[#222C40] transition-colors"
             >
-              <ImagePlus className="w-6 h-6 text-[#2563EB] duotone-icon" />
+              <ImagePlus className="w-6 h-6 text-[#60A5FA] duotone-icon" />
               <span className="text-xs font-bold text-[#93C5FD]">
                 {processing
                   ? 'Đang tự động cắt lõi & giải mã...'
@@ -275,7 +275,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                     />
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
                         <span className="text-[11px] font-semibold text-[#93C5FD] truncate">
                           {item.subtitle}
                         </span>
@@ -355,7 +355,7 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
             />
 
             <div className="flex items-center gap-2">
-              <Folder className="w-4 h-4 text-[#2563EB] shrink-0" />
+              <Folder className="w-4 h-4 text-[#60A5FA] shrink-0" />
               <select
                 value={textFolderId}
                 onChange={(e) => setTextFolderId(e.target.value)}

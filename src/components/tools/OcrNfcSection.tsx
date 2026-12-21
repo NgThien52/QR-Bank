@@ -244,7 +244,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
                 }}
                 className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2 text-xs font-semibold text-white"
               >
-                <Copy className="w-3.5 h-3.5 text-[#2563EB]" />
+                <Copy className="w-3.5 h-3.5 text-[#60A5FA]" />
                 Sao chép toàn bộ
               </button>
               <button
@@ -286,7 +286,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
         </div>
 
         {!nfcSupported && (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+          <div className="rounded-xl border border-amber-300 bg-amber-400/15 px-3.5 py-2.5 text-xs text-amber-200">
             Thiết bị hoặc trình duyệt này chưa hỗ trợ Web NFC API (NFC khả dụng trên Chrome Android có phần cứng NFC và đã bật NFC trong Cài đặt).
           </div>
         )}

@@ -196,7 +196,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
             }}
             className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white"
           >
-            <Share2 className="w-4 h-4 text-[#2563EB]" />
+            <Share2 className="w-4 h-4 text-[#60A5FA]" />
             Chia sẻ Thẻ
           </button>
         </div>

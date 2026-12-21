@@ -85,99 +85,99 @@ const CATEGORIES: {
     id: 'url',
     label: 'URL / Text',
     icon: Link2,
-    hoverTint: 'hover:border-sky-300 hover:bg-sky-50/70',
-    iconTint: 'bg-sky-500/15 text-sky-700',
+    hoverTint: 'hover:border-sky-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-sky-400/20 text-sky-300 opacity-100',
   },
   {
     id: 'vietqr',
     label: 'VietQR',
     icon: Landmark,
-    hoverTint: 'hover:border-blue-300 hover:bg-[#222C40]',
-    iconTint: 'bg-[#222C40]0/15 text-[#93C5FD]',
+    hoverTint: 'hover:border-emerald-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-emerald-400/20 text-emerald-300 opacity-100',
   },
   {
     id: 'wifi',
     label: 'Wi-Fi',
     icon: Wifi,
-    hoverTint: 'hover:border-indigo-300 hover:bg-indigo-50/70',
-    iconTint: 'bg-indigo-500/15 text-indigo-700',
+    hoverTint: 'hover:border-indigo-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-indigo-400/20 text-indigo-300 opacity-100',
   },
   {
     id: 'vcard',
     label: 'Danh bạ',
     icon: Contact,
-    hoverTint: 'hover:border-amber-300 hover:bg-amber-50/70',
-    iconTint: 'bg-amber-500/15 text-amber-700',
+    hoverTint: 'hover:border-amber-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-amber-400/20 text-amber-300 opacity-100',
   },
   {
     id: 'event',
     label: 'Sự kiện',
     icon: CalendarDays,
-    hoverTint: 'hover:border-fuchsia-300 hover:bg-fuchsia-50/70',
-    iconTint: 'bg-fuchsia-500/15 text-fuchsia-700',
+    hoverTint: 'hover:border-fuchsia-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-fuchsia-400/20 text-fuchsia-300 opacity-100',
   },
   {
     id: 'geo',
     label: 'Vị trí',
     icon: MapPin,
-    hoverTint: 'hover:border-orange-300 hover:bg-orange-50/70',
-    iconTint: 'bg-orange-500/15 text-orange-700',
+    hoverTint: 'hover:border-orange-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-orange-400/20 text-orange-300 opacity-100',
   },
   {
     id: 'social',
     label: 'Mạng XH',
     icon: Share,
-    hoverTint: 'hover:border-blue-300 hover:bg-[#222C40]',
-    iconTint: 'bg-[#222C40]0/15 text-[#93C5FD]',
+    hoverTint: 'hover:border-blue-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-blue-400/20 text-blue-300 opacity-100',
   },
   {
     id: 'product',
     label: 'Tem SP & BH',
     icon: PackageCheck,
-    hoverTint: 'hover:border-lime-300 hover:bg-lime-50/70',
-    iconTint: 'bg-lime-600/15 text-lime-800',
+    hoverTint: 'hover:border-lime-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-lime-400/20 text-lime-300 opacity-100',
   },
   {
     id: 'batch',
     label: 'Hàng loạt',
     icon: Layers,
-    hoverTint: 'hover:border-purple-300 hover:bg-purple-50/70',
-    iconTint: 'bg-purple-500/15 text-purple-700',
+    hoverTint: 'hover:border-purple-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-purple-400/20 text-purple-300 opacity-100',
   },
   {
     id: 'phone',
     label: 'Gọi điện',
     icon: Phone,
-    hoverTint: 'hover:border-teal-300 hover:bg-teal-50/70',
-    iconTint: 'bg-teal-500/15 text-teal-700',
+    hoverTint: 'hover:border-teal-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-teal-400/20 text-teal-300 opacity-100',
   },
   {
     id: 'sms',
     label: 'SMS',
     icon: MessageSquare,
-    hoverTint: 'hover:border-violet-300 hover:bg-violet-50/70',
-    iconTint: 'bg-violet-500/15 text-violet-700',
+    hoverTint: 'hover:border-violet-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-violet-400/20 text-violet-300 opacity-100',
   },
   {
     id: 'email',
     label: 'Email',
     icon: Mail,
-    hoverTint: 'hover:border-rose-300 hover:bg-rose-50/70',
-    iconTint: 'bg-rose-500/15 text-rose-700',
+    hoverTint: 'hover:border-rose-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-rose-400/20 text-rose-300 opacity-100',
   },
   {
     id: 'file',
     label: 'Tệp / Ảnh',
     icon: CloudUpload,
-    hoverTint: 'hover:border-cyan-300 hover:bg-cyan-50/70',
-    iconTint: 'bg-cyan-500/15 text-cyan-700',
+    hoverTint: 'hover:border-cyan-400/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-cyan-400/20 text-cyan-300 opacity-100',
   },
   {
     id: 'barcode',
     label: 'Mã vạch 1D',
     icon: Barcode,
-    hoverTint: 'hover:border-slate-400 hover:bg-slate-100/80',
-    iconTint: 'bg-slate-500/15 text-slate-700',
+    hoverTint: 'hover:border-slate-300/70 hover:bg-[#2C3A56]',
+    iconTint: 'bg-white/10 text-slate-200 opacity-100',
   },
 ];
 
@@ -763,11 +763,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               }`}
             >
               <span
-                className={`flex h-6 w-6 items-center justify-center rounded-lg transition-colors ${
-                  active ? 'bg-white/15 text-[#FDE68A]' : cat.iconTint
+                className={`flex h-6 w-6 items-center justify-center rounded-lg transition-colors opacity-100 ${
+                  active ? 'bg-white/20 text-white' : cat.iconTint
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 duotone-icon" />
+                <Icon className="w-3.5 h-3.5 duotone-icon opacity-100" />
               </span>
               <span>{cat.label}</span>
             </button>
@@ -1662,7 +1662,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     onClick={() => logoInputRef.current?.click()}
                     className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2 text-xs font-semibold text-white hover:border-[#3B82F6]"
                   >
-                    <ImagePlus className="w-4 h-4 text-[#2563EB] duotone-icon" />
+                    <ImagePlus className="w-4 h-4 text-[#60A5FA] duotone-icon" />
                     Chọn ảnh logo
                   </button>
                   <button
@@ -1670,7 +1670,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     onClick={() => {
                       setStyle((s) => ({
                         ...s,
-                        logoDataUrl: './logo.png',
+                        logoDataUrl: './logo.png?v=2',
                         errorCorrection: 'H',
                       }));
                       onToast('Đã gắn logo QR Bank (Mức sửa lỗi H)');
@@ -1701,7 +1701,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         <div className="fintech-card p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
-              <Layers className="w-4 h-4 text-[#2563EB] duotone-icon" />
+              <Layers className="w-4 h-4 text-[#60A5FA] duotone-icon" />
               Xem trước hàng loạt ({batchPreviews.length})
             </span>
             {batchEntries.length > 100 && (
@@ -1746,7 +1746,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         <div className="fintech-card p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
-              <QrCode className="w-4 h-4 text-[#2563EB] duotone-icon" />
+              <QrCode className="w-4 h-4 text-[#60A5FA] duotone-icon" />
               Xem trước trực tiếp
             </span>
             {previewPng && (
@@ -1794,7 +1794,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               className={`mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
                 scannability.status === 'good'
                   ? 'border-[#4F648E] bg-[#222C40] text-[#93C5FD]'
-                  : 'border-amber-300 bg-amber-50 text-amber-800'
+                  : 'border-amber-400/40 bg-amber-400/15 text-amber-200'
               }`}
             >
               {scannability.status === 'good' ? (
@@ -1822,7 +1822,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               onClick={handleExportSvg}
               className="flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors disabled:opacity-40"
             >
-              <FileCode2 className="w-4 h-4 text-[#2563EB] duotone-icon" />
+              <FileCode2 className="w-4 h-4 text-[#60A5FA] duotone-icon" />
               Xuất Vector SVG
             </button>
             <button
