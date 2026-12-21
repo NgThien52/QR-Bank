@@ -1,4 +1,4 @@
-name: Build & Release QR Master APK
+name: Build & Release QR Bank APK
 
 on:
   push:
@@ -44,21 +44,21 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Prepare QR-Master.apk
+      - name: Prepare QR-Bank.apk
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk QR-Master.apk
-          ls -lh QR-Master.apk
+          cp android/app/build/outputs/apk/release/app-release.apk QR-Bank.apk
+          ls -lh QR-Bank.apk
 
       - name: Publish to GitHub Releases (tag latest)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: QR Master (Latest)
+          name: QR Bank (Latest)
           body: |
-            Bản dựng tự động mới nhất của **QR Master (QR Bank)** từ nhánh `main`.
+            Bản dựng tự động mới nhất của **QR Bank** từ nhánh `main`.
             - Chữ ký số cố định (`qr-master.keystore`) hỗ trợ cài đè trực tiếp không mất dữ liệu.
-            - Tải tệp `QR-Master.apk` bên dưới để cài đặt trên Android.
-          files: QR-Master.apk
+            - Tải tệp `QR-Bank.apk` bên dưới để cài đặt trên Android.
+          files: QR-Bank.apk
           make_latest: true
           overwrite_files: true
         env:

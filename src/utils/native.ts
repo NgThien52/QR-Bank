@@ -115,7 +115,7 @@ export async function saveTextAsFile(
 export async function shareImageDataUrl(
   dataUrl: string,
   filename: string,
-  title = 'QR Master'
+  title = 'QR Bank'
 ): Promise<string> {
   if (isNativePlatform()) {
     const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;

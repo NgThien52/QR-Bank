@@ -125,12 +125,12 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <img
               src="./logo.png"
-              alt="QR Master"
+              alt="QR Bank"
               className="h-7 w-7 rounded-lg border border-[#E2E8F0] object-cover bg-white"
             />
             <div>
               <h1 className="text-base font-bold leading-tight tracking-tight text-[#0A0A0D]">
-                QR Master
+                QR Bank
               </h1>
               <p className="text-[11px] leading-none text-[#475569]">QR Bank Studio</p>
             </div>

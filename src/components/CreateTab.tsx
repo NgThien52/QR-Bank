@@ -917,7 +917,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                         logoDataUrl: './logo.png',
                         errorCorrection: 'H',
                       }));
-                      onToast('Đã gắn logo QR Master (Mức sửa lỗi H)');
+                      onToast('Đã gắn logo QR Bank (Mức sửa lỗi H)');
                     }}
                     className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#475569]"
                   >

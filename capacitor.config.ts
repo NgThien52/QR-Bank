@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.ntt.qrmaster',
-  appName: 'QR Master',
+  appName: 'QR Bank',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
