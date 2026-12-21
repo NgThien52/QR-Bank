@@ -143,7 +143,7 @@ export const SecurityToolsSection: React.FC<SecurityToolsSectionProps> = ({ onTo
           </span>
           <div>
             <h3 className="text-sm font-bold text-white">
-              Đóng dấu chống lừa đảo (Anti-Scam Watermark)
+              Đóng dấu bảo mật giấy tờ
             </h3>
             <p className="text-xs text-[#F1F5F9]">
               Xử lý 100% offline trên thiết bị — bảo vệ ảnh CCCD, hộ chiếu, hợp đồng trước khi gửi qua mạng.

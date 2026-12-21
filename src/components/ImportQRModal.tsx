@@ -217,20 +217,20 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                 : 'text-[#F1F5F9]'
             }`}
           >
-            <ImagePlus className="w-3.5 h-3.5" />
-            Từ ảnh / Ctrl+V
+            <ImagePlus className="w-3.5 h-3.5 shrink-0" />
+            Từ ảnh
           </button>
           <button
             type="button"
             onClick={() => setMode('text')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
+            className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg py-2 text-xs font-semibold transition-all ${
               mode === 'text'
                 ? 'bg-[#2563EB] text-white '
                 : 'text-[#F1F5F9]'
             }`}
           >
-            <Type className="w-3.5 h-3.5" />
-            Từ văn bản / Chuỗi QR
+            <Type className="w-3.5 h-3.5 shrink-0" />
+            Từ văn bản
           </button>
         </div>
 
@@ -253,11 +253,11 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
               <ImagePlus className="w-6 h-6 text-[#60A5FA] duotone-icon" />
               <span className="text-xs font-bold text-[#93C5FD]">
                 {processing
-                  ? 'Đang tự động cắt lõi & giải mã...'
-                  : 'Chọn 1 hoặc nhiều ảnh QR (hoặc bấm Ctrl+V để dán ảnh)'}
+                  ? 'Đang cắt lõi & giải mã...'
+                  : 'Chọn ảnh QR từ thiết bị'}
               </span>
               <span className="text-[11px] text-[#F1F5F9]">
-                Hỗ trợ ảnh QR VietQR, MoMo, Zalo, Shopee — tự động cắt bỏ viền thừa
+                Hỗ trợ ảnh VietQR, MoMo, ZaloPay — tự động cắt viền thừa
               </span>
             </button>
 

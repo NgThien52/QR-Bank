@@ -185,10 +185,10 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
           </span>
           <div>
             <h3 className="text-sm font-bold text-white">
-              Trích xuất văn bản từ ảnh (OCR Tiếng Việt &amp; Anh)
+              Trích xuất chữ từ ảnh
             </h3>
             <p className="text-xs text-[#F1F5F9]">
-              Tải ảnh hóa đơn, danh thiếp hoặc ảnh chụp màn hình để bóc tách toàn bộ chữ với Tesseract.js.
+              Tải ảnh hóa đơn, danh thiếp hoặc ảnh chụp màn hình để tách toàn bộ chữ nhanh chóng.
             </p>
           </div>
         </div>
@@ -277,7 +277,7 @@ export const OcrNfcSection: React.FC<OcrNfcSectionProps> = ({
           </span>
           <div>
             <h3 className="text-sm font-bold text-white">
-              Đọc &amp; Ghi Thẻ NFC (NDEF)
+              Đọc &amp; Ghi Thẻ NFC
             </h3>
             <p className="text-xs text-[#F1F5F9]">
               Chạm lưng điện thoại vào thẻ NFC để đọc/ghi liên kết, Wi-Fi hoặc danh bạ nhanh chóng.

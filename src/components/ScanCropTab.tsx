@@ -907,10 +907,10 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
               </span>
               <div>
                 <h3 className="text-sm font-bold text-white">
-                  Auto QR Core Extractor (Nắn thẳng & Cắt lõi tự động)
+                  Cắt lõi QR tự động
                 </h3>
                 <p className="mt-0.5 text-xs leading-relaxed text-[#F1F5F9]">
-                  Tự động bắt 4 góc ma trận, nắn thẳng ảnh nghiêng bằng biến đổi phối cảnh và xuất ngay 2 phiên bản: Lõi cắt trực tiếp (10% Quiet Zone) + Lõi tái tạo siêu nét 1024px.
+                  Tự động nhận diện khung mã QR, nắn thẳng và cắt sạch viền thừa.
                 </p>
               </div>
             </div>
@@ -929,12 +929,12 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 onClick={() => cropInputRef.current?.click()}
                 className="fintech-btn-primary flex-1 flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-semibold"
               >
-                <Upload className="w-4 h-4 duotone-icon" />
+                <Upload className="w-4 h-4 shrink-0 duotone-icon" />
                 {extracting
-                  ? 'Đang tự động nắn thẳng & cắt lõi...'
+                  ? 'Đang cắt lõi QR...'
                   : sourceImgUrl
                   ? 'Chọn ảnh QR khác'
-                  : 'Tải ảnh QR (tự động cắt lõi)'}
+                  : 'Chọn ảnh QR từ thiết bị'}
               </button>
 
               {sourceImgUrl && (
@@ -1055,7 +1055,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 {/* 1. Cropped & Deskewed Core */}
                 <div className="rounded-2xl border border-[#475A80] bg-[#222C40] p-3.5 flex flex-col items-center">
                   <span className="text-[11px] font-semibold text-[#F1F5F9] mb-2">
-                    1. Lõi cắt trực tiếp (Quiet Zone 10%)
+                    1. Lõi cắt trực tiếp
                   </span>
                   {croppedPng && (
                     <img
@@ -1102,7 +1102,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                 {/* 2. Vector Re-rendered Core */}
                 <div className="rounded-2xl border border-[#475A80] bg-[#222C40] p-3.5 flex flex-col items-center justify-between">
                   <span className="text-[11px] font-semibold text-[#F1F5F9] mb-2">
-                    2. Lõi tái tạo siêu nét (1024px)
+                    2. Lõi tái tạo siêu nét
                   </span>
                   {rerenderedPng ? (
                     <img

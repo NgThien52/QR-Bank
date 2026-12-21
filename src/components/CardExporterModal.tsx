@@ -81,7 +81,7 @@ export const CardExporterModal: React.FC<CardExporterModalProps> = ({
             </span>
             <div>
               <h3 className="text-sm font-bold text-white">
-                Xuất Thẻ QR Đẹp (1080×1350)
+                Xuất Thẻ QR
               </h3>
               <p className="text-[11px] text-[#F1F5F9]">
                 Tối ưu chia sẻ Zalo, Facebook & in ấn

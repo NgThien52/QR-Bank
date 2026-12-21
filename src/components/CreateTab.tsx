@@ -833,7 +833,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 type="text"
                 value={bankSearch}
                 onChange={(e) => setBankSearch(e.target.value)}
-                placeholder="Tìm nhanh tên ngân hàng hoặc mã BIN..."
+                placeholder="Tìm nhanh tên ngân hàng..."
                 className="fintech-input mb-2"
               />
               <select
@@ -843,7 +843,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               >
                 {filteredBanks.map((bank) => (
                   <option key={bank.bin} value={bank.bin}>
-                    {bank.shortName} ({bank.code}) — BIN {bank.bin}
+                    {bank.shortName} ({bank.code})
                   </option>
                 ))}
               </select>
@@ -1015,17 +1015,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           </div>
         )}
 
-        {/* 1. EVENT (iCalendar VEVENT) */}
+        {/* 1. EVENT */}
         {category === 'event' && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#F1F5F9]">
-                Sự kiện Lịch (Chuẩn iCalendar VEVENT)
-              </span>
-              <span className="rounded-md bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FBBF24]">
-                Lưu thẳng vào Lịch
-              </span>
-            </div>
+            <label className="block text-xs font-semibold text-[#F1F5F9]">
+              Sự kiện lịch
+            </label>
             <div>
               <label className="block text-xs font-semibold text-[#F1F5F9] mb-1">
                 Tên sự kiện *
@@ -1354,27 +1349,27 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         {/* 5. BATCH QR */}
         {category === 'batch' && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <label className="text-xs font-semibold text-[#F1F5F9]">
-                Danh sách mã (mỗi dòng 1 mã hoặc &quot;Tên nhãn | Nội dung&quot;)
+                Danh sách mã
               </label>
               <button
                 type="button"
                 onClick={() => handlePasteTo(setBatchRaw)}
                 className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#475A80] bg-[#222C40] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
               >
-                <ClipboardPaste className="w-3 h-3" />
-                Dán danh sách
+                <ClipboardPaste className="w-3 h-3 shrink-0" />
+                Dán
               </button>
             </div>
             <textarea
               rows={5}
               value={batchRaw}
               onChange={(e) => setBatchRaw(e.target.value)}
-              placeholder={`Bàn 01 | https://qrbank.vn/menu/1\nBàn 02 | https://qrbank.vn/menu/2\nhttps://example.com`}
+              placeholder={`Mỗi dòng 1 nội dung hoặc Tên nhãn | Nội dung\nVD: Bàn 01 | https://qrbank.vn/menu/1`}
               className="fintech-input font-mono text-xs"
             />
-            <div className="flex items-center justify-between text-xs text-[#F1F5F9]">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#F1F5F9]">
               <span>
                 Đã nhận diện: <strong className="text-[#93C5FD]">{batchEntries.length}</strong> mã
               </span>
@@ -1382,9 +1377,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                 type="button"
                 disabled={batchEntries.length === 0 || batchZipping}
                 onClick={handleDownloadBatchZip}
-                className="fintech-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+                className="fintech-btn-primary inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-4 py-2 text-xs font-semibold"
               >
-                <Archive className="w-3.5 h-3.5" />
+                <Archive className="w-3.5 h-3.5 shrink-0" />
                 {batchZipping ? 'Đang nén ZIP...' : 'Tải tất cả (.ZIP)'}
               </button>
             </div>
@@ -1395,7 +1390,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-semibold text-[#F1F5F9]">
-                Số điện thoại gọi nhanh (tel:)
+                Số điện thoại
               </label>
               <button
                 type="button"
@@ -1850,25 +1845,25 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               type="button"
               disabled={!previewPng}
               onClick={handleExportPng}
-              className="fintech-btn-primary flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
+              className="fintech-btn-primary flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl py-2.5 px-2 text-xs font-semibold"
             >
-              <Download className="w-4 h-4 duotone-icon" />
-              Xuất PNG (1024px)
+              <Download className="w-4 h-4 shrink-0 duotone-icon" />
+              Tải PNG
             </button>
             <button
               type="button"
               disabled={!previewSvg}
               onClick={handleExportSvg}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 px-2 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors disabled:opacity-40"
             >
-              <FileCode2 className="w-4 h-4 text-[#60A5FA] duotone-icon" />
-              Xuất Vector SVG
+              <FileCode2 className="w-4 h-4 shrink-0 text-[#60A5FA] duotone-icon" />
+              Tải SVG
             </button>
             <button
               type="button"
               disabled={!previewPng}
               onClick={() => setCardExporterOpen(true)}
-              className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#4F648E] bg-[#222C40] py-2.5 px-2 text-xs font-semibold text-[#93C5FD] transition-colors disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#4F648E] bg-[#222C40] py-2.5 px-2 text-xs font-semibold text-[#93C5FD] transition-colors disabled:opacity-40"
             >
               <CreditCard className="w-4 h-4 shrink-0 duotone-icon" />
               Xuất dạng thẻ
@@ -1877,10 +1872,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               type="button"
               disabled={!previewPng}
               onClick={handleShare}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[#475A80] bg-[#222C40] py-2.5 px-2 text-xs font-semibold text-white hover:border-[#3B82F6] transition-colors disabled:opacity-40"
             >
-              <Share2 className="w-4 h-4 text-[#93C5FD] duotone-icon" />
-              Chia sẻ / Lưu máy
+              <Share2 className="w-4 h-4 shrink-0 text-[#93C5FD] duotone-icon" />
+              Chia sẻ
             </button>
             <button
               type="button"
