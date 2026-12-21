@@ -250,3 +250,70 @@ export async function extractQRCoreFromDataUrl(
     cropBox: { x: 0.15, y: 0.15, size: 0.7 },
   };
 }
+
+export interface MultiQRItem {
+  id: string;
+  raw: string;
+  croppedCorePng: string;
+}
+
+/**
+ * Iteratively scans an image for multiple QR codes by masking each detected QR
+ * region with white on an offscreen canvas and continuing until no more are found.
+ */
+export async function scanMultipleQRsFromDataUrl(
+  dataUrl: string,
+  maxCodes = 12
+): Promise<MultiQRItem[]> {
+  const img = await loadImageElement(dataUrl);
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return [];
+  ctx.drawImage(img, 0, 0);
+
+  const results: MultiQRItem[] = [];
+  const seenCoords: { cx: number; cy: number; raw: string }[] = [];
+
+  for (let i = 0; i < maxCodes; i++) {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const found = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+    if (!found || !found.data) break;
+
+    const tl = found.location.topLeftCorner;
+    const tr = found.location.topRightCorner;
+    const br = found.location.bottomRightCorner;
+    const bl = found.location.bottomLeftCorner;
+
+    const cx = (tl.x + tr.x + br.x + bl.x) / 4;
+    const cy = (tl.y + tr.y + br.y + bl.y) / 4;
+
+    const isDup = seenCoords.some(
+      (s) => s.raw === found.data && Math.hypot(s.cx - cx, s.cy - cy) < 20
+    );
+    if (!isDup) {
+      seenCoords.push({ cx, cy, raw: found.data });
+      const croppedCorePng = warpPerspectiveQR(imgData, [tl, tr, br, bl], 512, 0.1);
+      results.push({
+        id: `mqr_${Date.now()}_${i}`,
+        raw: found.data,
+        croppedCorePng,
+      });
+    }
+
+    // Mask out detected QR polygon (+ small padding) so jsQR can find the next QR
+    const minX = Math.max(0, Math.min(tl.x, tr.x, br.x, bl.x) - 8);
+    const maxX = Math.min(w, Math.max(tl.x, tr.x, br.x, bl.x) + 8);
+    const minY = Math.max(0, Math.min(tl.y, tr.y, br.y, bl.y) - 8);
+    const maxY = Math.min(h, Math.max(tl.y, tr.y, br.y, bl.y) + 8);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
+  }
+
+  return results;
+}

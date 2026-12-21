@@ -11,6 +11,8 @@ import {
 } from './utils/storage';
 import { computeExpiresAt, loadDarkMode, saveDarkMode } from './utils/security';
 import { getInitialSharePayload, subscribeSharePayload } from './utils/native';
+import { extractQRCoreFromDataUrl } from './utils/qrExtractor';
+import { parseScannedContent } from './utils/parser';
 import { CreateTab } from './components/CreateTab';
 import { ScanCropTab } from './components/ScanCropTab';
 import { VaultTab } from './components/VaultTab';
@@ -81,9 +83,9 @@ export const App: React.FC = () => {
     saveHistoryItems(historyItems);
   }, [historyItems]);
 
-  // Android Share Target integration (cold-start + warm-start)
+  // Android & Web PWA Share Target integration (cold-start + warm-start)
   const handleSharePayload = useCallback(
-    (payload: SharedIntentPayload) => {
+    async (payload: SharedIntentPayload) => {
       if (payload.type === 'text' && payload.text) {
         setSharedText(payload.text);
         setActiveTab('create');
@@ -91,7 +93,24 @@ export const App: React.FC = () => {
       } else if (payload.type === 'image' && payload.imageDataUrl) {
         setSharedImage(payload.imageDataUrl);
         setActiveTab('scan');
-        showToast('Đã nhận ảnh chia sẻ vào trình Cắt lõi / Quét mã');
+        showToast('Đang tự động cắt lõi QR từ ảnh chia sẻ...');
+        try {
+          const extracted = await extractQRCoreFromDataUrl(payload.imageDataUrl);
+          if (extracted.found && extracted.decodedText) {
+            const parsed = parseScannedContent(extracted.decodedText);
+            setVaultDraft({
+              title: parsed.summary || parsed.label,
+              subtitle: parsed.label,
+              content: extracted.decodedText,
+              kind: parsed.category === 'barcode' ? 'barcode' : 'qr',
+              category: parsed.category,
+              croppedPreviewUrl: extracted.croppedCorePng,
+              source: 'cropped',
+            });
+          }
+        } catch {
+          // ScanCropTab still handles manual fallback
+        }
       }
     },
     [showToast]
@@ -105,6 +124,35 @@ export const App: React.FC = () => {
     subscribeSharePayload(handleSharePayload).then((unsub) => {
       unsubscribe = unsub;
     });
+
+    // Check Web PWA Service Worker IndexedDB share cache
+    if (typeof indexedDB !== 'undefined') {
+      try {
+        const req = indexedDB.open('qrbank-share-db', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('pending')) {
+            req.result.createObjectStore('pending');
+          }
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('pending')) return;
+          const tx = db.transaction('pending', 'readwrite');
+          const store = tx.objectStore('pending');
+          const getReq = store.get('latest');
+          getReq.onsuccess = () => {
+            const data = getReq.result as SharedIntentPayload | undefined;
+            if (data) {
+              store.delete('latest');
+              handleSharePayload(data);
+            }
+          };
+        };
+      } catch {
+        // Ignore IndexedDB errors
+      }
+    }
+
     return () => unsubscribe();
   }, [handleSharePayload]);
 
@@ -202,6 +250,18 @@ export const App: React.FC = () => {
             onClearIncomingSharedImage={() => setSharedImage(null)}
             onAddHistory={handleAddHistory}
             onSaveToVault={(draft) => setVaultDraft(draft)}
+            onSaveMultipleToVault={(drafts) => {
+              const created: SavedCodeItem[] = drafts.map((d, idx) => ({
+                ...d,
+                id: `vault_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+                folderId: suggestFolderForCategory(d.category),
+                pinned: false,
+                useCount: 0,
+                createdAt: Date.now() + idx,
+              }));
+              setVaultItems((prev) => [...created, ...prev]);
+              showToast(`Đã lưu ${created.length} mã QR vào Thư mục cá nhân!`);
+            }}
             onToast={showToast}
           />
         )}

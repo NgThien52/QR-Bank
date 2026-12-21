@@ -12,12 +12,15 @@ import {
   ExternalLink,
   FileCode2,
   Image as ImageIcon,
+  Layers,
   Mail,
   MapPin,
   MessageSquare,
   Phone,
   ScanLine,
   Share2,
+  ShieldAlert,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Square,
@@ -26,12 +29,19 @@ import {
 } from 'lucide-react';
 import type { ParsedCodeResult, SavedCodeItem } from '../types';
 import { parseScannedContent } from '../utils/parser';
+import { parseVietQRPayload } from '../utils/vietqr';
+import { inspectUrlSafety } from '../utils/quishingGuard';
 import {
   DEFAULT_QR_STYLE,
   renderQRToPngDataUrl,
   renderQRToSvgString,
 } from '../utils/qrRenderer';
-import { extractQRCoreFromDataUrl, loadImageElement } from '../utils/qrExtractor';
+import {
+  extractQRCoreFromDataUrl,
+  fileToDataUrl,
+  loadImageElement,
+  scanMultipleQRsFromDataUrl,
+} from '../utils/qrExtractor';
 import {
   copyToClipboard,
   isNativePlatform,
@@ -45,6 +55,9 @@ interface ScanCropTabProps {
   onClearIncomingSharedImage?: () => void;
   onAddHistory: (item: Omit<SavedCodeItem, 'id' | 'createdAt'>) => void;
   onSaveToVault: (draft: Omit<SavedCodeItem, 'id' | 'createdAt' | 'folderId' | 'pinned'>) => void;
+  onSaveMultipleToVault?: (
+    drafts: Omit<SavedCodeItem, 'id' | 'createdAt' | 'folderId' | 'pinned'>[]
+  ) => void;
   onToast: (msg: string) => void;
 }
 
@@ -59,6 +72,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
   onClearIncomingSharedImage,
   onAddHistory,
   onSaveToVault,
+  onSaveMultipleToVault,
   onToast,
 }) => {
   const [subMode, setSubMode] = useState<'scan' | 'crop'>('scan');
@@ -67,6 +81,15 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
   const [webScanning, setWebScanning] = useState(false);
   const [scanResult, setScanResult] = useState<ParsedCodeResult | null>(null);
   const [scanFormat, setScanFormat] = useState<string>('QR_CODE');
+  const [multiScanResults, setMultiScanResults] = useState<
+    {
+      id: string;
+      raw: string;
+      croppedCorePng: string;
+      parsed: ParsedCodeResult;
+      selected: boolean;
+    }[]
+  >([]);
   const html5QrRef = useRef<Html5Qrcode | null>(null);
   const scanImageInputRef = useRef<HTMLInputElement>(null);
 
@@ -183,6 +206,35 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
     e.target.value = '';
 
     try {
+      const dataUrl = await fileToDataUrl(file);
+      const multi = await scanMultipleQRsFromDataUrl(dataUrl);
+
+      if (multi.length >= 2) {
+        setScanResult(null);
+        const mapped = multi.map((m) => {
+          const parsed = parseScannedContent(m.raw, 'QR_CODE');
+          onAddHistory({
+            title: parsed.label,
+            subtitle: parsed.summary,
+            content: parsed.raw,
+            kind: 'qr',
+            category: parsed.category,
+            source: 'scanned',
+          });
+          return { ...m, parsed, selected: true };
+        });
+        setMultiScanResults(mapped);
+        onToast(`Phát hiện ${mapped.length} mã QR trong cùng một ảnh!`);
+        return;
+      }
+
+      setMultiScanResults([]);
+      if (multi.length === 1) {
+        handleScanSuccess(multi[0].raw, 'QR_CODE');
+        return;
+      }
+
+      // Fallback to Html5Qrcode for 1D barcodes (EAN-13, Code-128, etc.)
       const tempScanner = new Html5Qrcode('qrmaster-file-reader-hidden');
       try {
         const decoded = await tempScanner.scanFileV2(file, false);
@@ -194,26 +246,7 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
         tempScanner.clear();
       }
 
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      const img = await loadImageElement(dataUrl);
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas error');
-      ctx.drawImage(img, 0, 0);
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const qr = jsQR(imgData.data, imgData.width, imgData.height);
-      if (qr?.data) {
-        handleScanSuccess(qr.data, 'QR_CODE');
-      } else {
-        onToast('Không tìm thấy mã QR/Barcode trong ảnh. Hãy thử chế độ Cắt lõi QR!');
-      }
+      onToast('Không tìm thấy mã QR/Barcode trong ảnh. Hãy thử chế độ Cắt lõi QR!');
     } catch {
       onToast('Không thể đọc mã từ ảnh này.');
     }
@@ -502,6 +535,104 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
             </div>
           </div>
 
+          {/* Multi-QR Batch Scan Results (>= 2 QRs detected in one image) */}
+          {multiScanResults.length >= 2 && (
+            <div className="fintech-card p-4 sm:p-5 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A] dark:text-white">
+                  <Layers className="w-4 h-4 text-[#2563EB] duotone-icon" />
+                  Phát hiện {multiScanResults.length} mã QR trong ảnh
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const drafts = multiScanResults.map((m) => ({
+                      title: m.parsed.summary || m.parsed.label,
+                      subtitle: m.parsed.label,
+                      content: m.raw,
+                      kind: 'qr' as const,
+                      category: m.parsed.category,
+                      croppedPreviewUrl: m.croppedCorePng,
+                      source: 'scanned' as const,
+                    }));
+                    onSaveMultipleToVault?.(drafts);
+                    setMultiScanResults([]);
+                  }}
+                  className="fintech-btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold"
+                >
+                  Lưu tất cả ({multiScanResults.length})
+                </button>
+              </div>
+
+              <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+                {multiScanResults.map((item) => (
+                  <label
+                    key={item.id}
+                    className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0F172A] p-2.5 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={item.selected}
+                      onChange={(e) =>
+                        setMultiScanResults((prev) =>
+                          prev.map((x) =>
+                            x.id === item.id ? { ...x, selected: e.target.checked } : x
+                          )
+                        )
+                      }
+                      className="h-4 w-4 accent-[#2563EB] shrink-0"
+                    />
+                    <img
+                      src={item.croppedCorePng}
+                      alt={item.parsed.label}
+                      className="w-12 h-12 rounded-lg bg-white p-0.5 border border-[#E2E8F0] shrink-0 object-contain"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-[#0F172A] dark:text-white truncate">
+                        {item.parsed.label}: {item.parsed.summary}
+                      </p>
+                      <p className="text-[11px] text-[#475569] dark:text-slate-400 truncate">
+                        {item.raw}
+                      </p>
+                    </div>
+                  </label>
+                ))}
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={!multiScanResults.some((x) => x.selected)}
+                  onClick={() => {
+                    const selected = multiScanResults.filter((x) => x.selected);
+                    onSaveMultipleToVault?.(
+                      selected.map((m) => ({
+                        title: m.parsed.summary || m.parsed.label,
+                        subtitle: m.parsed.label,
+                        content: m.raw,
+                        kind: 'qr' as const,
+                        category: m.parsed.category,
+                        croppedPreviewUrl: m.croppedCorePng,
+                        source: 'scanned' as const,
+                      }))
+                    );
+                    setMultiScanResults([]);
+                  }}
+                  className="flex-1 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 py-2 text-xs font-semibold text-blue-700 dark:text-blue-300 disabled:opacity-40"
+                >
+                  Lưu mục đã chọn ({multiScanResults.filter((x) => x.selected).length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMultiScanResults([])}
+                  className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 px-4 py-2 text-xs font-semibold text-[#475569] dark:text-slate-300"
+                >
+                  Đóng
+                </button>
+              </div>
+            </div>
+          )}
+
           {scanResult && (
             <div className="fintech-card p-4 sm:p-5 space-y-3.5">
               <div className="flex items-center justify-between">
@@ -522,6 +653,97 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   </div>
                 ))}
               </div>
+
+              {/* EMVCo VietQR Structure Analyzer Card */}
+              {scanResult.category === 'vietqr' && (() => {
+                const emv = parseVietQRPayload(scanResult.raw);
+                if (!emv) return null;
+                return (
+                  <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/30 p-3.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#1E3A8A] dark:text-blue-300">
+                        Chi tiết cấu trúc EMVCo
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          emv.crcValid
+                            ? 'bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200'
+                            : 'bg-red-100 text-red-700'
+                        }`}
+                      >
+                        {emv.crcValid
+                          ? `✓ CRC-16 Hợp lệ (${emv.crcProvided})`
+                          : `⚠ Lỗi toàn vẹn CRC-16 (${emv.crcProvided} ≠ ${emv.crcComputed})`}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                      <div>
+                        <span className="text-[#475569] dark:text-slate-400">Ngân hàng: </span>
+                        <strong className="text-[#0F172A] dark:text-white">{emv.bankName}</strong>
+                      </div>
+                      <div>
+                        <span className="text-[#475569] dark:text-slate-400">Mã BIN: </span>
+                        <strong className="text-[#0F172A] dark:text-white">{emv.bankBin}</strong>
+                      </div>
+                      <div>
+                        <span className="text-[#475569] dark:text-slate-400">STK: </span>
+                        <strong className="text-[#0F172A] dark:text-white">{emv.accountNumber}</strong>
+                      </div>
+                      <div>
+                        <span className="text-[#475569] dark:text-slate-400">Số tiền: </span>
+                        <strong className="text-[#0F172A] dark:text-white">
+                          {emv.amount ? `${Number(emv.amount).toLocaleString('vi-VN')} đ` : 'Không cố định'}
+                        </strong>
+                      </div>
+                      {emv.description && (
+                        <div className="col-span-2">
+                          <span className="text-[#475569] dark:text-slate-400">Nội dung: </span>
+                          <strong className="text-[#0F172A] dark:text-white">{emv.description}</strong>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Quishing Guard URL Safety Card */}
+              {scanResult.category === 'url' && (() => {
+                const report = inspectUrlSafety(scanResult.raw);
+                return (
+                  <div
+                    className={`rounded-xl border p-3 space-y-1.5 ${
+                      report.level === 'safe'
+                        ? 'border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/30'
+                        : 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
+                      {report.level === 'safe' ? (
+                        <>
+                          <ShieldCheck className="w-4 h-4 text-blue-700 dark:text-blue-300" />
+                          <span className="text-blue-700 dark:text-blue-300">
+                            Quishing Guard: Liên kết HTTPS an toàn cơ bản
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <ShieldAlert className="w-4 h-4 text-amber-700 dark:text-amber-300" />
+                          <span className="text-amber-800 dark:text-amber-300">
+                            Cảnh báo Quishing Guard — Kiểm tra kỹ trước khi mở!
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {report.warnings.length > 0 && (
+                      <ul className="list-disc pl-5 text-[11px] text-amber-800 dark:text-amber-200 space-y-0.5">
+                        {report.warnings.map((w, i) => (
+                          <li key={i}>{w}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div className="flex flex-wrap gap-2">
                 {scanResult.category === 'url' && (

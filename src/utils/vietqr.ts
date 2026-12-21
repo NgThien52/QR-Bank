@@ -146,6 +146,9 @@ export interface ParsedVietQR {
   accountNumber: string;
   amount?: string;
   description?: string;
+  crcProvided: string;
+  crcComputed: string;
+  crcValid: boolean;
 }
 
 export function parseVietQRPayload(raw: string): ParsedVietQR | null {
@@ -163,11 +166,19 @@ export function parseVietQRPayload(raw: string): ParsedVietQR | null {
   const bank = VIETNAM_BANKS.find((b) => b.bin === bankBin);
   const tag62 = top['62'] ? parseTLV(top['62']) : {};
 
+  const crcIdx = raw.lastIndexOf('6304');
+  const crcProvided = crcIdx >= 0 ? raw.slice(crcIdx + 4, crcIdx + 8).toUpperCase() : '';
+  const crcComputed = crcIdx >= 0 ? computeCRC16(raw.slice(0, crcIdx + 4)) : '';
+  const crcValid = Boolean(crcProvided && crcProvided === crcComputed);
+
   return {
     bankBin,
     bankName: bank ? `${bank.shortName} (${bank.code})` : `BIN ${bankBin}`,
     accountNumber,
     amount: top['54'],
     description: tag62['08'],
+    crcProvided,
+    crcComputed,
+    crcValid,
   };
 }
