@@ -146,24 +146,107 @@ export interface ParsedVietQR {
   accountNumber: string;
   amount?: string;
   description?: string;
+  isWallet?: boolean;
   crcProvided: string;
   crcComputed: string;
   crcValid: boolean;
+}
+
+function detectEWallet(
+  raw: string,
+  top: Record<string, string>,
+  bankBin: string,
+  accountNumber: string
+): string | null {
+  const tag38 = top['38'] || '';
+  const tag26 = top['26'] || '';
+  const tag51 = top['51'] || '';
+  const tag52 = top['52'] || '';
+  const tag59 = top['59'] || '';
+  const searchPool = `${tag38} ${tag26} ${tag51} ${tag52} ${tag59} ${accountNumber} ${raw}`.toUpperCase();
+  const accUpper = accountNumber.toUpperCase();
+
+  // 1. MoMo
+  if (
+    searchPool.includes('MOMOW2W') ||
+    searchPool.includes('MOMO') ||
+    bankBin === '971025' ||
+    accUpper.startsWith('MOMO')
+  ) {
+    return 'Ví MoMo';
+  }
+
+  // 2. ZaloPay
+  if (
+    searchPool.includes('ZALOPAY') ||
+    /\bZLP\b/.test(searchPool) ||
+    bankBin === '971032' ||
+    accUpper.startsWith('ZLP')
+  ) {
+    return 'Ví ZaloPay';
+  }
+
+  // 3. ShopeePay
+  if (
+    searchPool.includes('SHOPEEPAY') ||
+    searchPool.includes('AIRPAY') ||
+    /\bSPP\b/.test(searchPool) ||
+    accUpper.startsWith('SPP')
+  ) {
+    return 'Ví ShopeePay';
+  }
+
+  // 4. VNPay
+  if (searchPool.includes('VNPAY')) {
+    return 'VNPay QR';
+  }
+
+  return null;
 }
 
 export function parseVietQRPayload(raw: string): ParsedVietQR | null {
   if (!raw.startsWith('000201')) return null;
   const top = parseTLV(raw);
   const tag38 = top['38'];
-  if (!tag38 || !tag38.includes('A000000727')) return null;
+  const tag26 = top['26'];
+  const tag51 = top['51'];
 
-  const t38 = parseTLV(tag38);
-  const beneficiary = t38['01'] ? parseTLV(t38['01']) : {};
-  const bankBin = beneficiary['00'] || '';
-  const accountNumber = beneficiary['01'] || '';
-  if (!bankBin || !accountNumber) return null;
+  let bankBin = '';
+  let accountNumber = '';
 
-  const bank = VIETNAM_BANKS.find((b) => b.bin === bankBin);
+  if (tag38) {
+    const t38 = parseTLV(tag38);
+    const beneficiary = t38['01'] ? parseTLV(t38['01']) : {};
+    bankBin = beneficiary['00'] || '';
+    accountNumber = beneficiary['01'] || t38['01'] || '';
+  }
+
+  if (!accountNumber && tag26) {
+    const t26 = parseTLV(tag26);
+    accountNumber = t26['01'] || t26['02'] || '';
+  }
+
+  if (!accountNumber && tag51) {
+    const t51 = parseTLV(tag51);
+    accountNumber = t51['01'] || t51['02'] || '';
+  }
+
+  const walletName = detectEWallet(raw, top, bankBin, accountNumber);
+
+  // Require either VietQR GUID, e-wallet match, or explicit BIN+Account
+  const isNapas = Boolean(tag38 && tag38.includes('A000000727'));
+  if (!walletName && (!isNapas || !bankBin || !accountNumber)) {
+    return null;
+  }
+
+  const bank = bankBin ? VIETNAM_BANKS.find((b) => b.bin === bankBin) : undefined;
+  const resolvedName = walletName
+    ? walletName
+    : bank
+    ? `${bank.shortName} (${bank.code})`
+    : 'Chuyển khoản ngân hàng';
+
+  const cleanAccount = accountNumber || top['59'] || '';
   const tag62 = top['62'] ? parseTLV(top['62']) : {};
 
   const crcIdx = raw.lastIndexOf('6304');
@@ -173,10 +256,11 @@ export function parseVietQRPayload(raw: string): ParsedVietQR | null {
 
   return {
     bankBin,
-    bankName: bank ? `${bank.shortName} (${bank.code})` : `BIN ${bankBin}`,
-    accountNumber,
+    bankName: resolvedName,
+    accountNumber: cleanAccount,
     amount: top['54'],
     description: tag62['08'],
+    isWallet: Boolean(walletName),
     crcProvided,
     crcComputed,
     crcValid,

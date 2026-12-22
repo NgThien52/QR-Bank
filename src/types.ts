@@ -101,6 +101,8 @@ export interface ParsedCodeResult {
   category: QRCategory;
   label: string;
   summary: string;
+  suggestedTitle?: string;
+  suggestedSubtitle?: string;
   raw: string;
   fields: Record<string, string>;
 }

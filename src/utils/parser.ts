@@ -36,23 +36,30 @@ export function buildVCardPayload(data: {
 export function parseScannedContent(raw: string, formatHint?: string): ParsedCodeResult {
   const text = raw.trim();
 
-  // 1. VietQR
+  // 1. VietQR / E-Wallet (MoMo, ZaloPay, ShopeePay, VNPay)
   const vietqr = parseVietQRPayload(text);
   if (vietqr) {
     const fields: Record<string, string> = {
-      'Ngân hàng': vietqr.bankName,
-      'Số tài khoản': vietqr.accountNumber,
+      [vietqr.isWallet ? 'Ví / Kênh' : 'Ngân hàng']: vietqr.bankName,
     };
+    if (vietqr.accountNumber) {
+      fields['Số tài khoản'] = vietqr.accountNumber;
+    }
     if (vietqr.amount) {
       fields['Số tiền'] = `${Number(vietqr.amount).toLocaleString('vi-VN')} VNĐ`;
     }
     if (vietqr.description) {
       fields['Nội dung'] = vietqr.description;
     }
+    const summaryText = vietqr.accountNumber
+      ? `${vietqr.bankName} • ${vietqr.accountNumber}`
+      : vietqr.bankName;
     return {
       category: 'vietqr',
-      label: 'Chuyển khoản VietQR',
-      summary: `${vietqr.bankName} • ${vietqr.accountNumber}`,
+      label: vietqr.isWallet ? vietqr.bankName : 'Chuyển khoản ngân hàng',
+      summary: summaryText,
+      suggestedTitle: vietqr.bankName,
+      suggestedSubtitle: vietqr.accountNumber || vietqr.description || vietqr.bankName,
       raw: text,
       fields,
     };
@@ -174,12 +181,34 @@ export function parseScannedContent(raw: string, formatHint?: string): ParsedCod
     };
   }
 
-  // 9. URL
+  // 9. URL (with friendly Social / E-commerce short titles)
   if (/^https?:\/\//i.test(text)) {
+    const lower = text.toLowerCase();
+    let shortTitle = 'Liên kết Web';
+    if (lower.includes('zaloapp.com/qr') || lower.includes('zalo.me/')) {
+      shortTitle = 'Zalo cá nhân';
+    } else if (lower.includes('facebook.com') || lower.includes('fb.com')) {
+      shortTitle = 'Facebook';
+    } else if (lower.includes('m.me/')) {
+      shortTitle = 'Messenger';
+    } else if (lower.includes('tiktok.com')) {
+      shortTitle = 'TikTok';
+    } else if (lower.includes('shopee.vn')) {
+      shortTitle = 'Shopee';
+    } else {
+      try {
+        shortTitle = new URL(text).hostname.replace(/^www\./i, '');
+      } catch {
+        shortTitle = 'Liên kết Web';
+      }
+    }
+
     return {
       category: 'url',
-      label: 'Liên kết (URL)',
+      label: shortTitle,
       summary: text,
+      suggestedTitle: shortTitle,
+      suggestedSubtitle: text,
       raw: text,
       fields: { 'Đường dẫn': text },
     };

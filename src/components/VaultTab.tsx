@@ -42,6 +42,7 @@ interface VaultTabProps {
   onSetFolderPin: (folderId: string, pinHash: string | undefined) => void;
   onImportItems: (drafts: ImportedVaultDraft[]) => void;
   onTogglePin: (itemId: string) => void;
+  onRenameItem: (itemId: string, newTitle: string) => void;
   onDeleteItem: (itemId: string) => void;
   onImportBackup: (data: {
     folders: VaultFolder[];
@@ -84,6 +85,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
   onSetFolderPin,
   onImportItems,
   onTogglePin,
+  onRenameItem,
   onDeleteItem,
   onImportBackup,
   onOpenFullscreen,
@@ -611,6 +613,7 @@ export const VaultTab: React.FC<VaultTabProps> = ({
               onRevealTemporary={revealTemporary}
               onOpenFullscreen={onOpenFullscreen}
               onTogglePin={onTogglePin}
+              onRename={onRenameItem}
               onDelete={onDeleteItem}
             />
           ))}

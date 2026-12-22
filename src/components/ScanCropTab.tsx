@@ -1013,8 +1013,8 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   type="button"
                   onClick={() => {
                     const drafts = multiScanResults.map((m) => ({
-                      title: m.parsed.summary || m.parsed.label,
-                      subtitle: m.parsed.label,
+                      title: m.parsed.suggestedTitle || m.parsed.summary || m.parsed.label,
+                      subtitle: m.parsed.suggestedSubtitle || m.parsed.summary || m.raw,
                       content: m.raw,
                       kind: 'qr' as const,
                       category: m.parsed.category,
@@ -1073,8 +1073,8 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                     const selected = multiScanResults.filter((x) => x.selected);
                     onSaveMultipleToVault?.(
                       selected.map((m) => ({
-                        title: m.parsed.summary || m.parsed.label,
-                        subtitle: m.parsed.label,
+                        title: m.parsed.suggestedTitle || m.parsed.summary || m.parsed.label,
+                        subtitle: m.parsed.suggestedSubtitle || m.parsed.summary || m.raw,
                         content: m.raw,
                         kind: 'qr' as const,
                         category: m.parsed.category,
@@ -1323,8 +1323,8 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   type="button"
                   onClick={() =>
                     onSaveToVault({
-                      title: scanResult.summary || scanResult.label,
-                      subtitle: scanResult.label,
+                      title: scanResult.suggestedTitle || scanResult.summary || scanResult.label,
+                      subtitle: scanResult.suggestedSubtitle || scanResult.summary || scanResult.raw,
                       content: scanResult.raw,
                       kind: scanResult.category === 'barcode' ? 'barcode' : 'qr',
                       category: scanResult.category,
@@ -1600,8 +1600,8 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                         onClick={() => {
                           const parsed = parseScannedContent(decodedCoreText);
                           onSaveToVault({
-                            title: parsed.summary || parsed.label,
-                            subtitle: parsed.label,
+                            title: parsed.suggestedTitle || parsed.summary || parsed.label,
+                            subtitle: parsed.suggestedSubtitle || parsed.summary || decodedCoreText,
                             content: decodedCoreText,
                             kind: 'qr',
                             category: parsed.category,

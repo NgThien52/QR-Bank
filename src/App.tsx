@@ -176,8 +176,8 @@ export const App: React.FC = () => {
           if (extracted.found && extracted.decodedText) {
             const parsed = parseScannedContent(extracted.decodedText);
             setVaultDraft({
-              title: parsed.summary || parsed.label,
-              subtitle: parsed.label,
+              title: parsed.suggestedTitle || parsed.summary || parsed.label,
+              subtitle: parsed.suggestedSubtitle || parsed.summary || extracted.decodedText,
               content: extracted.decodedText,
               kind: parsed.category === 'barcode' ? 'barcode' : 'qr',
               category: parsed.category,
@@ -388,6 +388,14 @@ export const App: React.FC = () => {
               setVaultItems((prev) =>
                 prev.map((i) => (i.id === id ? { ...i, pinned: !i.pinned } : i))
               );
+            }}
+            onRenameItem={(id, newTitle) => {
+              const trimmed = newTitle.trim();
+              if (!trimmed) return;
+              setVaultItems((prev) =>
+                prev.map((i) => (i.id === id ? { ...i, title: trimmed } : i))
+              );
+              showToast(`Đã đổi tên thành "${trimmed}"`);
             }}
             onDeleteItem={(id) => {
               setVaultItems((prev) => prev.filter((i) => i.id !== id));

@@ -89,8 +89,8 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
           const parsed = parseScannedContent(res.decodedText);
           results.push({
             id: `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            title: parsed.summary || parsed.label,
-            subtitle: parsed.label,
+            title: parsed.suggestedTitle || parsed.summary || parsed.label,
+            subtitle: parsed.suggestedSubtitle || parsed.summary || res.decodedText,
             content: res.decodedText,
             category: parsed.category,
             folderId: suggestFolder(parsed.category, folders),

@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   Calendar,
+  Check,
   EyeOff,
   Maximize2,
+  Pencil,
   Pin,
   PinOff,
   Trash2,
@@ -19,8 +21,15 @@ interface VaultQRCardProps {
   onRevealTemporary: (id: string) => void;
   onOpenFullscreen: (item: SavedCodeItem) => void;
   onTogglePin: (id: string) => void;
+  onRename: (id: string, newTitle: string) => void;
   onDelete: (id: string) => void;
 }
+
+const LEGACY_GENERIC_SUBTITLES = new Set([
+  'Chuyển khoản VietQR',
+  'Liên kết (URL)',
+  'Mạng Wi-Fi',
+]);
 
 export const VaultQRCard: React.FC<VaultQRCardProps> = ({
   item,
@@ -30,11 +39,18 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
   onRevealTemporary,
   onOpenFullscreen,
   onTogglePin,
+  onRename,
   onDelete,
 }) => {
   const [thumbUrl, setThumbUrl] = useState<string>(item.croppedPreviewUrl || '');
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(item.title);
   const isHidden = privacyMode && !isRevealed;
   const expiryInfo = getExpiryStatus(item.expiryDate);
+
+  useEffect(() => {
+    setDraftTitle(item.title);
+  }, [item.title]);
 
   useEffect(() => {
     if (item.croppedPreviewUrl) {
@@ -69,8 +85,21 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
     };
   }, [item]);
 
-  const rawDetail = item.subtitle || item.content;
+  const rawDetail =
+    item.subtitle && !LEGACY_GENERIC_SUBTITLES.has(item.subtitle)
+      ? item.subtitle
+      : item.content;
   const displayedDetail = isHidden ? maskSensitiveText(rawDetail) : rawDetail;
+
+  const commitRename = () => {
+    const trimmed = draftTitle.trim();
+    setEditingTitle(false);
+    if (trimmed && trimmed !== item.title) {
+      onRename(item.id, trimmed);
+    } else {
+      setDraftTitle(item.title);
+    }
+  };
 
   return (
     <div
@@ -124,15 +153,62 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
         )}
       </div>
 
-      {/* Middle: Centered Title, Detail & Category Badge */}
-      <div
-        onClick={() => {
-          if (privacyMode) onRevealTemporary(item.id);
-        }}
-        className="text-center mt-2.5 min-w-0 cursor-pointer"
-      >
-        <h4 className="font-semibold text-sm text-white truncate">{item.title}</h4>
-        <p className="mt-0.5 text-xs text-slate-300 truncate">{displayedDetail}</p>
+      {/* Middle: Centered Title (tap to rename), Detail & Category Badge */}
+      <div className="text-center mt-2.5 min-w-0">
+        {editingTitle ? (
+          <div className="flex items-center gap-1">
+            <input
+              type="text"
+              autoFocus
+              value={draftTitle}
+              onChange={(e) => setDraftTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitRename();
+                if (e.key === 'Escape') {
+                  setDraftTitle(item.title);
+                  setEditingTitle(false);
+                }
+              }}
+              onBlur={commitRename}
+              className="w-full min-w-0 rounded-lg border border-[#3B82F6] bg-[#182030] px-2 py-1 text-xs font-semibold text-white focus:outline-none"
+            />
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={commitRename}
+              className="shrink-0 rounded-lg bg-[#2563EB] p-1 text-white"
+              title="Lưu tên"
+            >
+              <Check className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center gap-1 min-w-0">
+            <h4
+              onClick={() => setEditingTitle(true)}
+              title="Chạm để đổi tên gợi nhớ"
+              className="font-semibold text-sm text-white truncate w-full cursor-pointer hover:text-sky-300 transition-colors"
+            >
+              {item.title}
+            </h4>
+            <button
+              type="button"
+              onClick={() => setEditingTitle(true)}
+              title="Đổi tên"
+              className="shrink-0 text-slate-400 hover:text-sky-300 p-0.5"
+            >
+              <Pencil className="w-3 h-3" />
+            </button>
+          </div>
+        )}
+        <p
+          onClick={() => {
+            if (privacyMode) onRevealTemporary(item.id);
+          }}
+          className="mt-0.5 text-xs text-slate-300 truncate w-full cursor-pointer"
+        >
+          {displayedDetail}
+        </p>
 
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1">
           <span className="whitespace-nowrap shrink-0 rounded-md border border-[#4F648E] bg-[#222C40] px-1.5 py-0.5 text-[10px] font-medium text-[#93C5FD] truncate max-w-full">
