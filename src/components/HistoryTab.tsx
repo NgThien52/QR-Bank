@@ -49,10 +49,15 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
   };
 
   useEffect(() => {
-    setRevealedIds({});
-    Object.values(timersRef.current).forEach(clearTimeout);
-    timersRef.current = {};
+    const clearReveals = () => {
+      setRevealedIds({});
+      Object.values(timersRef.current).forEach(clearTimeout);
+      timersRef.current = {};
+    };
+    clearReveals();
+    window.addEventListener('qrbank:reblur-privacy', clearReveals);
     return () => {
+      window.removeEventListener('qrbank:reblur-privacy', clearReveals);
       Object.values(timersRef.current).forEach(clearTimeout);
     };
   }, [privacyMode]);

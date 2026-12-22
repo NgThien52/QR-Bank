@@ -208,9 +208,17 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   };
 
   useEffect(() => {
-    setPreviewRevealed(false);
-    if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
+    const clearReveal = () => {
+      setPreviewRevealed(false);
+      if (previewTimerRef.current) {
+        clearTimeout(previewTimerRef.current);
+        previewTimerRef.current = null;
+      }
+    };
+    clearReveal();
+    window.addEventListener('qrbank:reblur-privacy', clearReveal);
     return () => {
+      window.removeEventListener('qrbank:reblur-privacy', clearReveal);
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     };
   }, [privacyMode]);

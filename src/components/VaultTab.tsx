@@ -106,10 +106,15 @@ export const VaultTab: React.FC<VaultTabProps> = ({
   };
 
   useEffect(() => {
-    setRevealedIds({});
-    Object.values(revealTimersRef.current).forEach(clearTimeout);
-    revealTimersRef.current = {};
+    const clearReveals = () => {
+      setRevealedIds({});
+      Object.values(revealTimersRef.current).forEach(clearTimeout);
+      revealTimersRef.current = {};
+    };
+    clearReveals();
+    window.addEventListener('qrbank:reblur-privacy', clearReveals);
     return () => {
+      window.removeEventListener('qrbank:reblur-privacy', clearReveals);
       Object.values(revealTimersRef.current).forEach(clearTimeout);
     };
   }, [privacyMode]);

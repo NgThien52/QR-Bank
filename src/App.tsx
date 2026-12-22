@@ -1,4 +1,6 @@
 ﻿import React, { useCallback, useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import {
   Clock,
   Eye,
@@ -39,6 +41,8 @@ import { ToolsTab } from './components/ToolsTab';
 import { SaveToVaultModal } from './components/SaveToVaultModal';
 import { FullscreenPreviewModal } from './components/FullscreenPreviewModal';
 
+const PRIVACY_STORAGE_KEY = 'qrbank_privacy_mode';
+
 const TABS: {
   id: TabId;
   label: string;
@@ -65,7 +69,54 @@ export const App: React.FC = () => {
   const [quickCopyItems, setQuickCopyItems] = useState<QuickCopyItem[]>(() =>
     loadQuickCopyItems()
   );
-  const [privacyMode, setPrivacyMode] = useState(false);
+  const [privacyMode, setPrivacyMode] = useState<boolean>(() => {
+    try {
+      const stored = localStorage.getItem(PRIVACY_STORAGE_KEY);
+      if (stored === null) return true;
+      return stored === 'true';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PRIVACY_STORAGE_KEY, String(privacyMode));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [privacyMode]);
+
+  useEffect(() => {
+    const triggerReblur = () => {
+      window.dispatchEvent(new Event('qrbank:reblur-privacy'));
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        triggerReblur();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    let appStateHandle: { remove: () => Promise<void> } | null = null;
+    if (Capacitor.isNativePlatform()) {
+      CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (!isActive) {
+          triggerReblur();
+        }
+      })
+        .then((handle) => {
+          appStateHandle = handle;
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      appStateHandle?.remove().catch(() => {});
+    };
+  }, []);
 
   // Share Target incoming state
   const [sharedText, setSharedText] = useState<string | null>(null);
