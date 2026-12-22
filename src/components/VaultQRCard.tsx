@@ -205,7 +205,7 @@ export const VaultQRCard: React.FC<VaultQRCardProps> = ({
           onClick={() => {
             if (privacyMode) onRevealTemporary(item.id);
           }}
-          className="mt-0.5 text-xs text-slate-300 truncate w-full cursor-pointer"
+          className="mt-0.5 font-mono text-xs text-slate-300 whitespace-nowrap overflow-hidden text-ellipsis w-full cursor-pointer"
         >
           {displayedDetail}
         </p>

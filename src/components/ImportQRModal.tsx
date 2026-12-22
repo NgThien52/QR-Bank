@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import type { SavedCodeItem, VaultFolder } from '../types';
 import { extractQRCoreFromDataUrl, fileToDataUrl } from '../utils/qrExtractor';
-import { parseScannedContent } from '../utils/parser';
+import { detectSocialPrefix, parseScannedContent } from '../utils/parser';
 
 export interface ImportedVaultDraft {
   title: string;
@@ -35,6 +35,8 @@ interface ImportQRModalProps {
 interface PendingImportItem {
   id: string;
   title: string;
+  baseTitle: string;
+  socialAlias: string;
   subtitle: string;
   content: string;
   category: SavedCodeItem['category'];
@@ -87,9 +89,12 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
         const res = await extractQRCoreFromDataUrl(url);
         if (res.found && res.decodedText) {
           const parsed = parseScannedContent(res.decodedText);
+          const resolvedTitle = parsed.suggestedTitle || parsed.summary || parsed.label;
           results.push({
             id: `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            title: parsed.suggestedTitle || parsed.summary || parsed.label,
+            title: resolvedTitle,
+            baseTitle: resolvedTitle,
+            socialAlias: '',
             subtitle: parsed.suggestedSubtitle || parsed.summary || res.decodedText,
             content: res.decodedText,
             category: parsed.category,
@@ -276,10 +281,35 @@ export const ImportQRModal: React.FC<ImportQRModalProps> = ({
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
-                        <span className="text-[11px] font-semibold text-[#93C5FD] truncate">
+                        <span className="text-[11px] font-mono font-semibold text-[#93C5FD] truncate">
                           {item.subtitle}
                         </span>
                       </div>
+                      {(() => {
+                        const prefix = detectSocialPrefix(item.content);
+                        if (!prefix) return null;
+                        return (
+                          <input
+                            type="text"
+                            value={item.socialAlias}
+                            onChange={(e) => {
+                              const alias = e.target.value;
+                              const nextTitle = alias.trim()
+                                ? `${prefix} • ${alias.trim()}`
+                                : item.baseTitle;
+                              setPendingList((prev) =>
+                                prev.map((x, i) =>
+                                  i === idx
+                                    ? { ...x, socialAlias: alias, title: nextTitle }
+                                    : x
+                                )
+                              );
+                            }}
+                            className="fintech-input py-1.5 text-xs"
+                            placeholder={`Tên người dùng ${prefix} (VD: Nguyễn Thiện)`}
+                          />
+                        );
+                      })()}
                       <input
                         type="text"
                         value={item.title}

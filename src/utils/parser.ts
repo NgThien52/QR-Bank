@@ -186,15 +186,15 @@ export function parseScannedContent(raw: string, formatHint?: string): ParsedCod
     const lower = text.toLowerCase();
     let shortTitle = 'Liên kết Web';
     if (lower.includes('zaloapp.com/qr') || lower.includes('zalo.me/')) {
-      shortTitle = 'Zalo cá nhân';
+      shortTitle = 'Tài khoản Zalo';
     } else if (lower.includes('facebook.com') || lower.includes('fb.com')) {
-      shortTitle = 'Facebook';
+      shortTitle = 'Tài khoản Facebook';
     } else if (lower.includes('m.me/')) {
       shortTitle = 'Messenger';
     } else if (lower.includes('tiktok.com')) {
-      shortTitle = 'TikTok';
+      shortTitle = 'Tài khoản TikTok';
     } else if (lower.includes('shopee.vn')) {
-      shortTitle = 'Shopee';
+      shortTitle = 'Gian hàng Shopee';
     } else {
       try {
         shortTitle = new URL(text).hostname.replace(/^www\./i, '');
@@ -233,4 +233,28 @@ export function parseScannedContent(raw: string, formatHint?: string): ParsedCod
     raw: text,
     fields: { 'Nội dung': text },
   };
+}
+
+/**
+ * Returns a short platform prefix (e.g. "Zalo", "Facebook", "TikTok", "Shopee")
+ * when the QR content or title represents a known social/marketplace account.
+ */
+export function detectSocialPrefix(contentOrTitle: string): string | null {
+  const lower = (contentOrTitle || '').toLowerCase();
+  if (lower.includes('zaloapp.com/qr') || lower.includes('zalo.me/') || lower.includes('tài khoản zalo')) {
+    return 'Zalo';
+  }
+  if (lower.includes('facebook.com') || lower.includes('fb.com') || lower.includes('tài khoản facebook')) {
+    return 'Facebook';
+  }
+  if (lower.includes('m.me/') || lower.includes('messenger')) {
+    return 'Messenger';
+  }
+  if (lower.includes('tiktok.com') || lower.includes('tài khoản tiktok')) {
+    return 'TikTok';
+  }
+  if (lower.includes('shopee.vn') || lower.includes('gian hàng shopee')) {
+    return 'Shopee';
+  }
+  return null;
 }

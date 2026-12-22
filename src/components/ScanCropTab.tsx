@@ -141,8 +141,8 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
       setScanResult(parsed);
       setScanFormat(formatName);
       onAddHistory({
-        title: parsed.label,
-        subtitle: parsed.summary,
+        title: parsed.suggestedTitle || parsed.label,
+        subtitle: parsed.suggestedSubtitle || parsed.summary,
         content: parsed.raw,
         kind: parsed.category === 'barcode' ? 'barcode' : 'qr',
         category: parsed.category,
@@ -593,8 +593,8 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
 
           const parsed = parseScannedContent(result.decodedText);
           onAddHistory({
-            title: `Cắt lõi tự động: ${parsed.label}`,
-            subtitle: parsed.summary,
+            title: parsed.suggestedTitle || parsed.label,
+            subtitle: parsed.suggestedSubtitle || parsed.summary,
             content: result.decodedText,
             kind: 'qr',
             category: parsed.category,
@@ -1495,6 +1495,28 @@ export const ScanCropTab: React.FC<ScanCropTabProps> = ({
                   </span>
                 )}
               </div>
+
+              {decodedCoreText && (() => {
+                const parsed = parseScannedContent(decodedCoreText);
+                const line1 = parsed.suggestedTitle || parsed.label;
+                const line2 = parsed.suggestedSubtitle || parsed.summary;
+                return (
+                  <div className="rounded-xl border border-[#475A80] bg-[#222C40] px-3.5 py-2.5 text-center space-y-0.5">
+                    <p className="text-sm font-bold text-white truncate">
+                      {line1}
+                    </p>
+                    <p
+                      className={`text-xs ${
+                        /^https?:\/\//i.test(line2)
+                          ? 'text-slate-300 break-all line-clamp-2'
+                          : 'font-mono font-semibold text-sky-300 whitespace-nowrap overflow-x-auto no-scrollbar'
+                      }`}
+                    >
+                      {line2}
+                    </p>
+                  </div>
+                );
+              })()}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* 1. Cropped & Deskewed Core */}

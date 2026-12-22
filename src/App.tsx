@@ -532,6 +532,7 @@ export const App: React.FC = () => {
         open={Boolean(vaultDraft)}
         folders={folders}
         defaultTitle={vaultDraft?.title || ''}
+        defaultContent={vaultDraft?.content || ''}
         defaultFolderId={suggestFolderForCategory(vaultDraft?.category)}
         onClose={() => setVaultDraft(null)}
         onConfirm={({ title, folderId, pinned, expiryDate }) => {

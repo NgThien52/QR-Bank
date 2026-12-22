@@ -163,9 +163,23 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                         {item.title}
                       </h4>
                     </div>
-                    <p className="mt-1 text-xs text-[#F1F5F9] break-all line-clamp-2">
-                      {isHidden ? maskSensitiveText(item.content) : item.content}
-                    </p>
+                    {(() => {
+                      const sub = item.subtitle || item.content;
+                      const shown = isHidden ? maskSensitiveText(sub) : sub;
+                      const isAccountLike =
+                        item.category === 'vietqr' && !/^https?:\/\//i.test(sub);
+                      return (
+                        <p
+                          className={`mt-1 text-xs ${
+                            isAccountLike
+                              ? 'font-mono font-semibold text-sky-300 whitespace-nowrap overflow-x-auto no-scrollbar'
+                              : 'text-[#F1F5F9] break-all line-clamp-2'
+                          }`}
+                        >
+                          {shown}
+                        </p>
+                      );
+                    })()}
                     <span className="mt-1 block text-[11px] text-[#CBD5E1]">
                       {new Date(item.createdAt).toLocaleString('vi-VN')}
                     </span>

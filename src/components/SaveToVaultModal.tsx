@@ -1,11 +1,13 @@
 ﻿import React, { useState } from 'react';
-import { Folder, Pin, X } from 'lucide-react';
+import { Folder, Pin, User, X } from 'lucide-react';
 import type { VaultFolder } from '../types';
+import { detectSocialPrefix } from '../utils/parser';
 
 interface SaveToVaultModalProps {
   open: boolean;
   folders: VaultFolder[];
   defaultTitle: string;
+  defaultContent?: string;
   defaultFolderId?: string;
   onClose: () => void;
   onConfirm: (data: {
@@ -20,18 +22,23 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
   open,
   folders,
   defaultTitle,
+  defaultContent = '',
   defaultFolderId,
   onClose,
   onConfirm,
 }) => {
   const [title, setTitle] = useState(defaultTitle);
+  const [socialAlias, setSocialAlias] = useState('');
   const [folderId, setFolderId] = useState(defaultFolderId || folders[0]?.id || 'folder-links');
   const [pinned, setPinned] = useState(false);
   const [expiryDate, setExpiryDate] = useState('');
 
+  const socialPrefix = detectSocialPrefix(defaultContent || defaultTitle);
+
   React.useEffect(() => {
     if (open) {
       setTitle(defaultTitle);
+      setSocialAlias('');
       setFolderId(defaultFolderId || folders[0]?.id || 'folder-links');
       setPinned(false);
       setExpiryDate('');
@@ -57,9 +64,29 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
         </div>
 
         <div className="space-y-4">
+          {socialPrefix && (
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-sky-300 mb-1.5">
+                <User className="w-3.5 h-3.5" />
+                Tên người dùng / Tên gợi nhớ ({socialPrefix})
+              </label>
+              <input
+                type="text"
+                value={socialAlias}
+                onChange={(e) => {
+                  const alias = e.target.value;
+                  setSocialAlias(alias);
+                  setTitle(alias.trim() ? `${socialPrefix} • ${alias.trim()}` : defaultTitle);
+                }}
+                placeholder={`VD: Nguyễn Thiện → ${socialPrefix} • Nguyễn Thiện`}
+                className="fintech-input"
+              />
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-semibold text-[#F1F5F9] mb-1.5">
-              Tên gợi nhớ
+              Tiêu đề hiển thị
             </label>
             <input
               type="text"

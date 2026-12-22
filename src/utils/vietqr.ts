@@ -166,19 +166,21 @@ function detectEWallet(
   const searchPool = `${tag38} ${tag26} ${tag51} ${tag52} ${tag59} ${accountNumber} ${raw}`.toUpperCase();
   const accUpper = accountNumber.toUpperCase();
 
-  // 1. MoMo
+  // 1. MoMo (BIN 971025 or MOMO / MOMOW2W anywhere in payload)
   if (
+    bankBin === '971025' ||
     searchPool.includes('MOMOW2W') ||
     searchPool.includes('MOMO') ||
-    bankBin === '971025' ||
     accUpper.startsWith('MOMO')
   ) {
     return 'Ví MoMo';
   }
 
-  // 2. ZaloPay
+  // 2. ZaloPay (vn.zalopay / ZALOPAY or account starts with 99ZP or BIN 971032)
   if (
+    searchPool.includes('VN.ZALOPAY') ||
     searchPool.includes('ZALOPAY') ||
+    accUpper.startsWith('99ZP') ||
     /\bZLP\b/.test(searchPool) ||
     bankBin === '971032' ||
     accUpper.startsWith('ZLP')
@@ -186,8 +188,9 @@ function detectEWallet(
     return 'Ví ZaloPay';
   }
 
-  // 3. ShopeePay
+  // 3. ShopeePay (account starts with SPAY or SHOPEEPAY / AIRPAY)
   if (
+    accUpper.startsWith('SPAY') ||
     searchPool.includes('SHOPEEPAY') ||
     searchPool.includes('AIRPAY') ||
     /\bSPP\b/.test(searchPool) ||
@@ -246,7 +249,12 @@ export function parseVietQRPayload(raw: string): ParsedVietQR | null {
     ? `${bank.shortName} (${bank.code})`
     : 'Chuyển khoản ngân hàng';
 
-  const cleanAccount = accountNumber || top['59'] || '';
+  let cleanAccount = accountNumber || top['59'] || '';
+  if (walletName === 'Ví MoMo' && /^MOMOW2W\d+$/i.test(cleanAccount)) {
+    cleanAccount = cleanAccount.replace(/^MOMOW2W/i, '');
+  } else if (walletName === 'Ví MoMo' && /^MOMO\d+$/i.test(cleanAccount)) {
+    cleanAccount = cleanAccount.replace(/^MOMO/i, '');
+  }
   const tag62 = top['62'] ? parseTLV(top['62']) : {};
 
   const crcIdx = raw.lastIndexOf('6304');

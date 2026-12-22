@@ -121,11 +121,17 @@ export const FullscreenPreviewModal: React.FC<FullscreenPreviewModalProps> = ({
 
       {/* High-Contrast Dark Showcase with Pure White QR Card */}
       <div className="flex-1 flex flex-col items-center justify-center bg-[#263147] px-4 py-4 overflow-y-auto">
-        <h2 className="max-w-full px-4 text-xl font-bold text-white text-center break-all line-clamp-2">
+        <h2 className="max-w-full px-4 text-xl font-bold text-white text-center break-words line-clamp-2">
           {item.title}
         </h2>
         {item.subtitle && (
-          <p className="mt-1 max-w-full px-4 text-sm font-medium text-[#F1F5F9] text-center break-all line-clamp-2">
+          <p
+            className={`mt-1.5 max-w-full px-4 text-center text-sky-300 ${
+              /^https?:\/\//i.test(item.subtitle)
+                ? 'text-xs break-all line-clamp-2'
+                : 'font-mono text-sm font-semibold whitespace-nowrap overflow-x-auto no-scrollbar'
+            }`}
+          >
             {item.subtitle}
           </p>
         )}
