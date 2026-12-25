@@ -1,4 +1,4 @@
-name: Build & Release QR Bank APK
+name: Release QR Bank (Web + Android APK)
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  build-apk:
+  release:
     runs-on: ubuntu-latest
 
     steps:
@@ -32,11 +32,38 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build web assets
-        run: npm run build -- --base=./
+      - name: Build web for GitHub Pages (base /QR-Bank/)
+        run: npm run build
 
-      - name: Sync Capacitor Android project
-        run: npx cap sync android
+      - name: Build relative web bundle for OTA & Capacitor (base ./)
+        run: npx vite build --base=./ --outDir=ota-dist
+
+      - name: Package OTA bundle.zip and version.json
+        run: |
+          (cd ota-dist && zip -r ../dist/bundle.zip .)
+          VERSION="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          cat <<EOF > dist/version.json
+          {
+            "version": "${VERSION}",
+            "url": "https://ngthien52.github.io/QR-Bank/bundle.zip"
+          }
+          EOF
+          cat dist/version.json
+          ls -lh dist/bundle.zip
+
+      - name: Deploy web to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          force_orphan: true
+
+      - name: Prepare relative dist and sync Capacitor Android
+        run: |
+          rm -rf dist
+          mv ota-dist dist
+          npx cap sync android
 
       - name: Build signed Release APK
         working-directory: android
