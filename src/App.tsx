@@ -130,6 +130,35 @@ export const App: React.FC = () => {
   const [fullscreenItem, setFullscreenItem] = useState<SavedCodeItem | null>(null);
   const [toastMsg, setToastMsg] = useState<string>('');
 
+  // Android hardware back button: close modal first, then return to main tab, else exit
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let backHandle: { remove: () => Promise<void> } | null = null;
+    CapApp.addListener('backButton', () => {
+      if (fullscreenItem) {
+        setFullscreenItem(null);
+        return;
+      }
+      if (vaultDraft) {
+        setVaultDraft(null);
+        return;
+      }
+      if (activeTab !== 'create') {
+        setActiveTab('create');
+        return;
+      }
+      CapApp.exitApp().catch(() => {});
+    })
+      .then((h) => {
+        backHandle = h;
+      })
+      .catch(() => {});
+
+    return () => {
+      backHandle?.remove().catch(() => {});
+    };
+  }, [fullscreenItem, vaultDraft, activeTab]);
+
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
   }, []);

@@ -3,6 +3,13 @@ node_modules/
 
 # Build output
 dist/
+www/
+ota-dist/
+*.apk
+
+# Environment files
+.env
+.env.*
 
 # Logs
 *.log

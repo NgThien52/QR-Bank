@@ -8,9 +8,51 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-release
+  cancel-in-progress: false
 
 jobs:
-  release:
+  deploy-web:
+    name: Build & Deploy Web (GitHub Pages)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app (relative base ./)
+        run: npm run build
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-android:
+    name: Build Android APK & OTA Bundle
     runs-on: ubuntu-latest
 
     steps:
@@ -32,38 +74,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build web for GitHub Pages (base /QR-Bank/)
+      - name: Build web bundle (relative base ./)
         run: npm run build
 
-      - name: Build relative web bundle for OTA & Capacitor (base ./)
-        run: npx vite build --base=./ --outDir=ota-dist
-
-      - name: Package OTA bundle.zip and version.json
+      - name: Package OTA web-bundle.zip and version.json
         run: |
-          (cd ota-dist && zip -r ../dist/bundle.zip .)
+          (cd dist && zip -r ../web-bundle.zip .)
           VERSION="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
-          cat <<EOF > dist/version.json
+          cat <<EOF > version.json
           {
             "version": "${VERSION}",
-            "url": "https://ngthien52.github.io/QR-Bank/bundle.zip"
+            "url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/web-bundle.zip"
           }
           EOF
-          cat dist/version.json
-          ls -lh dist/bundle.zip
+          cat version.json
+          ls -lh web-bundle.zip
 
-      - name: Deploy web to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          publish_branch: gh-pages
-          force_orphan: true
-
-      - name: Prepare relative dist and sync Capacitor Android
-        run: |
-          rm -rf dist
-          mv ota-dist dist
-          npx cap sync android
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
 
       - name: Build signed Release APK
         working-directory: android
@@ -90,7 +118,7 @@ jobs:
             done
           fi
 
-      - name: Publish to GitHub Releases (tag latest)
+      - name: Publish APK & OTA Bundle to GitHub Releases (tag latest)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -98,8 +126,11 @@ jobs:
           body: |
             Bản dựng tự động mới nhất của **QR Bank** từ nhánh `main`.
             - Chữ ký số cố định (`qr-master.keystore`) hỗ trợ cài đè trực tiếp không mất dữ liệu.
-            - Tải tệp `QR-Bank.apk` bên dưới để cài đặt trên Android.
-          files: QR-Bank.apk
+            - Hỗ trợ tự động cập nhật giao diện OTA qua `web-bundle.zip` và `version.json`.
+          files: |
+            QR-Bank.apk
+            web-bundle.zip
+            version.json
           make_latest: true
           overwrite_files: true
         env:
