@@ -2,37 +2,96 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: #181C23;
+  --bg-surface: #222832;
+  --bg-input: #2B3340;
+  --border-subtle: #384354;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --accent-primary: #2563EB;
+}
+
+html.theme-light {
+  --bg-canvas: #E4E9F0;
+  --bg-surface: #F8FAFC;
+  --bg-input: #F1F5F9;
+  --border-subtle: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --accent-primary: #2563EB;
+}
+
 @layer base {
   html,
   body,
   #root {
     height: 100%;
     overflow-x: hidden;
-    background-color: #263147;
-    color: #ffffff;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     -webkit-tap-highlight-color: transparent;
   }
 }
 
 @layer components {
   .fintech-canvas {
-    background-color: #263147;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
   }
 
   .fintech-card {
-    @apply rounded-2xl border border-[#475A80] bg-[#313F5B];
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    @apply rounded-2xl;
   }
 
   .fintech-input {
-    @apply w-full rounded-xl border border-[#4F648E] bg-[#222C40] px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5E1] transition-colors duration-150 focus:border-[#3B82F6] focus:outline-none;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    @apply w-full rounded-xl px-3.5 py-2.5 text-sm transition-colors duration-150 focus:border-[#2563EB] focus:outline-none;
+  }
+
+  .fintech-input::placeholder {
+    color: var(--text-secondary);
   }
 
   .fintech-btn-primary {
-    @apply bg-[#2563EB] text-white transition-colors duration-150 hover:bg-[#1D4ED8] active:scale-[0.99] disabled:opacity-45;
+    background-color: var(--accent-primary);
+    color: #F1F5F9;
+    @apply transition-colors duration-150 hover:bg-[#1D4ED8] active:scale-[0.99] disabled:opacity-45;
   }
 
   .fintech-btn-secondary {
-    @apply rounded-xl border border-[#4F648E] bg-[#222C40] text-white transition-colors duration-150 hover:border-[#3B82F6] disabled:opacity-45;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    @apply rounded-xl transition-colors duration-150 hover:border-[#2563EB] disabled:opacity-45;
+  }
+}
+
+/* Chống ghi đè màu nền khi trình duyệt tự động điền */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: inset 0 0 0 1000px var(--bg-input) !important;
+  box-shadow: inset 0 0 0 1000px var(--bg-input) !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Che ký tự bằng CSS thay thế type="password" để không kích hoạt Password Manager */
+.privacy-text-masked {
+  -webkit-text-security: disc;
+}
+
+@supports not (-webkit-text-security: disc) {
+  .privacy-text-masked {
+    filter: blur(5px);
   }
 }
 

@@ -62,6 +62,8 @@ import {
 } from '../utils/qrRenderer';
 import { checkQRScannability, type ScannabilityReport } from '../utils/scannability';
 import { CardExporterModal } from './CardExporterModal';
+import { PrivacyBlurInput } from './PrivacyBlurInput';
+import { VietQRForm } from './VietQRForm';
 import {
   pasteFromClipboard,
   saveDataUrlAsFile,
@@ -834,89 +836,26 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         )}
 
         {category === 'vietqr' && (
-          <div className="space-y-3.5">
-            <div>
-              <label className="block text-xs font-semibold text-[#F1F5F9] mb-1.5">
-                Ngân hàng thụ hưởng
-              </label>
-              <input
-                type="text"
-                value={bankSearch}
-                onChange={(e) => setBankSearch(e.target.value)}
-                placeholder="Tìm nhanh tên ngân hàng..."
-                className="fintech-input mb-2"
-              />
-              <div className="relative">
-                <select
-                  value={bankBin}
-                  onChange={(e) => setBankBin(e.target.value)}
-                  className="fintech-input appearance-none pr-10"
-                >
-                  {filteredBanks.map((bank) => (
-                    <option key={bank.bin} value={bank.bin}>
-                      {bank.shortName} ({bank.code})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-[#F1F5F9]">
-                  Số tài khoản *
-                </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handlePasteTo(setAccountNumber, (v) => v.replace(/\s+/g, ''))
-                  }
-                  className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#475A80] bg-[#222C40] px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD] hover:border-[#3B82F6]"
-                >
-                  <ClipboardPaste className="w-3 h-3" />
-                  Dán STK
-                </button>
-              </div>
-              <input
-                type={privacyMode && !previewRevealed ? 'password' : 'text'}
-                inputMode="numeric"
-                value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value)}
-                onFocus={() => privacyMode && !previewRevealed && revealPreviewTemporarily()}
-                placeholder="VD: 0123456789"
-                className="fintech-input font-medium tracking-wide"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-[#F1F5F9] mb-1.5">
-                  Số tiền (VNĐ — tùy chọn)
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))}
-                  placeholder="VD: 150000"
-                  className="fintech-input"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#F1F5F9] mb-1.5">
-                  Nội dung chuyển khoản
-                </label>
-                <input
-                  type="text"
-                  value={transferMemo}
-                  onChange={(e) => setTransferMemo(e.target.value)}
-                  placeholder="VD: Thanh toan don hang"
-                  className="fintech-input"
-                />
-              </div>
-            </div>
-          </div>
+          <VietQRForm
+            bankBin={bankBin}
+            bankSearch={bankSearch}
+            filteredBanks={filteredBanks}
+            accountNumber={accountNumber}
+            amount={amount}
+            transferMemo={transferMemo}
+            masked={privacyMode && !previewRevealed}
+            onBankSearchChange={setBankSearch}
+            onBankBinChange={setBankBin}
+            onAccountNumberChange={setAccountNumber}
+            onAmountChange={setAmount}
+            onTransferMemoChange={setTransferMemo}
+            onPasteAccount={() =>
+              handlePasteTo(setAccountNumber, (v) => v.replace(/\s+/g, ''))
+            }
+            onRevealPrivacy={() => {
+              if (privacyMode && !previewRevealed) revealPreviewTemporarily();
+            }}
+          />
         )}
 
         {category === 'wifi' && (
@@ -975,13 +914,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     Dán MK
                   </button>
                 </div>
-                <input
-                  type={privacyMode && !previewRevealed ? 'password' : 'text'}
+                <PrivacyBlurInput
+                  name="qr_wifi_pass_field"
+                  masked={privacyMode && !previewRevealed}
                   value={wifiPass}
                   onChange={(e) => setWifiPass(e.target.value)}
                   onFocus={() => privacyMode && !previewRevealed && revealPreviewTemporarily()}
                   placeholder="Nhập mật khẩu mạng"
-                  className="fintech-input"
                 />
               </div>
             )}

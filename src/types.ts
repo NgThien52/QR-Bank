@@ -41,6 +41,8 @@ export interface LoyaltyCardItem {
   expiryDate?: string;
   useCount?: number;
   createdAt: number;
+  updatedAt?: number;
+  deleted?: boolean;
 }
 
 export type QuickCopyCategory = 'bank' | 'identity' | 'address' | 'wifi';
@@ -54,6 +56,8 @@ export interface QuickCopyItem {
   expiryDate?: string;
   useCount: number;
   createdAt: number;
+  updatedAt?: number;
+  deleted?: boolean;
 }
 
 export type ErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
@@ -73,6 +77,8 @@ export interface VaultFolder {
   name: string;
   icon: 'bank' | 'link' | 'wifi' | 'briefcase' | 'folder';
   createdAt: number;
+  updatedAt?: number;
+  deleted?: boolean;
   pinHash?: string;
 }
 
@@ -91,6 +97,8 @@ export interface SavedCodeItem {
   pinned?: boolean;
   source: 'created' | 'scanned' | 'cropped';
   createdAt: number;
+  updatedAt?: number;
+  deleted?: boolean;
   expiresAt?: number;
   expiryDate?: string;
   useCount?: number;

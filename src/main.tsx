@@ -3,7 +3,9 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { initSilentOtaUpdate } from './utils/otaUpdater';
+import { migrateLocalData } from './models/migration';
 
+migrateLocalData();
 initSilentOtaUpdate();
 
 if ('serviceWorker' in navigator) {
